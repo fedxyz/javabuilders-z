@@ -41,6 +41,8 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
+- **Binding from a controller (or bean) class that is not public** does nothing: the fields stay empty and
+  the bean is not updated. Make the classes public.
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
 - **Binding to `JTable.model`** is ignored (with a warning in the log).
