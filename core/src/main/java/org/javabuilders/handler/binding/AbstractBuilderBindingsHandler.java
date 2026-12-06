@@ -48,7 +48,7 @@ public abstract class AbstractBuilderBindingsHandler extends
 	 */
 	@SuppressWarnings("unchecked")
 	protected Map<NamedObjectProperty,BindingSourceDefinition> getBindingDefinitions(Node node, BuildProcess process) {
-		Map<NamedObjectProperty,BindingSourceDefinition> defs = new LinkedHashMap<NamedObjectProperty, BindingSourceDefinition>();
+		Map<NamedObjectProperty,BindingSourceDefinition> defs = new LinkedHashMap<>();
 		
 		//process each definition
 		List<Object> content = (List<Object>)node.getProperties().get(Builder.CONTENT);
@@ -60,10 +60,10 @@ public abstract class AbstractBuilderBindingsHandler extends
 					Object expression = map.get(target);
 					List<String> fullExpression = null;
 					
-					if (expression instanceof String) {
+					if (expression instanceof String string) {
 						//re-create it as if it were a List
-						fullExpression = new ArrayList<String>();
-						fullExpression.add((String)expression);
+						fullExpression = new ArrayList<>();
+						fullExpression.add(string);
 						fullExpression.add(READ_WRITE); //the default binding update strategy
 					} else if (expression instanceof List) {
 						
@@ -79,7 +79,7 @@ public abstract class AbstractBuilderBindingsHandler extends
 
 					//check if source paths are valid
 					List<NamedObjectProperty> sources = BuilderUtils.getParsedPropertyExpression(sourcePathText);
-					Set<String> uniqueSourceNames = new HashSet<String>();
+					Set<String> uniqueSourceNames = new HashSet<>();
 					Object sourceObject = null;
 					String sourceObjectName = null;
 					for(NamedObjectProperty source : sources) {

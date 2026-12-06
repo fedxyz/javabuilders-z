@@ -10,7 +10,7 @@ import java.util.List;
  */
 public class PropertyCombination {
 
-	private List<String[]> combinations = new ArrayList<String[]>();
+	private List<String[]> combinations = new ArrayList<>();
 
 	/**
 	 * @param properties List of valid property combinations

@@ -47,14 +47,16 @@ class DocsYamlTest {
 
 	@Test
 	void specialCharactersTable() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JLabel(name=a, text=Total amount)\n" +
-			"    - JLabel(name=b, text=Ratio:1)\n" +
-			"    - JLabel(name=c, text=\"Red, green\")\n" +
-			"    - JLabel(name=d, text='a=b')\n" +
-			"    - JLabel(name=e, text='It''s')\n" +
-			"    - JLabel(name=h, text=\"Total (EUR)\")\n" +
-			"    - JLabel: {name: g, text: \"Note: amounts (in EUR), # of items\"}\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JLabel(name=a, text=Total amount)
+			    - JLabel(name=b, text=Ratio:1)
+			    - JLabel(name=c, text="Red, green")
+			    - JLabel(name=d, text='a=b')
+			    - JLabel(name=e, text='It''s')
+			    - JLabel(name=h, text="Total (EUR)")
+			    - JLabel: {name: g, text: "Note: amounts (in EUR), # of items"}
+			""");
 		assertThat(text(r, "a")).isEqualTo("Total amount");
 		assertThat(text(r, "b")).isEqualTo("Ratio:1");
 		assertThat(text(r, "c")).isEqualTo("Red, green");
@@ -107,15 +109,17 @@ class DocsYamlTest {
 
 	@Test
 	void linesThatLookSimilarAreStillValid() {
-		BuildResult r = build("JPanel(name=p): # comment with (parentheses): and # signs\n" +
-			"    - JLabel(name=a, text=\"Total (EUR), net\") # see (note): x\n" +
-			"    - JLabel: {name: b, text: \"Note: (EUR) # 1, x\"}\n" +
-			"    - JScrollPane(name=s): JTextArea(name=t)\n" +
-			"    - MigLayout: |\n" +
-			"        a\n" +
-			"        \"Name: Mario (customer) # 1\"\n" +
-			"        b\n" +
-			"        s\n");
+		BuildResult r = build("""
+			JPanel(name=p): # comment with (parentheses): and # signs
+			    - JLabel(name=a, text="Total (EUR), net") # see (note): x
+			    - JLabel: {name: b, text: "Note: (EUR) # 1, x"}
+			    - JScrollPane(name=s): JTextArea(name=t)
+			    - MigLayout: |
+			        a
+			        "Name: Mario (customer) # 1"
+			        b
+			        s
+			""");
 		assertThat(text(r, "a")).isEqualTo("Total (EUR), net");
 		assertThat(text(r, "b")).isEqualTo("Note: (EUR) # 1, x");
 		assertThat(((JPanel) r.get("p")).getComponentCount()).isEqualTo(4);
@@ -123,13 +127,15 @@ class DocsYamlTest {
 
 	@Test
 	void fullFormsAreEquivalent() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JButton(name=b1, text=Save, onAction=save)\n" +
-			"    - JButton: {name: b2, text: Save, onAction: save}\n" +
-			"    - JButton:\n" +
-			"          name: b3\n" +
-			"          text: Save\n" +
-			"          onAction: save\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JButton(name=b1, text=Save, onAction=save)
+			    - JButton: {name: b2, text: Save, onAction: save}
+			    - JButton:
+			          name: b3
+			          text: Save
+			          onAction: save
+			""");
 		for (String name : new String[] { "b1", "b2", "b3" }) {
 			assertThat(((JButton) r.get(name)).getText()).isEqualTo("Save");
 			assertThat(((JButton) r.get(name)).getActionListeners()).hasSize(1);
@@ -138,19 +144,23 @@ class DocsYamlTest {
 
 	@Test
 	void fullFormWithContent() {
-		BuildResult r = build("JPanel:\n" +
-			"    name: panel\n" +
-			"    content:\n" +
-			"        - JButton: {name: btnSave, text: Save}\n");
+		BuildResult r = build("""
+			JPanel:
+			    name: panel
+			    content:
+			        - JButton: {name: btnSave, text: Save}
+			""");
 		JPanel panel = (JPanel) r.get("panel");
 		assertThat(panel.getComponent(0)).isSameAs(r.get("btnSave"));
 	}
 
 	@Test
 	void namedObjectReference() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JTextField(name=txtName)\n" +
-			"    - JLabel(name=lblName, text=Name, labelFor=${txtName})\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JTextField(name=txtName)
+			    - JLabel(name=lblName, text=Name, labelFor=${txtName})
+			""");
 		assertThat(((JLabel) r.get("lblName")).getLabelFor()).isSameAs(r.get("txtName"));
 	}
 

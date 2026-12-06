@@ -80,37 +80,37 @@ public class BuilderConfig {
 		BuilderConfig.devSourceFolder = devSourceFolder;
 	}
 	
-	private Map<Class<?>,Map<String,IPropertyHandler>>  propertyHandlers = new HashMap<Class<?>,Map<String,IPropertyHandler>>();
+	private Map<Class<?>,Map<String,IPropertyHandler>>  propertyHandlers = new HashMap<>();
 	
 	protected Map<Class<?>,Map<String,IPropertyHandler>> getPropertyHandlers() {
 		return propertyHandlers;
 	}
-	private Map<Class<?>,TypeDefinition> typeDefinitions = new HashMap<Class<?>, TypeDefinition>();
-	private Map<String,Class<?>> typeAliases = new HashMap<String, Class<?>>();
+	private Map<Class<?>,TypeDefinition> typeDefinitions = new HashMap<>();
+	private Map<String,Class<?>> typeAliases = new HashMap<>();
 	
 	private boolean markInvalidResourceBundleKeys = false;
 
 	//internal cache used to avoid re-creating the hierarchy of type definitions with every request
 	//loaded lazily, upon demand
-	private Map<Class<?>,Set<TypeDefinition>> typeDefinitionsForClassCache = new HashMap<Class<?>, Set<TypeDefinition>>();
+	private Map<Class<?>,Set<TypeDefinition>> typeDefinitionsForClassCache = new HashMap<>();
 	
 	private IBackgroundProcessingHandler backgroundProcessingHandler = null;
 	private IValidationMessageHandler validationMessageHandler = null;
 	
-	private Map<String,ICustomCommand<? extends Object>> customCommands = new HashMap<String, ICustomCommand<? extends Object>>();
+	private Map<String,ICustomCommand<? extends Object>> customCommands = new HashMap<>();
 	
-	private Set<BuildListener> buildListeners = new LinkedHashSet<BuildListener>();
-	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<BackgroundEventListener>();
+	private Set<BuildListener> buildListeners = new LinkedHashSet<>();
+	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<>();
 	
-	private Map<String,Object> customProperties = new HashMap<String, Object>();
+	private Map<String,Object> customProperties = new HashMap<>();
 	
-	private Map<String,Object> globals = new HashMap<String, Object>();
+	private Map<String,Object> globals = new HashMap<>();
 	
 	private String namePropertyName = Builder.NAME;
 	
-	private Map<String,PrefixControlDefinition> prefixes = new HashMap<String, PrefixControlDefinition>();
-	private Map<String,String> prototypes = new HashMap<String, String>();
-	private Set<ResourceBundle> bundles = new LinkedHashSet<ResourceBundle>();
+	private Map<String,PrefixControlDefinition> prefixes = new HashMap<>();
+	private Map<String,String> prototypes = new HashMap<>();
+	private Set<ResourceBundle> bundles = new LinkedHashSet<>();
 
 	private String yamlExtension = ".yml";
 	
@@ -138,11 +138,7 @@ public class BuilderConfig {
 		forType(Integer[].class).valueHandler(IntegerArrayAsValueHandler.getInstance());
 		
 		//default custom commands
-		addCustomCommand(Builder.VALIDATE_CUSTOM_COMMAND, new ICustomCommand<Boolean>() {
-			public Boolean process(BuildResult result, Object source) {
-				return result.validate();
-			}
-		});
+		addCustomCommand(Builder.VALIDATE_CUSTOM_COMMAND, (result, source) -> result.validate());
 	}
 	
 	/**
@@ -260,7 +256,7 @@ public class BuilderConfig {
 	 * @return
 	 */
 	public BuilderConfig removeType(Class<?> classType) {
-		List<String> keys = new ArrayList<String>();
+		List<String> keys = new ArrayList<>();
 		for(String alias: typeAliases.keySet()) {
 			Class<?> type = typeAliases.get(alias);
 			if (type == classType) {
@@ -306,10 +302,10 @@ public class BuilderConfig {
 			defs = typeDefinitionsForClassCache.get(classType);
 		} else {
 			//first request - lazy creation
-			defs = new TreeSet<TypeDefinition>(new TypeDefinitionClassHierarchyComparator());
+			defs = new TreeSet<>(new TypeDefinitionClassHierarchyComparator());
 			
 			//classes
-			Set<Class<?>> interfaces = new HashSet<Class<?>>();
+			Set<Class<?>> interfaces = new HashSet<>();
 			Class<?> superClass = classType;
 			while (superClass != null) {
 				

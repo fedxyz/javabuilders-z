@@ -165,7 +165,7 @@ public class BuilderUtils {
 	public static ObjectMethod getCallerEventMethod(BuildProcess result, String methodName, Class<?> mainObjectClass,
 			Class<?>... eventClasses) throws BuildException {
 
-		Set<Method> methods = new HashSet<Method>();
+		Set<Method> methods = new HashSet<>();
 
 		// custom command
 		if (result.getConfig().getCustomCommands().containsKey(methodName)) {
@@ -201,7 +201,7 @@ public class BuilderUtils {
 		// we have a set of methods with the same name..find the appropriate one
 		// to call
 		Method methodToCall = null;
-		TreeMap<Integer, Method> methodsByPreference = new TreeMap<Integer, Method>();
+		TreeMap<Integer, Method> methodsByPreference = new TreeMap<>();
 
 		preferenceSearch: // start the search for compatible methods by
 		// preference
@@ -361,7 +361,7 @@ public class BuilderUtils {
 						// create the list of methods that should be executed
 						// after this background one
 						// completes
-						final Collection<ObjectMethod> outstandingMethods = new ArrayList<ObjectMethod>();
+						final Collection<ObjectMethod> outstandingMethods = new ArrayList<>();
 						boolean next = false;
 						for (ObjectMethod nextMethod : methods) {
 							if (method.equals(nextMethod)) {
@@ -500,7 +500,7 @@ public class BuilderUtils {
 
 		//get a list of all the fields in the full object hierarchy, so that
 		//setting references on superclass fields is possible too (Issue #51)
-		List<Field> fields = new LinkedList<Field>();
+		List<Field> fields = new LinkedList<>();
 		Class<?> parent = caller.getClass();
 		while (parent != null) {
 			fields.addAll(Arrays.asList(parent.getDeclaredFields()));
@@ -510,7 +510,7 @@ public class BuilderUtils {
 		if (caller != null) {
 
 			//fields with the name of a component but an incompatible type: reported all together
-			List<String> incompatible = new ArrayList<String>();
+			List<String> incompatible = new ArrayList<>();
 
 			for (String name : result.getBuildResult().keySet()) {
 
@@ -587,7 +587,7 @@ public class BuilderUtils {
 			throw new NullPointerException(String.format("%s cannot be null", name));
 		}
 
-		if (value instanceof String && ((String) value).length() == 0) {
+		if (value instanceof String string && string.length() == 0) {
 			throw new NullPointerException(String.format("%s cannot be empty String", name));
 		}
 	}
@@ -604,7 +604,7 @@ public class BuilderUtils {
 		if (value instanceof List) {
 			return (List<Object>) value;
 		} else {
-			List<Object> list = new ArrayList<Object>();
+			List<Object> list = new ArrayList<>();
 			list.add(value);
 			return list;
 		}
@@ -664,7 +664,7 @@ public class BuilderUtils {
 	 * @throws BuildException
 	 */
 	public static List<NamedObjectProperty> getParsedPropertyExpression(String text) throws BuildException {
-		List<NamedObjectProperty> properties = new ArrayList<NamedObjectProperty>();
+		List<NamedObjectProperty> properties = new ArrayList<>();
 
 		// look for EL expressions in the source path
 		Matcher m = elPattern.matcher(text);
@@ -723,7 +723,7 @@ public class BuilderUtils {
 	 */
 	public static Class<?> getClassFromCallerFields(Object caller, String className, String objectName) {
 		Class<?> typeClass = null;
-		Map<String, Class<?>> classes = new HashMap<String, Class<?>>();
+		Map<String, Class<?>> classes = new HashMap<>();
 
 		Field[] fields = caller.getClass().getDeclaredFields();
 		for (Field field : fields) {
@@ -780,7 +780,7 @@ public class BuilderUtils {
 	 * @return All fields, including protected fields from superclasses
 	 */
 	public static Map<String, Field> getAllFields(Class<? extends Object> typeClass) {
-		Map<String, Field> allFields = new HashMap<String, Field>();
+		Map<String, Field> allFields = new HashMap<>();
 
 		for (Field field : typeClass.getDeclaredFields()) {
 			boolean accessible = field.trySetAccessible();
@@ -837,7 +837,7 @@ public class BuilderUtils {
 	 * @return List of methods
 	 */
 	public static List<Method> getAllMethods(Class<? extends Object> typeClass) {
-		List<Method> allMethods = new ArrayList<Method>();
+		List<Method> allMethods = new ArrayList<>();
 
 		for (Method method : typeClass.getDeclaredMethods()) {
 			boolean accessible = method.trySetAccessible();
@@ -1313,8 +1313,8 @@ public class BuilderUtils {
     	for(int i = 0; i < arguments.length;i++) {
     		Object argument = arguments[i];
     		String str = null;
-    		if (argument instanceof String) {
-    			str = (String) argument;
+    		if (argument instanceof String string) {
+    			str = string;
 	    	} else if (argument != null) {
 	    		str = String.valueOf(str);
 	    	}
@@ -1379,7 +1379,7 @@ public class BuilderUtils {
 		if (start > 0 && key.endsWith(")")) {
 		
 			String constructorText = key.substring(start + 1, key.length() - 1);
-			List<String> keyValuePairs = new LinkedList<String>();
+			List<String> keyValuePairs = new LinkedList<>();
 	
 			int nestedParentheses = 0;
 			boolean isEmbeddedInString = false;

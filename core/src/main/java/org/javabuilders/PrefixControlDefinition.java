@@ -26,7 +26,7 @@ public class PrefixControlDefinition {
 	 */
 	public static final String SUFFIX_PASCAL_CASE = "${CONTROL_SUFFIX_PASCAL_CASE}";
 	
-	private static Set<String> reservedPrefixes = new HashSet<String>();
+	private static Set<String> reservedPrefixes = new HashSet<>();
 	
 	/**
 	 * Lists a prefix as a reserved keyword, that will make any method names for it
@@ -42,7 +42,7 @@ public class PrefixControlDefinition {
 	}
 	
 	private Class<?> clazz;
-	private Map<String,String> defaults = new HashMap<String, String>();
+	private Map<String,String> defaults = new HashMap<>();
 	
 	/**
 	 * Gets the actual defaults

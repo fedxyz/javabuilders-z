@@ -59,17 +59,19 @@ class DocsLayoutTest {
 
 	@Test
 	void pageExample() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - JButton(name=btnOk, text=OK, onAction=save)\n" +
-			"    - JButton(name=btnCancel, text=Cancel, onAction=close)\n" +
-			"    - MigLayout: |\n" +
-			"        [[insets dialog]]\n" +
-			"        [right]          [250,grow]\n" +
-			"        \"First name:\"    txtFirstName\n" +
-			"        \"Last name:\"     txtLastName\n" +
-			"        \"Notes:\"         txaNotes              [grow]\n" +
-			"        >btnOk+*=1,btnCancel=1\n" +
-			"        {btnOk: tag ok, btnCancel: tag cancel}\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JButton(name=btnOk, text=OK, onAction=save)
+			    - JButton(name=btnCancel, text=Cancel, onAction=close)
+			    - MigLayout: |
+			        [[insets dialog]]
+			        [right]          [250,grow]
+			        "First name:"    txtFirstName
+			        "Last name:"     txtLastName
+			        "Notes:"         txaNotes              [grow]
+			        >btnOk+*=1,btnCancel=1
+			        {btnOk: tag ok, btnCancel: tag cancel}
+			""");
 		MigLayout mig = mig(r, "root");
 		assertThat(mig.getLayoutConstraints()).isEqualTo("insets dialog");
 		String columns = String.valueOf(mig.getColumnConstraints());
@@ -84,23 +86,27 @@ class DocsLayoutTest {
 
 	@Test
 	void misalignedCellCreatesAColumn() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - MigLayout: |\n" +
-			"        [right]          [250,grow]\n" +
-			"        \"First name:\"    txtFirstName\n" +
-			"        \"Email:\"          txtEmail\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        [right]          [250,grow]
+			        "First name:"    txtFirstName
+			        "Email:"          txtEmail
+			""");
 		assertThat(constraints(r, "txtFirstName")).isEqualTo("cell 1 0, growx");
 		assertThat(constraints(r, "txtEmail")).isEqualTo("cell 2 1, growx");
 	}
 
 	@Test
 	void alignmentsSpansAndSizeGroups() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - MigLayout: |\n" +
-			"        <cbxA    |cbxB    >cbxC\n" +
-			"        ^cbxD    -cbxE    /cbxF\n" +
-			"        >^cbxG+2          cbxH=2x\n" +
-			"        cbxI+2+2          cbxJ=2y\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        <cbxA    |cbxB    >cbxC
+			        ^cbxD    -cbxE    /cbxF
+			        >^cbxG+2          cbxH=2x
+			        cbxI+2+2          cbxJ=2y
+			""");
 		assertThat(constraints(r, "cbxA")).isEqualTo("cell 0 0, alignx left");
 		assertThat(constraints(r, "cbxB")).isEqualTo("cell 1 0, alignx center");
 		assertThat(constraints(r, "cbxC")).isEqualTo("cell 2 0, alignx right");
@@ -115,12 +121,14 @@ class DocsLayoutTest {
 
 	@Test
 	void growthByType() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - JScrollPane(name=scroll):\n" +
-			"        JTable(name=table)\n" +
-			"    - MigLayout: |\n" +
-			"        txtA   cmbB   cbxC   btnHelp\n" +
-			"        txaE   lstF   scroll\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JScrollPane(name=scroll):
+			        JTable(name=table)
+			    - MigLayout: |
+			        txtA   cmbB   cbxC   btnHelp
+			        txaE   lstF   scroll
+			""");
 		assertThat(constraints(r, "txtA")).isEqualTo("cell 0 0, growx");
 		assertThat(constraints(r, "cmbB")).isEqualTo("cell 1 0, growx");
 		assertThat(constraints(r, "cbxC")).isEqualTo("cell 2 0");
@@ -132,9 +140,11 @@ class DocsLayoutTest {
 
 	@Test
 	void stringLiterals() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - MigLayout: |\n" +
-			"        \"First name:\"   \"<b>Total:</b>\"   \"label.firstName\"\n", new Labels());
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        "First name:"   "<b>Total:</b>"   "label.firstName"
+			""", new Labels());
 		assertThat(((JLabel) r.get("lblFirstName")).getText()).isEqualTo("First name:");
 		JLabel[] labels = labels((JPanel) r.get("root"));
 		assertThat(labels[1].getText()).isEqualTo("<html><b>Total:</b></html>");
@@ -147,9 +157,11 @@ class DocsLayoutTest {
 
 	@Test
 	void prefixes() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - MigLayout: |\n" +
-			"        txtA pwdB txaC cbxD rbE cmbF btnSaveAll tglBold lstH tblI trJ sldK prgL spnM sepN btnNew\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        txtA pwdB txaC cbxD rbE cmbF btnSaveAll tglBold lstH tblI trJ sldK prgL spnM sepN btnNew
+			""");
 		String[][] expected = { { "txtA", "JTextField" }, { "pwdB", "JPasswordField" }, { "txaC", "JTextArea" },
 				{ "cbxD", "JCheckBox" }, { "rbE", "JRadioButton" }, { "cmbF", "JComboBox" }, { "btnSaveAll", "JButton" },
 				{ "tglBold", "JToggleButton" }, { "lstH", "JList" }, { "tblI", "JTable" }, { "trJ", "JTree" },
@@ -190,16 +202,18 @@ class DocsLayoutTest {
 
 	@Test
 	void migLayoutProperties() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - JLabel(name=lblName, text=Name)\n" +
-			"    - JTextField(name=txtName)\n" +
-			"    - MigLayout:\n" +
-			"        layoutConstraints: wrap 2\n" +
-			"        columnConstraints: \"[right][grow]\"\n" +
-			"        rowConstraints: \"[][]\"\n" +
-			"        constraints:\n" +
-			"            - lblName: \"\"\n" +
-			"            - txtName: growx\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JLabel(name=lblName, text=Name)
+			    - JTextField(name=txtName)
+			    - MigLayout:
+			        layoutConstraints: wrap 2
+			        columnConstraints: "[right][grow]"
+			        rowConstraints: "[][]"
+			        constraints:
+			            - lblName: ""
+			            - txtName: growx
+			""");
 		MigLayout mig = mig(r, "root");
 		assertThat(mig.getLayoutConstraints()).isEqualTo("wrap 2");
 		assertThat(constraints(r, "txtName")).isEqualTo("growx");
@@ -207,10 +221,12 @@ class DocsLayoutTest {
 
 	@Test
 	void cardLayout() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - JPanel(name=cardList)\n" +
-			"    - JPanel(name=cardDetail)\n" +
-			"    - CardLayout(name=cards): [cardList, cardDetail]\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JPanel(name=cardList)
+			    - JPanel(name=cardDetail)
+			    - CardLayout(name=cards): [cardList, cardDetail]
+			""");
 		JPanel root = (JPanel) r.get("root");
 		assertThat(root.getLayout()).isSameAs(cards);
 		assertThat(((JPanel) r.get("cardList")).isVisible()).isTrue();
@@ -221,10 +237,12 @@ class DocsLayoutTest {
 
 	@Test
 	void flowLayout() {
-		BuildResult r = build("JPanel(name=root):\n" +
-			"    - JButton(name=btnFirst, text=First)\n" +
-			"    - JButton(name=btnSecond, text=Second)\n" +
-			"    - FlowLayout(alignment=right, hgap=10)\n");
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JButton(name=btnFirst, text=First)
+			    - JButton(name=btnSecond, text=Second)
+			    - FlowLayout(alignment=right, hgap=10)
+			""");
 		JPanel root = (JPanel) r.get("root");
 		FlowLayout flow = (FlowLayout) root.getLayout();
 		assertThat(flow.getAlignment()).isEqualTo(FlowLayout.RIGHT);

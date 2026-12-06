@@ -56,8 +56,7 @@ public class NamedObjectProperty {
 	 */
 	@Override
 	public boolean equals(Object obj) {
-		if (obj != null && obj instanceof NamedObjectProperty) {
-			NamedObjectProperty p = (NamedObjectProperty) obj;
+		if (obj != null && obj instanceof NamedObjectProperty p) {
 			if (p.getName().equals(getName()) && p.getPropertyExpression().equals(getPropertyExpression())) {
 				return true;
 			} else {

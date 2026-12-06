@@ -20,7 +20,7 @@ public class ValueListDefinition {
 	 * @return Common event definitions
 	 */
 	public static List<ValueListDefinition> getCommonEventDefinitions(Class<?>...relatedTypes) {
-		List<ValueListDefinition> eventDefs = new ArrayList<ValueListDefinition>();
+		List<ValueListDefinition> eventDefs = new ArrayList<>();
 		
 		//defines the standard event listener definitions
 		ValueListDefinition vlDef = new ValueListDefinition();
@@ -33,7 +33,7 @@ public class ValueListDefinition {
 		return eventDefs;
 	}
 		
-	private List<ValueDefinition> valueDefs = new LinkedList<ValueDefinition>();
+	private List<ValueDefinition> valueDefs = new LinkedList<>();
 	
 	/**
 	 * Constructor for a list that has unlimited elements of one type
@@ -41,7 +41,7 @@ public class ValueListDefinition {
 	 */
 	public ValueListDefinition(ValueDefinition...valueDefs) {
 	
-		this.valueDefs = new LinkedList<ValueDefinition>(Arrays.asList(valueDefs));
+		this.valueDefs = new LinkedList<>(Arrays.asList(valueDefs));
 		validateValueDefinitions();
 	}
 	

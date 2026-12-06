@@ -141,8 +141,8 @@ public class ComparisonValidator extends AbstractValidator {
 		if (value == null) {
 			return null;
 		}
-		if (value instanceof String) {
-			String text = ((String) value).trim();
+		if (value instanceof String string) {
+			String text = string.trim();
 			if (text.isEmpty()) {
 				return null;
 			}
@@ -179,9 +179,9 @@ public class ComparisonValidator extends AbstractValidator {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private int compare(Object a, Object b) {
-		if (a instanceof Comparable && (a.getClass().isInstance(b) || b.getClass().isInstance(a))) {
+		if (a instanceof Comparable comparable && (a.getClass().isInstance(b) || b.getClass().isInstance(a))) {
 			try {
-				return ((Comparable) a).compareTo(b);
+				return comparable.compareTo(b);
 			} catch (ClassCastException ex) {
 				// reported below
 			}

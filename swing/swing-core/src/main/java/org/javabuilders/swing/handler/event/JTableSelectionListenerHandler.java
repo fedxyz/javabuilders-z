@@ -7,7 +7,6 @@ import java.util.List;
 
 import javax.swing.JTable;
 import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
@@ -57,11 +56,8 @@ public class JTableSelectionListenerHandler extends AbstractPropertyHandler impl
 		final Values<String,ObjectMethod> values = (Values<String, ObjectMethod>) node.getProperty(key);
 
 		if (values.size() > 0) {
-			target.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
-				public void valueChanged(ListSelectionEvent e) {
-					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e);
-				}
-			});
+			target.getSelectionModel().addListSelectionListener(e ->
+					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e));
 		}
 	}
 

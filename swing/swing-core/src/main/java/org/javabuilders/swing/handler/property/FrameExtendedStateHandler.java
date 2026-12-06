@@ -33,7 +33,7 @@ public class FrameExtendedStateHandler extends AbstractPropertyHandler implement
 	private final static Logger logger = LoggerFactory.getLogger(FrameExtendedStateHandler.class);
 	private final static FrameExtendedStateHandler singleton = new FrameExtendedStateHandler();
 	
-	private Map<String,Integer> values = new HashMap<String,Integer>();
+	private Map<String,Integer> values = new HashMap<>();
 
 	/**
 	 * Return singleton

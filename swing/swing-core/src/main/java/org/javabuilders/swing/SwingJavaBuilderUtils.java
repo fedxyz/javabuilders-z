@@ -31,9 +31,9 @@ public class SwingJavaBuilderUtils {
 	public final static String SEPARATOR = "+";
 	private final static String SEPARATOR_ESCAPED = "__";
 	
-	private static Map<String,Integer> mnemonics = new HashMap<String, Integer>();
-	private static Map<String,Integer> actionEvents = new HashMap<String, Integer>();
-	private static List<String> functionKeys = new ArrayList<String>();
+	private static Map<String,Integer> mnemonics = new HashMap<>();
+	private static Map<String,Integer> actionEvents = new HashMap<>();
+	private static List<String> functionKeys = new ArrayList<>();
 	
 	//initialize list of mnemonics
 	private static char[] letters = {'1','2','3','4','5','6','7','8','9','0',
@@ -244,8 +244,7 @@ public class SwingJavaBuilderUtils {
 	public static Component getTopLevelParent(Object component) {
 		Component top = null;
 		
-		if (component instanceof Component) {
-			Component c = (Component)component;
+		if (component instanceof Component c) {
 
 			while (c.getParent() != null) {
 				c = c.getParent();
@@ -267,14 +266,14 @@ public class SwingJavaBuilderUtils {
 		Node parent = current.getParent();
 		while (parent != null) {
 			Object main = parent.getMainObject();
-			if (main instanceof Container) {
-				c = (Container) main;
-			} else if (main instanceof JFrame) {
-				c = ((JFrame)main).getContentPane();
-			} else if (main instanceof JDialog) {
-				c = ((JDialog)main).getContentPane();
-			} else if (main instanceof JWindow) {
-				c = ((JWindow)main).getContentPane();
+			if (main instanceof Container container) {
+				c = container;
+			} else if (main instanceof JFrame frame) {
+				c = frame.getContentPane();
+			} else if (main instanceof JDialog dialog) {
+				c = dialog.getContentPane();
+			} else if (main instanceof JWindow window) {
+				c = window.getContentPane();
 			}
 			
 			if (c != null) {

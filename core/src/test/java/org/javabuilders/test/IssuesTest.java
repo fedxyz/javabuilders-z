@@ -207,8 +207,9 @@ class IssuesTest {
 			BuilderConfig c = new TestBuilderConfig(JPanel.class);
 			c.forType(JPanel.class).children(JPanel.class, 0, Integer.MAX_VALUE);
 			//missing ":" after line
-			String yaml = "JPanel(name=toto)\n" +
-					"    - JPanel(name=titi)";
+			String yaml = """
+					JPanel(name=toto)
+					    - JPanel(name=titi)""";
 			BuildResult r = Builder.buildFromString(c, this, yaml);
 		}).withMessage("\":\" is missing after \"JPanel(name=toto)\", as list is started on next line");
 	}

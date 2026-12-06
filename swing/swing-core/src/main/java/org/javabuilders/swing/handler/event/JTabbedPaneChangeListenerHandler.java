@@ -7,7 +7,6 @@ import java.util.List;
 
 import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
@@ -55,11 +54,8 @@ public class JTabbedPaneChangeListenerHandler extends AbstractPropertyHandler  i
 		
 		final Values<String,ObjectMethod> onChange = (Values<String,ObjectMethod>)node.getProperty(ON_CHANGE);
 		JTabbedPane pane = (JTabbedPane) node.getMainObject();
-		pane.addChangeListener(new ChangeListener() {
-			public void stateChanged(ChangeEvent e) {
-				BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node, onChange.values(), e);
-			}
-		});
+		pane.addChangeListener(e ->
+				BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node, onChange.values(), e));
 	}
 
 	/* (non-Javadoc)

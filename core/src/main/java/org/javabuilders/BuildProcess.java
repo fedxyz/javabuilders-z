@@ -19,9 +19,9 @@ public class BuildProcess {
 
 	private BuildResult result;
 	
-	private Map<String,Object> instances = new HashMap<String, Object>();
+	private Map<String,Object> instances = new HashMap<>();
 	
-	private List<NamedObjectPropertyValue> propertiesAsNamedObjects = new ArrayList<NamedObjectPropertyValue>();
+	private List<NamedObjectPropertyValue> propertiesAsNamedObjects = new ArrayList<>();
 	
 	private BuilderConfig config = null;
 	

@@ -48,8 +48,8 @@ public class ActionAsValueHandler implements ITypeAsValueHandler<Action> {
 		Object value = process.getByName(name);
 		if (value == null) {
 			throw new BuildException("No Action found for name {0}. Values named objects are: {1}",name, process.getBuildResult().toString());
-		} else if (value instanceof Action) {
-			action = (Action) value;
+		} else if (value instanceof Action action1) {
+			action = action1;
 		} else {
 			throw new BuildException("Object identified by {0} is not an Action, but a {1}.",name, value.getClass());
 		}

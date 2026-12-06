@@ -101,8 +101,9 @@ class FieldTypeTest {
 	void incompatibleTypeIsAnError() {
 		assertThatExceptionOfType(BuildException.class)
 			.isThrownBy(WrongTypeController::new)
-			.withMessageContaining("field \"cmbState\" of WrongTypeController is a javax.swing.JTextField, "
-					+ "but \"cmbState\" in the YAML file is a javax.swing.JComboBox");
+			.withMessageContaining("""
+					field "cmbState" of WrongTypeController is a javax.swing.JTextField, \
+					but "cmbState" in the YAML file is a javax.swing.JComboBox""");
 	}
 
 	@Test

@@ -19,8 +19,8 @@ import org.javabuilders.BuildException;
 public class PropertyUtils {
 
 	//cache them for faster lookups
-	private static Map<String,Method> getters = new HashMap<String, Method>();
-	private static Map<String,Method> setters = new HashMap<String, Method>();
+	private static Map<String,Method> getters = new HashMap<>();
+	private static Map<String,Method> setters = new HashMap<>();
 	private static StringBuilder bld = new StringBuilder();
 	
 	/**
@@ -58,7 +58,7 @@ public class PropertyUtils {
 	 * @return Type of the property
 	 */
 	public static Set<String> getPropertyNames(Class<?> clazz) {
-		Set<String> names = new TreeSet<String>();
+		Set<String> names = new TreeSet<>();
 		StringBuilder bld = new StringBuilder();
 		if (clazz != null) {
 			Method[] methods = clazz.getMethods();
@@ -85,7 +85,7 @@ public class PropertyUtils {
 	 * @return Type of the property
 	 */
 	public static Set<String> getPropertyNames(Object instance) {
-		Set<String> names = new TreeSet<String>();
+		Set<String> names = new TreeSet<>();
 		if (instance != null) {
 			names = getPropertyNames(instance.getClass());
 		}

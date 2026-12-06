@@ -52,8 +52,7 @@ public class ImageAsValueHandler implements ITypeAsValueHandler<Image> {
 	    if (imgURL != null) {
 	    	
 			Object c = node.getMainObject();
-			if (c instanceof Component) {
-				Component comp = (Component) c;
+			if (c instanceof Component comp) {
 				return comp.getToolkit().getImage(imgURL);
 			} else {
 				throw new BuildException("Unable to obtain Toolkit required for Image: " + path);

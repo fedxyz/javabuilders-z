@@ -42,7 +42,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 	private final static Logger logger = LoggerFactory.getLogger(BeansBindingTypeHandler.class);
 	private static final BeansBindingTypeHandler singleton = new BeansBindingTypeHandler();
 
-	private Map<String, UpdateStrategy> updateStrategies = new HashMap<String, UpdateStrategy>();
+	private Map<String, UpdateStrategy> updateStrategies = new HashMap<>();
 
 	/**
 	 * @return Singleton
@@ -142,9 +142,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 
 		Binding binding = null;
 
-		if (targetObject instanceof JList) {
-
-			JList list = (JList) targetObject;
+		if (targetObject instanceof JList list) {
 			ELProperty listProperty = getELProperty(sourcePropertyPath);
 			binding = SwingBindings.createJListBinding(strategy, sourceObject, listProperty, list);
 			
@@ -152,9 +150,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 			
 			binding.bind();
 
-		} else if (targetObject instanceof JComboBox) {
-
-			JComboBox box = (JComboBox) targetObject;
+		} else if (targetObject instanceof JComboBox box) {
 			ELProperty listProperty = getELProperty(sourcePropertyPath);
 
 			binding = SwingBindings.createJComboBoxBinding(strategy, sourceObject, listProperty, box);
@@ -163,10 +159,10 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 			
 			binding.bind();
 
-		} else if (targetObject instanceof JTable) {
+		} else if (targetObject instanceof JTable table) {
 
 			//the complex one- needs column specific info
-			return createJTableBinding(sourceObject, sourcePropertyPath, (JTable) targetObject, targetPropertyName, strategy, process);
+			return createJTableBinding(sourceObject, sourcePropertyPath, table, targetPropertyName, strategy, process);
 			
 		}
 

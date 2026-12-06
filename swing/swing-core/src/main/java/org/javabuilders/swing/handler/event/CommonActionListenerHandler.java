@@ -62,21 +62,15 @@ public class CommonActionListenerHandler extends AbstractPropertyHandler impleme
 			if (node.getMainObject() instanceof SwingAction) {
 				
 				//Our custom Swing Action
-				SwingAction.IActionHandler handler = new IActionHandler() {
-					public void onAction(ActionEvent e) {
+				SwingAction.IActionHandler handler = e ->
 						BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node.getMainObject(), values.values(), e);
-					}
-				};
 				((SwingAction)node.getMainObject()).setActionHandler(handler);
 				
 			} else {
 				
 				//regular Swing controls
-				ActionListener listener = new ActionListener() {
-					public void actionPerformed(ActionEvent e) {
+				ActionListener listener = e ->
 						BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node.getMainObject(), values.values(), e);
-					}
-				};
 				
 				if (node.getMainObject() instanceof AbstractButton) {
 					((AbstractButton)node.getMainObject()).addActionListener(listener);

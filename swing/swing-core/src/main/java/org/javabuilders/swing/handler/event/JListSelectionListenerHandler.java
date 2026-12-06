@@ -4,7 +4,6 @@ import java.util.List;
 
 import javax.swing.JList;
 import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 
 import org.javabuilders.*;
 import org.javabuilders.event.ObjectMethod;
@@ -50,11 +49,9 @@ public class JListSelectionListenerHandler extends AbstractPropertyHandler imple
 		final Values<String, ObjectMethod> values = (Values<String, ObjectMethod>) node.getProperty(key);
 
 		if (values.size() > 0) {
-			target.addListSelectionListener(new ListSelectionListener() {
-				public void valueChanged(ListSelectionEvent e) {
-					if (e.getValueIsAdjusting() == false) {
-						BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e);
-					}
+			target.addListSelectionListener(e -> {
+				if (e.getValueIsAdjusting() == false) {
+					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e);
 				}
 			});
 		}

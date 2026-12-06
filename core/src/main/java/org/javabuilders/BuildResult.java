@@ -36,19 +36,19 @@ public class BuildResult extends HashMap<String, Object> {
 	private Object caller = null;
 	private ResourceBundle defaultBundle = null;
 	
-	private List<Object> roots = new ArrayList<Object>();
+	private List<Object> roots = new ArrayList<>();
 	private boolean isDirty = false;
 	private BuilderValidators validators = new BuilderValidators(this);
 	private PropertyChangeSupport support = new PropertyChangeSupport(this);
 	private IValidationMessageHandler validationMessageHandler;
 	
 	//in the order they are passed to build(): the first one with a key wins
-	private Set<ResourceBundle> resourceBundles = new LinkedHashSet<ResourceBundle>();
+	private Set<ResourceBundle> resourceBundles = new LinkedHashSet<>();
 	private Map<String, Field> allFields = null;
 	
 	private Object bindingContext = null;
 	private Map<String,?> properties = new HashMap<String, Object>();
-	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<BackgroundEventListener>();
+	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<>();
 	
 	//poor man's version of functional programming
 	private IResourceFallback defaultResourceFallback = new IResourceFallback() {

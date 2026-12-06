@@ -46,13 +46,20 @@ class DocsValidationTest {
 	@Test
 	void pageExample() {
 		BuildResult r = build(
-			"    - JTextField(name=txtCode)\n    - JTextField(name=txtEmail)\n    - JTextField(name=txtQuantity)\n" +
-			"    - JTextField(name=txtFrom)\n    - JTextField(name=txtTo)\n",
-			"    - txtCode.text: {label: Code, mandatory: true, regex: \"[A-Z]-[0-9]+\", regexMessage: \"''{0}'' must be like A-123\"}\n" +
-			"    - txtEmail.text: {label: Email, email: true}\n" +
-			"    - txtQuantity.text: {label: Quantity, type: int, minValue: 1, maxValue: 999}\n" +
-			"    - txtFrom.text: {label: From, dateFormat: dd/MM/yyyy}\n" +
-			"    - txtTo.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: txtFrom.text}\n");
+			"""
+			    - JTextField(name=txtCode)
+			    - JTextField(name=txtEmail)
+			    - JTextField(name=txtQuantity)
+			    - JTextField(name=txtFrom)
+			    - JTextField(name=txtTo)
+			""",
+			"""
+			    - txtCode.text: {label: Code, mandatory: true, regex: "[A-Z]-[0-9]+", regexMessage: "''{0}'' must be like A-123"}
+			    - txtEmail.text: {label: Email, email: true}
+			    - txtQuantity.text: {label: Quantity, type: int, minValue: 1, maxValue: 999}
+			    - txtFrom.text: {label: From, dateFormat: dd/MM/yyyy}
+			    - txtTo.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: txtFrom.text}
+			""");
 		// mandatory and empty: only the mandatory message, the other checks of the field don't run
 		assertThat(messages(r)).isEqualTo("\"Code\" is a required field.|");
 		assertThat(r.validate(false)).isFalse();
@@ -62,8 +69,9 @@ class DocsValidationTest {
 		set(r, "txtQuantity", "0");
 		set(r, "txtFrom", "02/01/2026");
 		set(r, "txtTo", "01/01/2026");
-		assertThat(messages(r)).isEqualTo("'Code' must be like A-123|\"Email\" must be a valid email address.|"
-				+ "\"Quantity\" cannot be less than 1.|\"To\" cannot be less than \"From\".|");
+		assertThat(messages(r)).isEqualTo("""
+				'Code' must be like A-123|"Email" must be a valid email address.|\
+				"Quantity" cannot be less than 1.|"To" cannot be less than "From".|""");
 
 		set(r, "txtCode", "A-1");
 		set(r, "txtEmail", "a@b.it");

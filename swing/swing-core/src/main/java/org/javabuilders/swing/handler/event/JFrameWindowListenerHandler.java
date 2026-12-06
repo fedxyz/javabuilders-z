@@ -6,7 +6,6 @@ package org.javabuilders.swing.handler.event;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowFocusListener;
 import java.awt.event.WindowListener;
-import java.awt.event.WindowStateListener;
 
 import javax.swing.JFrame;
 
@@ -57,11 +56,8 @@ public class JFrameWindowListenerHandler extends WindowListenerHandler {
 		final JFrame control = (JFrame)node.getMainObject();
 
 		if (stateValues != null) {
-			control.addWindowStateListener(new WindowStateListener() {
-				public void windowStateChanged(WindowEvent e) {
-					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), control, stateValues.values(), e);
-				}
-			});
+			control.addWindowStateListener(e ->
+					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), control, stateValues.values(), e));
 		}
 		
 		//window focus

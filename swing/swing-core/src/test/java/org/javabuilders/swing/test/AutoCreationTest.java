@@ -32,11 +32,13 @@ class AutoCreationTest {
 	void prefixCreation() {
 		
 		String yaml = 
-			"JPanel: \n" +
-			"  - JTextField(name=txtNormal)\n" +
-			"  - MigLayout: |\n" +
-			"      txtNormal txtAuto tglAuto btnAuto cbxAuto rbAuto cmbAuto lstAuto txaAuto tblAuto trAuto \n" +
-			"      sldAuto   prgAuto pwdAuto spnAuto sepAuto ";
+			"""
+			JPanel:\s
+			  - JTextField(name=txtNormal)
+			  - MigLayout: |
+			      txtNormal txtAuto tglAuto btnAuto cbxAuto rbAuto cmbAuto lstAuto txaAuto tblAuto trAuto\s
+			      sldAuto   prgAuto pwdAuto spnAuto sepAuto\s\
+			""";
 		
 		BuildResult r = SwingJavaBuilder.build(this, yaml);
 
@@ -62,10 +64,12 @@ class AutoCreationTest {
 	void emptyLabelCreationIssue121() {
 		
 		String yaml = 
-			"JPanel: \n" +
-			"  - JTextField(name=txtNormal)\n" +
-			"  - MigLayout: |\n" +
-			"      txtNormal txtAuto tglAuto \"\" \"\"";
+			"""
+			JPanel:\s
+			  - JTextField(name=txtNormal)
+			  - MigLayout: |
+			      txtNormal txtAuto tglAuto "" ""\
+			""";
 		
 		BuildResult r = SwingJavaBuilder.build(this, yaml);
 

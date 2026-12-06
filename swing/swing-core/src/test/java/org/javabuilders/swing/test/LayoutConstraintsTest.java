@@ -20,11 +20,12 @@ class LayoutConstraintsTest {
 	@Test
 	void layoutOptions() throws Exception {
 		String layout =
-			"[[gap 5px 10px]]\n" + 
-			">findLabel  /textField+2,/textField2  findButton+1+3 [fill] 20\n" +
-			"            checkBox1     checkBox2   cancelButton   [top] 20\n" +
-			"            checkBox3     checkBox4                  [bottom]\n" +
-		    "[fill]      [grow]                    [gap 30]"; //+
+			"""
+			[[gap 5px 10px]]
+			>findLabel  /textField+2,/textField2  findButton+1+3 [fill] 20
+			            checkBox1     checkBox2   cancelButton   [top] 20
+			            checkBox3     checkBox4                  [bottom]
+			[fill]      [grow]                    [gap 30]"""; //+
 		    //"(checkBox1,checkBox2),(checkBox3,checkBox4)\n" +
 			//"|findButton,cancelButton|";
 		

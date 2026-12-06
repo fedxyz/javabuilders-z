@@ -23,7 +23,7 @@ public class MigLayoutCommon {
 	/**
 	 * RESIZE HELPERS
 	 */
-	private final static Map<DefaultResize,String> resizeConstraints = new HashMap<DefaultResize, String>();
+	private final static Map<DefaultResize,String> resizeConstraints = new HashMap<>();
 	static {
 		resizeConstraints.put(DefaultResize.BOTH, "grow");
 		resizeConstraints.put(DefaultResize.X_AXIS, "growx");

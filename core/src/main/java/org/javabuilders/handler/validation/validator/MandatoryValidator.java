@@ -33,7 +33,7 @@ public class MandatoryValidator extends AbstractValidator {
 		if (value == null) {
 			//non-strings, just check for null
 			list.add(new ValidationMessage(getProperty(),getMessage(getLabel())));
-		} else if (value instanceof String && ((String)value).trim().length() == 0) {
+		} else if (value instanceof String string && string.trim().length() == 0) {
 			list.add(new ValidationMessage(getProperty(),getMessage(getLabel())));
 		}
 	}

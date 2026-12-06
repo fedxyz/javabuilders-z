@@ -46,7 +46,7 @@ public class ControlConstraint {
 	
 	public final static char QUOTE = '"';
 	
-	private final static List<String> postIdentifiers = new ArrayList<String>();
+	private final static List<String> postIdentifiers = new ArrayList<>();
 	
 	static {
 		postIdentifiers.add(String.valueOf(SIZE_GROUP_INDICATOR));
