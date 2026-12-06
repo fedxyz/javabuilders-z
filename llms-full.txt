@@ -920,8 +920,9 @@ bind:
 ## What the source needs
 
 The properties of the path are read with public getters and written with public setters, so the
-controller needs a **public** getter for the bean (`public Customer getCustomer()`) and the bean class
-must be public.
+controller needs a **public** getter for the bean (`public Customer getCustomer()`), and **both the
+controller class and the bean class must be public**. If one of them is not, the binding silently does
+nothing: no value in the GUI, no update of the bean, no error.
 
 To see changes made **in Java** after the build (e.g. `customer.setFirstName("Ann")` refreshing the
 field), the bean must fire property change events: a `PropertyChangeSupport`,
@@ -1544,6 +1545,8 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
+- **Binding from a controller (or bean) class that is not public** does nothing: the fields stay empty and
+  the bean is not updated. Make the classes public.
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
 - **Binding to `JTable.model`** is ignored (with a warning in the log).

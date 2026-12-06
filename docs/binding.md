@@ -39,8 +39,9 @@ bind:
 ## What the source needs
 
 The properties of the path are read with public getters and written with public setters, so the
-controller needs a **public** getter for the bean (`public Customer getCustomer()`) and the bean class
-must be public.
+controller needs a **public** getter for the bean (`public Customer getCustomer()`), and **both the
+controller class and the bean class must be public**. If one of them is not, the binding silently does
+nothing: no value in the GUI, no update of the bean, no error.
 
 To see changes made **in Java** after the build (e.g. `customer.setFirstName("Ann")` refreshing the
 field), the bean must fire property change events: a `PropertyChangeSupport`,

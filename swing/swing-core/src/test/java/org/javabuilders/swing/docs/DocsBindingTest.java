@@ -185,4 +185,54 @@ public class DocsBindingTest {
 			SwingJavaBuilder.getConfig().removeBindingListener(listener);
 		}
 	}
+
+	/** A controller that is not public: same binding as readWriteByDefaultUpdatedAsTheUserTypes */
+	static class HiddenController {
+		private final Product product = new Product();
+
+		public Product getProduct() {
+			return product;
+		}
+	}
+
+	@Test
+	void controllerThatIsNotPublicSilentlyBindsNothing() {
+		HiddenController hidden = new HiddenController();
+		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), hidden,
+				"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n");
+		assertThat(field(r, "txtName").getText()).isEmpty();
+		field(r, "txtName").setText("Table");
+		assertThat(hidden.getProduct().getName()).isEqualTo("Chair");
+	}
+
+	/** A bean class that is not public, in a public controller */
+	static class HiddenBean {
+		private String name = "Chair";
+
+		public String getName() {
+			return name;
+		}
+
+		public void setName(String name) {
+			this.name = name;
+		}
+	}
+
+	public static class ControllerWithHiddenBean {
+		private final HiddenBean bean = new HiddenBean();
+
+		public HiddenBean getBean() {
+			return bean;
+		}
+	}
+
+	@Test
+	void beanThatIsNotPublicSilentlyBindsNothing() {
+		ControllerWithHiddenBean controller = new ControllerWithHiddenBean();
+		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), controller,
+				"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.bean.name\n");
+		assertThat(field(r, "txtName").getText()).isEmpty();
+		field(r, "txtName").setText("Table");
+		assertThat(controller.getBean().getName()).isEqualTo("Chair");
+	}
 }
