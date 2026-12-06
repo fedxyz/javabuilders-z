@@ -3,14 +3,14 @@
  */
 package org.javabuilders.swing.handler.event;
 
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_DOUBLE_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_ENTERED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_EXITED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_PRESSED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_RELEASED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_RIGHT_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.POPUP_MENU;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_DOUBLE_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_ENTERED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_EXITED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_PRESSED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_RELEASED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_RIGHT_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.POPUP_MENU;
 
 import java.awt.Component;
 import java.awt.event.MouseEvent;

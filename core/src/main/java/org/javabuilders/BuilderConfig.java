@@ -640,6 +640,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated Use forType(Class<?>).typeHandler() instead
 	 */
+	@Deprecated
 	public BuilderConfig addTypeHandler(ITypeHandler typeHandler) {
 		forType(typeHandler.getApplicableClass()).typeHandler(typeHandler);
 		return this;
@@ -648,6 +649,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated Use TypeDefinition.getTypeHandler(BuilderConfig, Class) instead
 	 */
+	@Deprecated
 	public ITypeHandler getTypeHandler(Class<?> classType) {
 		return TypeDefinition.getTypeHandler(this, classType);
 	}
@@ -655,6 +657,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated use forType(Class).propertyHandler() instead
 	 */
+	@Deprecated
 	public BuilderConfig addPropertyHandler(Class<?> type, IPropertyHandler handler) {
 		forType(type).propertyHandler(handler);
 		return this;
@@ -663,6 +666,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated user TypeDefinition.getPropertyHandler(BuilderConfig,Class,String) instead
 	 */
+	@Deprecated
 	public IPropertyHandler getPropertyHandler(Class<?> classType, String key) {
 		return TypeDefinition.getPropertyHandler(this, classType, key);
 	}

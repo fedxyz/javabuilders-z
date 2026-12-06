@@ -7,6 +7,8 @@ import javax.swing.JPopupMenu;
 import org.javabuilders.BuildResult;
 import org.javabuilders.swing.SwingBuilder;
 
+// uses the deprecated SwingBuilder on purpose: it must keep working
+@SuppressWarnings("deprecation")
 public class Issue11 {
 
 	private BuildResult result = SwingBuilder.build(this);

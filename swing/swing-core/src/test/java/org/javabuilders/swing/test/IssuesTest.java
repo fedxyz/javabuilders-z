@@ -414,7 +414,7 @@ public class IssuesTest {
 			_____("- JButton(name=button2,text='&New')");
 		}}.build(this);
 		
-		KeyStroke ctrlN = KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_MASK);
+		KeyStroke ctrlN = KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK);
 		KeyStroke f1 = KeyStroke.getKeyStroke("F1");
 		
 		//mnemonics and accelerator
