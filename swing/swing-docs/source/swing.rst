@@ -310,9 +310,6 @@ In order to bind a List to a ``JComboBox``, you need to bind it to its ``model``
      bind:
           - jComboBox.model: this.books
 
-An alternate (and arguably more powerful) databinding method involves using the GlazedLists library,
-please refer to the relevant chapter for more details.
-
 JDesktopPane
 ------------
  
@@ -373,9 +370,6 @@ In order to bind a List to a ``JList``, you need to bind it to its ``model`` pro
 
      bind:
           - jList.model: this.books
-
-An alternate (and arguably more powerful) databinding method involves using the GlazedLists library,
-please refer to the relevant chapter for more details. 
     
 JScrollPane
 -----------
@@ -455,9 +449,6 @@ Then you can just refer to it directly::
     .. code-block:: java    
 
         private MyCustomTableModel model;        //reference will be set during build process
-
-Also, please read the GlazedLists chapter on information on some custom GlazedLists table models
-that are integrated into the Swing JavaBuilder as an optional plugin.
 
 Table Columns
 ^^^^^^^^^^^^^
