@@ -25,3 +25,6 @@ Start with [Getting started](getting-started.md), then keep the [cheat sheet](ch
 
 Every example and code block included from a source file is compiled and tested with the library; the
 reference is generated from the library's configuration.
+
+The documentation of the original JavaBuilders project is kept in [legacy](legacy/README.md): it is outdated
+and not checked, use these pages instead.
