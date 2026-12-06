@@ -346,6 +346,9 @@ validate:                                  # optional root section: validation, 
 - Values are converted to the type of the setter: numbers, `true`/`false`, enum constants, `int`
   constants, colors, fonts, dimensions, borders, icons. See [Components](components.md#property-values).
 - `[a, b]` is a list (used for multiple event methods).
+- Properties go inside the parentheses (or in the full form), never in the list of children: under
+  `JPanel(...):`, `- number: 1` is an error, because every `- ` item must be a component. Write
+  `JPanel(number=1):`. This also applies to properties of the controller (the root object).
 - A child list follows the `:` at the end of the line, as in the example above.
 
 ### Special characters in values
@@ -1528,6 +1531,7 @@ created, with one of the messages below. Build every window in a unit test to ca
 | `Binding target propertyName does not refer to a known named object` | the target of a binding is not a named component | use `componentName.property` |
 | `validate: no field name for [txtCode.text]` | a validation without `label`, and the component has no tooltip and no linked label | add `label: ...`, or a string literal at its left in the layout; see [Validation](validation.md#rules) |
 | `The type of a field does not match the component with its name: field "cmbState" of OrderPanel is a javax.swing.JTextField, but "cmbState" in the YAML file is a javax.swing.JComboBox` | a controller field (also in a base class) has the name of a component but a type that cannot hold it | change the field type (a supertype such as `JComponent` is fine), declare the right type in the YAML (`MyCombo(name=cmbState)` for a field of a subclass), or rename one of the two |
+| `"- number: 1" is in the list of children of the OrderPanel, but it is not a component` | a property written as a child (`- name: value`) | write it on the parent: `JPanel(number=1)`, or in the full form without `-`; see [YAML](yaml.md) |
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |

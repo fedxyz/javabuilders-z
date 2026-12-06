@@ -569,6 +569,7 @@ public class Builder {
 						Map<String,Object> itemMap = (Map<String,Object>)item;
 						for(String itemKey : itemMap.keySet()) {
 							Object itemValue = itemMap.get(itemKey);
+							checkChildIsNotAProperty(process, parent, currentKey, itemKey, itemValue);
 							processDocumentNode(config, process, itemsNode, itemKey, itemValue);
 							treatListAsPropertyValue = false;
 						}
@@ -593,6 +594,22 @@ public class Builder {
 		}
 	}
 	
+	/**
+	 * An item of the list of children ("- name: value") must be a component. A simple value whose name is not
+	 * a type is a property written in the wrong place (issue 4): it used to fail with a NullPointerException
+	 * for primitive properties and to be ignored silently for the other ones.
+	 */
+	private static void checkChildIsNotAProperty(BuildProcess process, Node parent, String listKey, String itemKey,
+			Object itemValue) throws BuildException {
+		if (Builder.CONTENT.equals(listKey) && !(itemValue instanceof Map) && !(itemValue instanceof List)
+				&& BuilderUtils.getClassFromAlias(process, itemKey, null) == null) {
+			String parentType = parent.getMainObject() == null ? "parent" : parent.getMainObject().getClass().getSimpleName();
+			throw new BuildException("{0}", "\"- " + itemKey + ": " + itemValue + "\" is in the list of children of the "
+					+ parentType + ", but it is not a component.\n  If \"" + itemKey + "\" is a property, write it on the "
+					+ parentType + ": " + parentType + "(" + itemKey + "=" + itemValue + "), or in the full form without \"-\"");
+		}
+	}
+
 	public static Object createControlFromCompressedYaml(BuildProcess process, Node parent, String compressedYaml) {
 		Map<String,Object> data = new HashMap<>();
 		BuilderUtils.uncompressYaml(compressedYaml,data);
