@@ -24,13 +24,17 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
 tasks.named('test') {
-    // Use JUnit Platform for unit tests.
     useJUnit()
 
-    // Java 9-15 open the JDK packages to reflection by default (--illegal-access=permit).
-    // Deny it, so that tests see the same restrictions as Java 16+.
-    if (JavaVersion.current() >= JavaVersion.VERSION_1_9 && JavaVersion.current() < JavaVersion.VERSION_16) {
-        jvmArgs '--illegal-access=deny'
-    }
+    // Some tests check English resource bundle texts ("Processing..."):
+    // without a fixed locale they fail on machines with another default locale (e.g. Italian).
+    systemProperty 'user.language', 'en'
+    systemProperty 'user.country', 'US'
 }
