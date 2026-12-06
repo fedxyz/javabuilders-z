@@ -51,6 +51,9 @@ public class BuilderConfig {
 	public static final String SOURCE = "javabuilders.dev.src";
 	public final static String CUSTOM_COMMAND_REGEX = "\\$[a-zA-Z0-9]+"; //e.g. "$validate"
 	public final static String GLOBAL_VARIABLE_REGEX = "\\$\\$\\{[a-zA-Z0-9]+\\}"; //e.g. "$${dateFormat}"
+	/** {@link #GLOBAL_VARIABLE_REGEX}, compiled once */
+	public final static Pattern GLOBAL_VARIABLE_PATTERN = Pattern.compile(GLOBAL_VARIABLE_REGEX);
+	private final static Pattern CUSTOM_COMMAND_PATTERN = Pattern.compile(CUSTOM_COMMAND_REGEX);
 	
 	public static String PROPERY_STRING_LITERAL_CONTROL_PREFIX = "StringLiteralControl.Prefix";
 	public static String PROPERY_STRING_LITERAL_CONTROL_SUFFIX = "StringLiteralControl.Suffix";
@@ -461,7 +464,7 @@ public class BuilderConfig {
 		BuilderUtils.validateNotNullAndNotEmpty("globalName", globalName);
 		BuilderUtils.validateNotNullAndNotEmpty("command", command);
 		
-		if (globalName.matches(CUSTOM_COMMAND_REGEX)) {
+		if (CUSTOM_COMMAND_PATTERN.matcher(globalName).matches()) {
 
 			if (customCommands.containsKey(globalName)) {
 				throw new BuildException("A custom command with the global name " + globalName + " is already defined"); 
@@ -600,7 +603,7 @@ public class BuilderConfig {
 		BuilderUtils.validateNotNullAndNotEmpty("name", name);
 		BuilderUtils.validateNotNullAndNotEmpty("value", value);
 		
-		if (name.matches(GLOBAL_VARIABLE_REGEX)) {
+		if (GLOBAL_VARIABLE_PATTERN.matcher(name).matches()) {
 
 			if (globals.containsKey(globals)) {
 				throw new BuildException("A global variable {0} already exists", name); 

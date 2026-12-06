@@ -3,6 +3,7 @@
  */
 package org.javabuilders.handler.type;
 
+import java.util.regex.Pattern;
 import java.awt.Component;
 import java.awt.Font;
 
@@ -23,6 +24,10 @@ public class FontAsValueHandler implements ITypeAsValueHandler<Font> {
 	private static final String REGEX_ITALIC = "italic";
 	private static final String REGEX_BOLD = "bold";
 	private static final String REGEX_SIZE= "[0-9]{1,3}pt";
+	private static final Pattern PATTERN_ITALIC = Pattern.compile(REGEX_ITALIC);
+	private static final Pattern PATTERN_BOLD = Pattern.compile(REGEX_BOLD);
+	private static final Pattern PATTERN_SIZE = Pattern.compile(REGEX_SIZE);
+	private static final Pattern WHITESPACE = Pattern.compile("\\s");
 	
 	public final static FontAsValueHandler singleton = new FontAsValueHandler();
 	
@@ -72,13 +77,13 @@ public class FontAsValueHandler implements ITypeAsValueHandler<Font> {
 		boolean bold = false;
 		
 		String sValue = String.valueOf(inputValue);
-		String[] parts = sValue.split("\\s");
+		String[] parts = WHITESPACE.split(sValue);
 		for(String part : parts) {
-			if (part.matches(REGEX_BOLD)) {
+			if (PATTERN_BOLD.matcher(part).matches()) {
 				bold = true;
-			} else if (part.matches(REGEX_ITALIC)) {
+			} else if (PATTERN_ITALIC.matcher(part).matches()) {
 				italic = true;
-			} else if (part.matches(REGEX_SIZE)) {
+			} else if (PATTERN_SIZE.matcher(part).matches()) {
 				size = Integer.parseInt(part.substring(0,part.length() - 2));
 			} else {
 				name = part;

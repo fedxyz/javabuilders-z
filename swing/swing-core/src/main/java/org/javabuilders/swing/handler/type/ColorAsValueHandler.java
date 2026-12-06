@@ -3,6 +3,7 @@
  */
 package org.javabuilders.swing.handler.type;
 
+import java.util.regex.Pattern;
 import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,6 +23,9 @@ public class ColorAsValueHandler implements ITypeAsValueHandler<Color> {
 	private final static String COLOR_NAME_REGEX = "^[a-zA-Z]*$";
 	private final static String COLOR_VALUE_REGEX = "^([a-fA-F0-9]){6}$";
 	private final static String COLOR_VALUE_SHORT_REGEX = "^([a-fA-F0-9]){3}$"; //hex color as 3 chars e.g. F0E = FF00EE
+	private final static Pattern COLOR_NAME_PATTERN = Pattern.compile(COLOR_NAME_REGEX);
+	private final static Pattern COLOR_VALUE_PATTERN = Pattern.compile(COLOR_VALUE_REGEX);
+	private final static Pattern COLOR_VALUE_SHORT_PATTERN = Pattern.compile(COLOR_VALUE_SHORT_REGEX);
 	public final static String COLOR_REGEX = COLOR_NAME_REGEX + "|" + COLOR_VALUE_REGEX + "|" + COLOR_VALUE_SHORT_REGEX;
 	
 	private final static Map<String,String> colorValues = new HashMap<String, String>();
@@ -207,11 +211,11 @@ public class ColorAsValueHandler implements ITypeAsValueHandler<Color> {
 		String colorValue = (String)inputValue;
 		Color color = null;
 		
-		if (colorValue.matches(COLOR_VALUE_SHORT_REGEX)) {
+		if (COLOR_VALUE_SHORT_PATTERN.matcher(colorValue).matches()) {
 			color = getHexColor(colorValue);
-		} else if (colorValue.matches(COLOR_VALUE_REGEX)) {
+		} else if (COLOR_VALUE_PATTERN.matcher(colorValue).matches()) {
 			color = getHexColor(colorValue);
-		} else if (colorValue.matches(COLOR_NAME_REGEX)) {
+		} else if (COLOR_NAME_PATTERN.matcher(colorValue).matches()) {
 			colorValue = colorValue.toLowerCase();
 			if (colorValues.containsKey(colorValue)) {
 				color = getHexColor(colorValues.get(colorValue));

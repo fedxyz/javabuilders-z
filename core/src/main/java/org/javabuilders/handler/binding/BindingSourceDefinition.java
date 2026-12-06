@@ -1,5 +1,6 @@
 package org.javabuilders.handler.binding;
 
+import java.util.regex.Pattern;
 import org.javabuilders.BuildException;
 
 /**
@@ -7,6 +8,7 @@ import org.javabuilders.BuildException;
  * @author Jacek Furmankiewicz
  */
 public class BindingSourceDefinition {
+	private static final Pattern EL_EXPRESSION_PATTERN = Pattern.compile(".*\\$\\{.+}.*");
 
 	public Object source;
 	public String bindingExpression;
@@ -68,7 +70,7 @@ public class BindingSourceDefinition {
 	 */
 	public boolean isSingleProperty() {
 		if (getBindingExpression() != null) {
-			return !getBindingExpression().matches(".*\\$\\{.+}.*");
+			return !EL_EXPRESSION_PATTERN.matcher(getBindingExpression()).matches();
 		 } else {
 			 throw new BuildException("No Binding Expression defined yet: " + getBindingExpression());
 		 }

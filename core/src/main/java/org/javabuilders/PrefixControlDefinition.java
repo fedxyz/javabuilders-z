@@ -1,5 +1,6 @@
 package org.javabuilders;
 
+import java.util.regex.Pattern;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,6 +14,7 @@ import org.javabuilders.util.JBStringUtils;
  * auto-generated via naming conventions, i.e. prefixes
  */
 public class PrefixControlDefinition {
+	private static final Pattern EVENT_NAME_PATTERN = Pattern.compile("on[A-Z]+.*");
 	
 	/**
 	 * Label from suffix, e.g. "btnSaveData" -> "Save Data"
@@ -63,7 +65,7 @@ public class PrefixControlDefinition {
 					value = value.replace(SUFFIX_PASCAL_CASE, suffixPascal);
 					
 					//special handling for reserved Java keywords on methods
-					if (reservedPrefixes.contains(value) && entry.getKey().matches("on[A-Z]+.*")) {
+					if (reservedPrefixes.contains(value) && EVENT_NAME_PATTERN.matcher(entry.getKey()).matches()) {
 						value = "do" + suffix;
 					}
 					
