@@ -177,6 +177,13 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 	private Binding<Object, Object, Object, Object> createJTableBinding(Object sourceObject, String sourcePropertyPath,
 			JTable targetObject, String targetPropertyName, UpdateStrategy strategy, BuildProcess result) {
 
+		// Not implemented: replacing the table model would also recreate the columns and lose the
+		// TableColumn renderers/editors declared in the YAML. Kept as a no-op for compatibility,
+		// but no longer silent.
+		logger.warn("Binding to JTable.model is not supported and was ignored: {} -> {}.model. "
+				+ "Set a TableModel on the table instead, e.g. declare it in the YAML under the JTable "
+				+ "(JTable(name=table): - MyTableModel(name=model)) or set it from the controller.",
+				sourcePropertyPath, targetObject.getName());
 		return null;
 	}
 	
