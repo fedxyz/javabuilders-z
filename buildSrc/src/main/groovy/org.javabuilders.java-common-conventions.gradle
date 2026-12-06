@@ -30,7 +30,7 @@ java {
     }
 }
 
-tasks.named('test') {
+tasks.withType(Test).configureEach {
     useJUnit()
 
     // Some tests check English resource bundle texts ("Processing..."):

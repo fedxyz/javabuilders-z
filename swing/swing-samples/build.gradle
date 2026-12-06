@@ -1,5 +1,6 @@
 plugins {
     id 'org.javabuilders.java-application-conventions'
+    id 'org.javabuilders.miglayout-next-test'
     id 'com.adarshr.test-logger' version '4.0.0'
 }
 

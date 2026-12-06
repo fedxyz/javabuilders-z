@@ -29,14 +29,15 @@ import org.junit.Test;
  * <p>
  * The frame is made displayable with pack() but never shown, so no window appears on screen.
  * Needs a display (not headless): skipped otherwise.
- * Each tab is saved as an image in build/samples-screenshots, to compare layouts by eye
+ * Each tab is saved as an image in build/samples-screenshots (or in the folder set by the system
+ * property samples.screenshots.dir), to compare layouts by eye
  * (e.g. after a MigLayout upgrade).
  */
 public class SamplesTest {
 
 	private static final int WIDTH = 1280;
 	private static final int HEIGHT = 900;
-	private static final File SCREENSHOTS = new File("build/samples-screenshots");
+	private static final File SCREENSHOTS = new File(System.getProperty("samples.screenshots.dir", "build/samples-screenshots"));
 
 	private final List<Throwable> edtErrors = Collections.synchronizedList(new ArrayList<>());
 	private Thread.UncaughtExceptionHandler previousHandler;
