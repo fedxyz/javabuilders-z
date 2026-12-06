@@ -28,6 +28,8 @@ import org.javabuilders.annotations.BuildFile;
 import org.javabuilders.event.BuildEvent;
 import org.javabuilders.event.BuildListener;
 import org.javabuilders.exception.InvalidFormatException;
+import org.javabuilders.handler.validation.PropertyValidations;
+import org.javabuilders.handler.validation.IValidationMessageHandler;
 import org.javabuilders.handler.GlobalVariablePropertyHandler;
 import org.javabuilders.handler.IPropertyHandler;
 import org.javabuilders.handler.ITypeAsValueHandler;
@@ -480,6 +482,7 @@ public class Builder {
 		
 		//finish up the build
 		BuilderUtils.updateNamedObjectReferencesInCaller(process);
+		checkValidationLabels(process);
 		
 		//fire build ended events
 		listeners = config.getBuildListeners();
@@ -488,6 +491,34 @@ public class Builder {
 		}
 	}
 	
+	/**
+	 * Every entry of the validate: section needs a field name for its messages: its label, or else the one
+	 * the validation message handler finds on the component (in Swing: the tooltip, or the label linked to
+	 * the component, e.g. a string literal label at its left in the layout). Without any, the messages
+	 * would show "null" as the field name.
+	 */
+	private static void checkValidationLabels(BuildProcess process) throws BuildException {
+		BuildResult result = process.getBuildResult();
+		IValidationMessageHandler handler = process.getConfig().getValidationMessageHandler();
+		List<String> missing = new ArrayList<String>();
+		for (PropertyValidations validations : result.getValidators()) {
+			String label = validations.getLabel();
+			if (label == null || label.trim().length() == 0) {
+				Object namedObject = result.get(validations.getProperty().getName());
+				String fallback = handler == null ? null : handler.getNamedObjectLabel(namedObject);
+				if (fallback == null || fallback.trim().length() == 0) {
+					missing.add(validations.getProperty().toString());
+				}
+			}
+		}
+		if (!missing.isEmpty()) {
+			throw new BuildException("validate: no field name for {0}: the messages would show \"null\".\n"
+					+ "  Add a label (- {1}: '{'label: Code, mandatory: true'}'), "
+					+ "or put a label at its left in the layout (\"Code:\"  name), or give it a toolTipText",
+					missing, missing.get(0));
+		}
+	}
+
 	/**
 	 * Processes a particular document node
 	 * Called either from the Builder or from AutoBuilder

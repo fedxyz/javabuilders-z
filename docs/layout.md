@@ -95,7 +95,9 @@ The layout can create simple components, so they don't need a line of their own.
 A cell in double quotes creates a `JLabel` with that text: `"First name:"`. The text can contain spaces,
 `:` and parentheses. If a resource bundle is active, a resource key works too: `"label.firstName"`.
 HTML is wrapped automatically: `"<b>Total:</b>"` becomes `<html><b>Total:</b></html>`.
-The label gets a name made of `lbl` and the words of the text (`"First name:"` is `lblFirstName`).
+The label gets a name made of `lbl` and the words of the text (`"First name:"` is `lblFirstName`). It is
+linked to the component in the next cell of its row (`labelFor`): screen readers use it, and so do validation
+messages when the validation has no `label`.
 
 ### Prefixes: controls
 

@@ -99,7 +99,8 @@ Commands: `$validate` (stop if errors), `$confirm` (stop on No).
 `name.text: {label: L, mandatory: true, minLength: 2, maxLength: 50, type: int, minValue: 1, maxValue: 9,
 regex: "...", regexMessage: "''{0}'' ...", dateFormat: dd/MM/yyyy, email: true, greaterOrEqual: other.text}`
 
-Always set `label`. Empty values are checked only by `mandatory`.
+Field name in messages: `label`, else the tooltip, else the label at its left in the layout (or `labelFor`);
+none of them is a build error. Empty values are checked only by `mandatory`.
 
 ## Values
 

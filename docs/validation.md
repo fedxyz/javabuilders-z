@@ -27,7 +27,7 @@ Each entry is `name.property: {key: value, ...}`, usually the `text` of a field 
 
 | Key | Example | Checks |
 |---|---|---|
-| `label` | `label: Code` | not a check: the field name in the messages. **Always set it.** A resource key works. |
+| `label` | `label: Code` | not a check: the field name in the messages (see below). A resource key works. |
 | `mandatory` | `mandatory: true` | not empty (spaces only count as empty) |
 | `minLength`, `maxLength` | `minLength: 5` | length of the text |
 | `type` | `type: int` | a number of that type: `int`, `long`, `short`, `byte`, `double`, `float` |
@@ -46,7 +46,10 @@ An unknown key is an error when building (`Unable to set value on object for key
 - **Empty values are checked only by `mandatory`**: a field without `mandatory` can be left empty even if
   it has `email` or `minLength`.
 - If a field is `mandatory` and empty, only the "required" message is shown: its other checks don't run.
-- Without `label`, the messages have no field name (`"null" is a required field.`).
+- The field name in the messages is, in this order: `label`; the `toolTipText` of the component; the label
+  linked to it (a `JLabel` with `labelFor=${name}`, or a string literal at its left in the layout:
+  `"Item code:"   txtCode` gives `Item code`). If there is none, the build fails with
+  `validate: no field name for [txtCode.text]`.
 - The messages are listed in the order of the `validate:` section.
 
 ## Comparing two fields

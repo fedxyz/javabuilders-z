@@ -243,7 +243,7 @@ class IssuesTest {
 		BuildResult r = new SwingYamlBuilder("JPanel:") {{
 			___("- JTextField(name=text)");
 			validate();
-			___("- text.text: {mandatory: true}");
+			___("- text.text: {label: Text, mandatory: true}");
 			
 		}}.build(this);
 		
@@ -294,7 +294,7 @@ class IssuesTest {
 		BuildResult r = new SwingYamlBuilder("JPanel:") {{
 			___("- JTextField(name=text)");
 			validate();
-			___("- text.text: {mandatory: true}");
+			___("- text.text: {label: Text, mandatory: true}");
 			
 		}}.build(this);
 

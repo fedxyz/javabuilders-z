@@ -287,7 +287,8 @@ Commands: `$validate` (stop if errors), `$confirm` (stop on No).
 `name.text: {label: L, mandatory: true, minLength: 2, maxLength: 50, type: int, minValue: 1, maxValue: 9,
 regex: "...", regexMessage: "''{0}'' ...", dateFormat: dd/MM/yyyy, email: true, greaterOrEqual: other.text}`
 
-Always set `label`. Empty values are checked only by `mandatory`.
+Field name in messages: `label`, else the tooltip, else the label at its left in the layout (or `labelFor`);
+none of them is a build error. Empty values are checked only by `mandatory`.
 
 ## Values
 
@@ -520,7 +521,9 @@ The layout can create simple components, so they don't need a line of their own.
 A cell in double quotes creates a `JLabel` with that text: `"First name:"`. The text can contain spaces,
 `:` and parentheses. If a resource bundle is active, a resource key works too: `"label.firstName"`.
 HTML is wrapped automatically: `"<b>Total:</b>"` becomes `<html><b>Total:</b></html>`.
-The label gets a name made of `lbl` and the words of the text (`"First name:"` is `lblFirstName`).
+The label gets a name made of `lbl` and the words of the text (`"First name:"` is `lblFirstName`). It is
+linked to the component in the next cell of its row (`labelFor`): screen readers use it, and so do validation
+messages when the validation has no `label`.
 
 ### Prefixes: controls
 
@@ -1090,7 +1093,7 @@ Each entry is `name.property: {key: value, ...}`, usually the `text` of a field 
 
 | Key | Example | Checks |
 |---|---|---|
-| `label` | `label: Code` | not a check: the field name in the messages. **Always set it.** A resource key works. |
+| `label` | `label: Code` | not a check: the field name in the messages (see below). A resource key works. |
 | `mandatory` | `mandatory: true` | not empty (spaces only count as empty) |
 | `minLength`, `maxLength` | `minLength: 5` | length of the text |
 | `type` | `type: int` | a number of that type: `int`, `long`, `short`, `byte`, `double`, `float` |
@@ -1109,7 +1112,10 @@ An unknown key is an error when building (`Unable to set value on object for key
 - **Empty values are checked only by `mandatory`**: a field without `mandatory` can be left empty even if
   it has `email` or `minLength`.
 - If a field is `mandatory` and empty, only the "required" message is shown: its other checks don't run.
-- Without `label`, the messages have no field name (`"null" is a required field.`).
+- The field name in the messages is, in this order: `label`; the `toolTipText` of the component; the label
+  linked to it (a `JLabel` with `labelFor=${name}`, or a string literal at its left in the layout:
+  `"Item code:"   txtCode` gives `Item code`). If there is none, the build fails with
+  `validate: no field name for [txtCode.text]`.
 - The messages are listed in the order of the `validate:` section.
 
 ## Comparing two fields
@@ -1516,6 +1522,7 @@ created, with one of the messages below. Build every window in a unit test to ca
 | `Duplicate name "b" specified in YAML file` | two components with the same `name` | rename one |
 | `Binding source path expression does not refer to a known named object: customer.name` | the source of a binding does not start with a named object | start with `this.` (the controller) or a component name: `this.customer.name` |
 | `Binding target propertyName does not refer to a known named object` | the target of a binding is not a named component | use `componentName.property` |
+| `validate: no field name for [txtCode.text]` | a validation without `label`, and the component has no tooltip and no linked label | add `label: ...`, or a string literal at its left in the layout; see [Validation](validation.md#rules) |
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |
@@ -1534,7 +1541,6 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
-- **A validation without `label`** produces messages without the field name (`"null" is a required field.`).
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
 - **Binding to `JTable.model`** is ignored (with a warning in the log).

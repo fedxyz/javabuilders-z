@@ -93,9 +93,31 @@ class DocsValidationTest {
 	}
 
 	@Test
-	void withoutLabelTheMessageHasNoFieldName() {
-		BuildResult r = build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {mandatory: true}\n");
-		assertThat(messages(r)).isEqualTo("\"null\" is a required field.|");
+	void withoutLabelTheLayoutLabelAtTheLeftIsTheFieldName() {
+		BuildResult r = build("    - MigLayout: |\n        \"Item code:\"   txtCode\n", "    - txtCode.text: {mandatory: true}\n");
+		assertThat(messages(r)).isEqualTo("\"Item code\" is a required field.|");
+		assertThat(((javax.swing.JLabel) r.get("lblItemCode")).getLabelFor()).isSameAs(r.get("txtCode"));
+	}
+
+	@Test
+	void withoutLabelTheLabelForIsTheFieldName() {
+		BuildResult r = build("    - JTextField(name=txtCode)\n    - JLabel(name=lblCode, text=Code, labelFor=${txtCode})\n",
+				"    - txtCode.text: {mandatory: true}\n");
+		assertThat(messages(r)).isEqualTo("\"Code\" is a required field.|");
+	}
+
+	@Test
+	void withoutLabelTheToolTipIsTheFieldName() {
+		BuildResult r = build("    - JTextField(name=txtCode, toolTipText=Item code)\n", "    - txtCode.text: {mandatory: true}\n");
+		assertThat(messages(r)).isEqualTo("\"Item code\" is a required field.|");
+	}
+
+	@Test
+	void withoutAnyFieldNameTheBuildFails() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {mandatory: true}\n"))
+			.withMessageContaining("validate: no field name for [txtQty.text]")
+			.withMessageContaining("Add a label (- txtQty.text: {label: Code, mandatory: true})");
 	}
 
 	@Test
