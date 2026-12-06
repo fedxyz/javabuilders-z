@@ -1314,9 +1314,11 @@ result.addBackgroundEventListener(new BackgroundEventListener() {          // th
 SwingJavaBuilder.getConfig().addBackgroundEventListener(listener);          // every window
 ```
 
-`BackgroundEvent` fires property change events for its progress and message. Known limitation: for
-non-blocking tasks `backgroundTaskEnded` is called as soon as the task has started, not when it ends; use
-the next method of the list to know when it has finished.
+`backgroundTaskEnded` is called once, when the task has finished: after the methods that follow it in the
+list, or when it fails. `BackgroundEvent` fires property change events for its progress and message.
+
+A custom `IBackgroundProcessingHandler` must call `done(...)` on the callback it receives when the task has
+finished (or `failed(error)`), otherwise the following methods and `backgroundTaskEnded` are not called.
 
 
 <!-- ==================== docs/extending.md ==================== -->

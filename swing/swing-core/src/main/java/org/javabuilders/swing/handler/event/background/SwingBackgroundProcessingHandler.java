@@ -78,11 +78,14 @@ public class SwingBackgroundProcessingHandler implements IBackgroundProcessingHa
 				}
 
 				// execute outstanding methods
+				Object value;
 				try {
-					callbackWhenFinished.done(get());
+					value = get();
 				} catch (Exception e) {
+					callbackWhenFinished.failed(e);
 					throw new BuildException(e, "Unexpected exception when getting back background method return value");
 				}
+				callbackWhenFinished.done(value);
 			}
 		};
 

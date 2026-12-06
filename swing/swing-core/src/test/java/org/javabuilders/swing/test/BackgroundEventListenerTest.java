@@ -51,6 +51,8 @@ class BackgroundEventListenerTest {
 					IBackgroundCallback callbackWhenFinished) throws Exception {
 				method.invoke(BackgroundEventListenerTest.this, event);
 				handlerCalled = true;
+				// the contract of a handler: call back when the task is finished
+				callbackWhenFinished.done(null);
 			}
 		});
 		
