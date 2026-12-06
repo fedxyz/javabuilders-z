@@ -1,6 +1,7 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -14,7 +15,7 @@ import org.javabuilders.Builder;
 import org.javabuilders.BuilderConfig;
 import org.javabuilders.InstanceFactoryContext;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Components whose constructor needs arguments: created by a factory registered with
@@ -96,107 +97,94 @@ public class InstanceFactoryTest {
 	}
 
 	@Test
-	public void factoryCreatesTheComponent() {
+	void factoryCreatesTheComponent() {
 		BuildResult r = Builder.buildFromString(config, this,
 			"JPanel(name=root):\n" +
 			"    - Chart(name=chart, background=red):\n" +
 			"        - JButton(name=inside, text=Inside)\n");
 
-		assertNotNull(chart);
-		assertSame(chart, r.get("chart"));
-		assertEquals("the service", chart.getService());
-		assertEquals(42, chart.getSize2());
+		assertThat(chart).isNotNull();
+		assertThat(r.get("chart")).isSameAs(chart);
+		assertThat(chart.getService()).isEqualTo("the service");
+		assertThat(chart.getSize2()).isEqualTo(42);
 		// YAML properties and children are applied after the factory, as usual
-		assertEquals(Color.RED, chart.getBackground());
-		assertSame(chart, inside.getParent());
+		assertThat(chart.getBackground()).isEqualTo(Color.RED);
+		assertThat(inside.getParent()).isSameAs(chart);
 	}
 
 	@Test
-	public void factoryReceivesTheContext() {
+	void factoryReceivesTheContext() {
 		BuildResult r = Builder.buildFromString(config, this,
 			"JPanel(name=root):\n" +
 			"    - Chart(name=chart, background=red)\n");
 
-		assertSame(this, lastContext.getCaller());
-		assertSame(r.get("root"), lastContext.getParentObject());
-		assertEquals("chart", lastContext.getName());
+		assertThat(lastContext.getCaller()).isSameAs(this);
+		assertThat(lastContext.getParentObject()).isSameAs(r.get("root"));
+		assertThat(lastContext.getName()).isEqualTo("chart");
 		// values are already converted to their types
-		assertEquals(Color.RED, lastContext.getProperties().get("background"));
+		assertThat(lastContext.getProperties()).containsEntry("background", Color.RED);
 	}
 
 	@Test
-	public void withoutFactoryTheComponentCannotBeCreated() {
-		try {
-			Builder.buildFromString(config, this, "JPanel:\n    - Gauge(name=gauge)\n");
-			fail("Expected BuildException");
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("Gauge"));
-		}
+	void withoutFactoryTheComponentCannotBeCreated() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(config, this, "JPanel:\n    - Gauge(name=gauge)\n"))
+			.withMessageContaining("Gauge");
 	}
 
 	@Test
-	public void existingFieldWinsOverTheFactory() {
+	void existingFieldWinsOverTheFactory() {
 		meter = new Meter("set before build");
 		Builder.buildFromString(config, this, "JPanel:\n    - Meter(name=meter)\n");
 
-		assertEquals("set before build", meter.getService());
+		assertThat(meter.getService()).isEqualTo("set before build");
 	}
 
 	@Test
-	public void existingFieldWorksWithoutFactory() {
+	void existingFieldWorksWithoutFactory() {
 		// mechanism 6a: no factory needed if the field is set before build()
 		gauge = new Gauge("service");
 		Gauge before = gauge;
 		Builder.buildFromString(config, this, "JPanel:\n    - Gauge(name=gauge)\n");
 
-		assertSame(before, gauge);
+		assertThat(gauge).isSameAs(before);
 	}
 
 	private Gauge gauge;
 
 	@Test
-	public void factoryDoesNotApplyToSubclasses() {
+	void factoryDoesNotApplyToSubclasses() {
 		int calls = chartFactoryCalls.get();
 		Builder.buildFromString(config, this, "JPanel:\n    - SmallChart(name=small)\n");
 
-		assertNotNull(small);
-		assertEquals("small", small.getService());
-		assertEquals(calls, chartFactoryCalls.get());
+		assertThat(small).isNotNull();
+		assertThat(small.getService()).isEqualTo("small");
+		assertThat(chartFactoryCalls.get()).isEqualTo(calls);
 	}
 
 	@Test
-	public void factoryReturningNullIsAnError() {
+	void factoryReturningNullIsAnError() {
 		config.forType(Broken.class).factory(ctx -> null);
-		try {
-			Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n");
-			fail("Expected BuildException");
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("returned null"));
-		}
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n"))
+			.withMessageContaining("returned null");
 	}
 
 	@Test
-	public void factoryReturningWrongTypeIsAnError() {
+	void factoryReturningWrongTypeIsAnError() {
 		config.forType(Broken.class).factory(ctx -> new JButton());
-		try {
-			Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n");
-			fail("Expected BuildException");
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("not a"));
-		}
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n"))
+			.withMessageContaining("not a");
 	}
 
 	@Test
-	public void failingFactoryIsReportedWithTheType() {
+	void failingFactoryIsReportedWithTheType() {
 		config.forType(Broken.class).factory(ctx -> {
 			throw new IllegalStateException("service not available");
 		});
-		try {
-			Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n");
-			fail("Expected BuildException");
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("Broken"));
-			assertTrue(ex.getMessage(), ex.getMessage().contains("service not available"));
-		}
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(config, this, "JPanel:\n    - Broken(name=broken)\n"))
+			.withMessageContainingAll("Broken", "service not available");
 	}
 }

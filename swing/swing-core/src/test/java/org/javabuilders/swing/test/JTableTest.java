@@ -1,6 +1,6 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Component;
 import java.util.EventObject;
@@ -20,30 +20,30 @@ import javax.swing.table.TableModel;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.swing.util.SwingYamlBuilder;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * JTable tests
  */
-public class JTableTest {
+class JTableTest {
 
 	private TestModel model = null;
 	private TestModel modelInstantiated = new TestModel();
 	private TableTestCellEditor cellEditor = null;
 	private TableTestCellRenderer cellRenderer = null;
-	
-	@Before
-	public void setUp() {
+
+	@BeforeEach
+	void setUp() {
 		model = null;
 		modelInstantiated = new TestModel();
 		cellEditor = null;
 		cellRenderer = null;
 		
 	}
-	
+
 	@Test
-	public void testTableModel() {
+	void tableModel() {
 
 		BuildResult r = new SwingYamlBuilder("JScrollPane(name=pane):") {{
 			___("JTable(name=table):");
@@ -51,20 +51,20 @@ public class JTableTest {
 		}}.build(this);
 		
 		JTable table = (JTable) r.get("table");
-		assertNotNull(table);
+		assertThat(table).isNotNull();
 		
 		TestModel buildModel = (TestModel) r.get("model");
-		assertNotNull(buildModel);
-		assertEquals(buildModel, table.getModel());
-		assertEquals(buildModel, model);
+		assertThat(buildModel).isNotNull();
+		assertThat(table.getModel()).isEqualTo(buildModel);
+		assertThat(model).isEqualTo(buildModel);
 		
 		TableModel tm = table.getModel();
-		assertTrue(tm instanceof TestModel);
-		assertEquals(model, tm);
+		assertThat(tm).isInstanceOf(TestModel.class);
+		assertThat(tm).isEqualTo(model);
 	}
-	
+
 	@Test
-	public void testTableModelInstantiated_Issue57() {
+	void tableModelInstantiatedIssue57() {
 
 		BuildResult r = new SwingYamlBuilder("JScrollPane(name=pane):") {{
 			___("JTable(name=table):");
@@ -72,21 +72,21 @@ public class JTableTest {
 		}}.build(this);
 		
 		JTable table = (JTable) r.get("table");
-		assertNotNull(table);
+		assertThat(table).isNotNull();
 		
 		TestModel buildModel = (TestModel) r.get("modelInstantiated");
-		assertNotNull(buildModel);
-		assertEquals(buildModel, table.getModel());
-		assertEquals(buildModel, modelInstantiated);
+		assertThat(buildModel).isNotNull();
+		assertThat(table.getModel()).isEqualTo(buildModel);
+		assertThat(modelInstantiated).isEqualTo(buildModel);
 		
 		TableModel tm = table.getModel();
-		assertTrue(tm instanceof TestModel);
-		assertEquals(modelInstantiated, tm);
+		assertThat(tm).isInstanceOf(TestModel.class);
+		assertThat(tm).isEqualTo(modelInstantiated);
 		
 	}
-	
+
 	@Test
-	public void testJComboBoxCellEditor() {
+	void jComboBoxCellEditor() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=comboColumn):");
 			_____("- JComboBox(name=combobox)");
@@ -95,17 +95,17 @@ public class JTableTest {
 		JComboBox combobox = (JComboBox) r.get("combobox");
 		TableColumn comboColumn = (TableColumn) r.get("comboColumn");
 		TableCellEditor editor = comboColumn.getCellEditor();
-		assertNotNull(editor);
-		assertTrue(editor instanceof DefaultCellEditor);
+		assertThat(editor)
+				.isInstanceOf(DefaultCellEditor.class);
 		
 		DefaultCellEditor dcEditor = (DefaultCellEditor) editor;
 		Component c = dcEditor.getComponent();
-		assertEquals(combobox, c);
+		assertThat(c).isEqualTo(combobox);
 		
 	}
-	
+
 	@Test
-	public void testJCheckBoxCellEditor() {
+	void jCheckBoxCellEditor() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=column):");
 			_____("- JCheckBox(name=checkbox)");
@@ -114,17 +114,17 @@ public class JTableTest {
 		JCheckBox checkbox = (JCheckBox) r.get("checkbox");
 		TableColumn comboColumn = (TableColumn) r.get("column");
 		TableCellEditor editor = comboColumn.getCellEditor();
-		assertNotNull(editor);
-		assertTrue(editor instanceof DefaultCellEditor);
+		assertThat(editor)
+				.isInstanceOf(DefaultCellEditor.class);
 		
 		DefaultCellEditor dcEditor = (DefaultCellEditor) editor;
 		Component c = dcEditor.getComponent();
-		assertEquals(checkbox, c);
+		assertThat(c).isEqualTo(checkbox);
 		
 	}
-	
+
 	@Test
-	public void testJTextFieldEditor() {
+	void jTextFieldEditor() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=column):");
 			_____("- JTextField(name=textfield)");
@@ -133,16 +133,16 @@ public class JTableTest {
 		JTextField textfield = (JTextField) r.get("textfield");
 		TableColumn comboColumn = (TableColumn) r.get("column");
 		TableCellEditor editor = comboColumn.getCellEditor();
-		assertNotNull(editor);
-		assertTrue(editor instanceof DefaultCellEditor);
+		assertThat(editor)
+				.isInstanceOf(DefaultCellEditor.class);
 		
 		DefaultCellEditor dcEditor = (DefaultCellEditor) editor;
 		Component c = dcEditor.getComponent();
-		assertEquals(textfield, c);
+		assertThat(c).isEqualTo(textfield);
 	}
-	
+
 	@Test
-	public void testCellEditor() {
+	void cellEditor() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=column):");
 			_____("- TableTestCellEditor(name=cellEditor)");
@@ -150,16 +150,16 @@ public class JTableTest {
 		
 		TableColumn comboColumn = (TableColumn) r.get("column");
 		TableCellEditor editor = comboColumn.getCellEditor();
-		assertNotNull(editor);
-		assertTrue(editor instanceof TableTestCellEditor);
+		assertThat(editor).isNotNull();
+		assertThat(editor).isInstanceOf(TableTestCellEditor.class);
 		
 		TableTestCellEditor cellEditor = (TableTestCellEditor) r.get("cellEditor");
-		assertEquals(cellEditor,editor);
+		assertThat(editor).isEqualTo(cellEditor);
 		
 	}
-	
+
 	@Test
-	public void testCellRenderer() {
+	void cellRenderer() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=column):");
 			_____("- TableTestCellRenderer(name=cellRenderer)");
@@ -167,15 +167,15 @@ public class JTableTest {
 		
 		TableColumn comboColumn = (TableColumn) r.get("column");
 		TableCellRenderer renderer = comboColumn.getCellRenderer();
-		assertNotNull(renderer);
-		assertTrue(renderer instanceof TableTestCellRenderer);
+		assertThat(renderer).isNotNull();
+		assertThat(renderer).isInstanceOf(TableTestCellRenderer.class);
 		
 		TableTestCellRenderer cellRenderer = (TableTestCellRenderer) r.get("cellRenderer");
-		assertEquals(renderer,cellRenderer);
+		assertThat(cellRenderer).isEqualTo(renderer);
 	}
-	
+
 	@Test
-	public void testCellHeaderRenderer() {
+	void cellHeaderRenderer() {
 		BuildResult r = new SwingYamlBuilder("JTable(name=table):") {{
 			___("- TableColumn(name=column):");
 			_____("- TableTestCellRenderer(name=cellRenderer,forHeader=true)");
@@ -183,11 +183,11 @@ public class JTableTest {
 		
 		TableColumn comboColumn = (TableColumn) r.get("column");
 		TableCellRenderer renderer = comboColumn.getHeaderRenderer();
-		assertNotNull(renderer);
-		assertTrue(renderer instanceof TableTestCellRenderer);
+		assertThat(renderer).isNotNull();
+		assertThat(renderer).isInstanceOf(TableTestCellRenderer.class);
 		
 		TableTestCellRenderer cellRenderer = (TableTestCellRenderer) r.get("cellRenderer");
-		assertEquals(renderer,cellRenderer);
+		assertThat(cellRenderer).isEqualTo(renderer);
 	}
 	
 

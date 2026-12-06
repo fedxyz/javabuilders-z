@@ -1,6 +1,7 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -16,12 +17,12 @@ import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/events.md
  */
-public class DocsEventsTest {
+class DocsEventsTest {
 
 	/** Methods inherited from a base controller */
 	public static class BaseController {
@@ -61,7 +62,7 @@ public class DocsEventsTest {
 	}
 
 	@Test
-	public void signatures() {
+	void signatures() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JButton(name=b1, onAction=both)\n" +
 			"    - JButton(name=b2, onAction=event)\n" +
@@ -72,40 +73,34 @@ public class DocsEventsTest {
 		for (String b : new String[] { "b1", "b2", "b3", "b4", "b5", "b6" }) {
 			click(r, b);
 		}
-		assertEquals("both event source none inherited pick(source,event) ", controller.calls.toString());
+		assertThat(controller.calls).hasToString("both event source none inherited pick(source,event) ");
 	}
 
 	@Test
-	public void falseStopsTheList() {
+	void falseStopsTheList() {
 		BuildResult r = build("JPanel:\n    - JButton(name=b, onAction=[none, check, after])\n");
 		click(r, "b");
-		assertEquals("none check ", controller.calls.toString());
+		assertThat(controller.calls).hasToString("none check ");
 	}
 
 	@Test
-	public void missingMethodIsABuildError() {
-		try {
-			build("JPanel:\n    - JButton(name=b, onAction=doesNotExist)\n");
-			fail();
-		} catch (BuildException ex) {
-			assertEquals("Unable to find method to call for name \"doesNotExist\"", ex.getMessage());
-		}
+	void missingMethodIsABuildError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JButton(name=b, onAction=doesNotExist)\n"))
+			.withMessage("Unable to find method to call for name \"doesNotExist\"");
 	}
 
 	@Test
-	public void exceptionInAMethod() {
+	void exceptionInAMethod() {
 		BuildResult r = build("JPanel:\n    - JButton(name=b, onAction=[fail, after])\n");
-		try {
-			click(r, "b");
-			org.junit.Assert.fail();
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("Failed to invoke method: fail"));
-		}
-		assertEquals("", controller.calls.toString());
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> click(r, "b"))
+			.withMessageContaining("Failed to invoke method: fail");
+		assertThat(controller.calls).hasToString("");
 	}
 
 	@Test
-	public void customCommandAsLambda() {
+	void customCommandAsLambda() {
 		SwingJavaBuilder.getConfig().addCustomCommand("$docsNever", (result, source) -> false);
 		SwingJavaBuilder.getConfig().addCustomCommand("$docsAlways", (result, source) -> true);
 		BuildResult r = build("JPanel:\n" +
@@ -113,32 +108,32 @@ public class DocsEventsTest {
 			"    - JButton(name=b2, onAction=[$docsNever, after])\n");
 		click(r, "b1");
 		click(r, "b2");
-		assertEquals("none ", controller.calls.toString());
+		assertThat(controller.calls).hasToString("none ");
 	}
 
 	@Test
-	public void tabbedPaneChange() {
+	void tabbedPaneChange() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JTabbedPane(name=tabs, onChange=tabChanged):\n" +
 			"        - JPanel(name=p1, tabTitle=One)\n" +
 			"        - JPanel(name=p2, tabTitle=Two)\n");
 		controller.calls.setLength(0);
 		((JTabbedPane) r.get("tabs")).setSelectedIndex(1);
-		assertEquals("tab ", controller.calls.toString());
+		assertThat(controller.calls).hasToString("tab ");
 	}
 
 	@Test
-	public void buttonAccelerator() {
+	void buttonAccelerator() {
 		BuildResult r = build("JPanel:\n    - JButton(name=b, text=\"&Save\\tCtrl+S\", onAction=none)\n");
 		JButton b = (JButton) r.get("b");
-		assertEquals("Save", b.getText());
-		assertEquals(KeyEvent.VK_S, b.getMnemonic());
+		assertThat(b.getText()).isEqualTo("Save");
+		assertThat(b.getMnemonic()).isEqualTo(KeyEvent.VK_S);
 		KeyStroke ctrlS = KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK);
-		assertNotNull(b.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(ctrlS));
+		assertThat(b.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(ctrlS)).isNotNull();
 	}
 
 	@Test
-	public void actionsShareTextIconAndEvent() {
+	void actionsShareTextIconAndEvent() {
 		BuildResult r = build("JFrame(name=frame, title=Orders):\n" +
 			"    - Action(name=saveAction, text=\"&Save\\tCtrl+S\", toolTipText=Save the order, icon=images/save.png, onAction=save)\n" +
 			"    - JMenuBar:\n" +
@@ -148,16 +143,16 @@ public class DocsEventsTest {
 			"        - JButton(name=saveButton, action=saveAction)\n");
 		javax.swing.JMenuItem item = (javax.swing.JMenuItem) r.get("saveItem");
 		JButton button = (JButton) r.get("saveButton");
-		assertEquals("Save", item.getText());
-		assertEquals("Save the order", button.getToolTipText());
-		assertNotNull(button.getIcon());
-		assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), item.getAccelerator());
-		assertSame(controller.saveAction, item.getAction());
+		assertThat(item.getText()).isEqualTo("Save");
+		assertThat(button.getToolTipText()).isEqualTo("Save the order");
+		assertThat(button.getIcon()).isNotNull();
+		assertThat(item.getAccelerator()).isEqualTo(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+		assertThat(item.getAction()).isSameAs(controller.saveAction);
 		button.doClick();
-		assertEquals("save ", controller.calls.toString());
+		assertThat(controller.calls).hasToString("save ");
 		controller.saveAction.setEnabled(false);
-		assertFalse(item.isEnabled());
-		assertFalse(button.isEnabled());
+		assertThat(item.isEnabled()).isFalse();
+		assertThat(button.isEnabled()).isFalse();
 		((javax.swing.JFrame) r.get("frame")).dispose();
 	}
 }

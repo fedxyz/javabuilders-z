@@ -1,6 +1,6 @@
 package org.javabuilders.swing.docs;
-
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -27,22 +27,22 @@ import org.javabuilders.swing.docs.examples.CustomerDialog;
 import org.javabuilders.swing.docs.examples.MainFrame;
 import org.javabuilders.swing.docs.examples.Order;
 import org.javabuilders.swing.docs.examples.OrdersPanel;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Runs the complete examples of the documentation (docs/examples), which include these source files
  */
-public class DocsExamplesTest {
+class DocsExamplesTest {
 
-	@Before
-	public void needsDisplay() {
-		Assume.assumeFalse("Needs a display", GraphicsEnvironment.isHeadless());
+	@BeforeEach
+	void needsDisplay() {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "Needs a display");
 	}
 
 	@Test
-	public void customerDialog() throws Exception {
+	void customerDialog() throws Exception {
 		Customer customer = new Customer();
 		customer.setFirstName("John");
 		customer.setLastName("Smith");
@@ -55,13 +55,13 @@ public class DocsExamplesTest {
 			JTextField birth = find(dialog, "txtBirthDate", JTextField.class);
 
 			// bean -> GUI when built
-			assertEquals("John", first.getText());
-			assertTrue(dialog.isModal());
-			assertTrue(dialog.getWidth() > 0);
+			assertThat(first.getText()).isEqualTo("John");
+			assertThat(dialog.isModal()).isTrue();
+			assertThat(dialog.getWidth()).isGreaterThan(0);
 
 			// GUI -> bean as the user types
 			onEdt(() -> { last.setText("Rossi"); return null; });
-			assertEquals("Rossi", customer.getLastName());
+			assertThat(customer.getLastName()).isEqualTo("Rossi");
 
 			// validation
 			onEdt(() -> {
@@ -71,8 +71,8 @@ public class DocsExamplesTest {
 				return null;
 			});
 			ValidationMessageList messages = dialog.getResult().getValidationMessages();
-			assertEquals(messages.toString(), 3, messages.size());
-			assertEquals("\"First name\" is a required field.", messages.get(0).getMessage());
+			assertThat(messages).as(messages.toString()).hasSize(3);
+			assertThat(messages.get(0).getMessage()).isEqualTo("\"First name\" is a required field.");
 
 			// OK: $validate passes, save() and close() run
 			onEdt(() -> {
@@ -82,16 +82,16 @@ public class DocsExamplesTest {
 				find(dialog, "btnOk", JButton.class).doClick();
 				return null;
 			});
-			assertTrue(dialog.isSaved());
-			assertFalse(dialog.isDisplayable());
-			assertEquals("Mario", customer.getFirstName());
+			assertThat(dialog.isSaved()).isTrue();
+			assertThat(dialog.isDisplayable()).isFalse();
+			assertThat(customer.getFirstName()).isEqualTo("Mario");
 		} finally {
 			onEdt(() -> { dialog.dispose(); return null; });
 		}
 	}
 
 	@Test
-	public void ordersPanel() throws Exception {
+	void ordersPanel() throws Exception {
 		List<Order> orders = List.of(
 				new Order("A-001", "Smith", new BigDecimal("120.50")),
 				new Order("A-002", "Rossi", new BigDecimal("75.00")));
@@ -103,42 +103,42 @@ public class DocsExamplesTest {
 		JTable table = find(panel, "tblOrders", JTable.class);
 		JLabel detail = find(panel, "lblDetail", JLabel.class);
 		JButton refresh = find(panel, "btnRefresh", JButton.class);
-		assertEquals("No orders loaded", detail.getText());
+		assertThat(detail.getText()).isEqualTo("No orders loaded");
 
 		// load() runs in background (progress dialog), then showOrders() on the EDT
 		SwingUtilities.invokeLater(refresh::doClick);
 		waitUntil(() -> table.getRowCount() == 2);
-		assertFalse(loadThread.get().startsWith("AWT-EventQueue"));
+		assertThat(loadThread.get()).doesNotStartWith("AWT-EventQueue");
 		waitUntil(() -> "2 orders".equals(detail.getText()));
 
 		onEdt(() -> { table.setRowSelectionInterval(1, 1); return null; });
-		assertEquals("A-002 - Rossi - 75.00", detail.getText());
+		assertThat(detail.getText()).isEqualTo("A-002 - Rossi - 75.00");
 	}
 
 	@Test
-	public void mainFrame() throws Exception {
+	void mainFrame() throws Exception {
 		MainFrame frame = onEdt(() -> new MainFrame(() -> List.of()));
 		try {
 			// texts from MainFrame.properties
-			assertEquals("Orders", frame.getTitle());
+			assertThat(frame.getTitle()).isEqualTo("Orders");
 			JTabbedPane tabs = find(frame, "tabs", JTabbedPane.class);
-			assertEquals("Orders", tabs.getTitleAt(0));
-			assertEquals("Customers", tabs.getTitleAt(1));
-			assertTrue(tabs.getComponentAt(0) instanceof OrdersPanel);
-			assertEquals("Ready", find(frame, "lblStatus", JLabel.class).getText());
+			assertThat(tabs.getTitleAt(0)).isEqualTo("Orders");
+			assertThat(tabs.getTitleAt(1)).isEqualTo("Customers");
+			assertThat(tabs.getComponentAt(0)).isInstanceOf(OrdersPanel.class);
+			assertThat(find(frame, "lblStatus", JLabel.class).getText()).isEqualTo("Ready");
 
 			// action text "&New customer...\tCtrl+N": text, mnemonic and accelerator
 			JMenuItem item = (JMenuItem) frame.getJMenuBar().getMenu(0).getMenuComponent(0);
-			assertEquals("File", frame.getJMenuBar().getMenu(0).getText());
-			assertEquals("New customer...", item.getText());
-			assertEquals(KeyEvent.VK_N, item.getMnemonic());
-			assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK), item.getAccelerator());
-			assertEquals("Create a customer", item.getToolTipText());
+			assertThat(frame.getJMenuBar().getMenu(0).getText()).isEqualTo("File");
+			assertThat(item.getText()).isEqualTo("New customer...");
+			assertThat(item.getMnemonic()).isEqualTo(KeyEvent.VK_N);
+			assertThat(item.getAccelerator()).isEqualTo(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
+			assertThat(item.getToolTipText()).isEqualTo("Create a customer");
 
 			// the toolbar button shares the action
 			JButton toolbarButton = find(frame, "newCustomerButton", JButton.class);
-			assertSame(item.getAction(), toolbarButton.getAction());
-			assertEquals(900, frame.getWidth());
+			assertThat(toolbarButton.getAction()).isSameAs(item.getAction());
+			assertThat(frame.getWidth()).isEqualTo(900);
 		} finally {
 			onEdt(() -> { frame.dispose(); return null; });
 		}

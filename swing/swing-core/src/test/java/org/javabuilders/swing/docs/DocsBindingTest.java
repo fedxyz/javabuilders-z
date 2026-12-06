@@ -1,6 +1,6 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -16,7 +16,7 @@ import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.docs.examples.StarRating;
 import org.jdesktop.beansbinding.BindingGroup;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/binding.md
@@ -68,71 +68,71 @@ public class DocsBindingTest {
 	}
 
 	@Test
-	public void readWriteByDefaultUpdatedAsTheUserTypes() {
+	void readWriteByDefaultUpdatedAsTheUserTypes() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n");
-		assertEquals("Chair", field(r, "txtName").getText());
+		assertThat(field(r, "txtName").getText()).isEqualTo("Chair");
 		field(r, "txtName").setText("Table");
-		assertEquals("Table", product.getName());
+		assertThat(product.getName()).isEqualTo("Table");
 		product.setName("Desk");
-		assertEquals("Desk", field(r, "txtName").getText());
+		assertThat(field(r, "txtName").getText()).isEqualTo("Desk");
 	}
 
 	@Test
-	public void onFocusLostSuffix() {
+	void onFocusLostSuffix() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtCode)\nbind:\n    - txtCode.text_ON_FOCUS_LOST: this.product.code\n");
-		assertEquals("C-1", field(r, "txtCode").getText());
+		assertThat(field(r, "txtCode").getText()).isEqualTo("C-1");
 		field(r, "txtCode").setText("C-2");
-		assertEquals("C-1", product.getCode()); // updated only when the field loses the focus
+		assertThat(product.getCode()).isEqualTo("C-1"); // updated only when the field loses the focus
 	}
 
 	@Test
-	public void readOnly() {
+	void readOnly() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtNote)\nbind:\n    - txtNote.text: [this.product.note, read]\n");
 		field(r, "txtNote").setText("typed");
-		assertEquals("first", product.getNote());
+		assertThat(product.getNote()).isEqualTo("first");
 		product.setNote("second");
-		assertEquals("second", field(r, "txtNote").getText());
+		assertThat(field(r, "txtNote").getText()).isEqualTo("second");
 	}
 
 	@Test
-	public void readOnce() {
+	void readOnce() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtNote)\nbind:\n    - txtNote.text: [this.product.note, readOnce]\n");
-		assertEquals("first", field(r, "txtNote").getText());
+		assertThat(field(r, "txtNote").getText()).isEqualTo("first");
 		product.setNote("second");
-		assertEquals("first", field(r, "txtNote").getText());
+		assertThat(field(r, "txtNote").getText()).isEqualTo("first");
 	}
 
 	@Test
-	public void plainBeanIsNotRefreshed() {
+	void plainBeanIsNotRefreshed() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtValue)\nbind:\n    - txtValue.text: this.plain.value\n");
-		assertEquals("v0", field(r, "txtValue").getText());
+		assertThat(field(r, "txtValue").getText()).isEqualTo("v0");
 		field(r, "txtValue").setText("v1");
-		assertEquals("v1", plain.getValue()); // GUI -> bean works
+		assertThat(plain.getValue()).isEqualTo("v1"); // GUI -> bean works
 		plain.setValue("v2");
-		assertEquals("v1", field(r, "txtValue").getText()); // bean -> GUI does not
+		assertThat(field(r, "txtValue").getText()).isEqualTo("v1"); // bean -> GUI does not
 	}
 
 	@Test
-	public void expressionOfOneObject() {
+	void expressionOfOneObject() {
 		BuildResult r = build("JPanel:\n    - JLabel(name=lblTitle)\nbind:\n    - lblTitle.text: \"${this.product.name} (${this.product.code})\"\n");
-		assertEquals("Chair (C-1)", ((JLabel) r.get("lblTitle")).getText());
+		assertThat(((JLabel) r.get("lblTitle")).getText()).isEqualTo("Chair (C-1)");
 		product.setCode("C-9");
-		assertEquals("Chair (C-9)", ((JLabel) r.get("lblTitle")).getText());
+		assertThat(((JLabel) r.get("lblTitle")).getText()).isEqualTo("Chair (C-9)");
 	}
 
 	@Test
-	public void bindToAnotherComponent() {
+	void bindToAnotherComponent() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JTextField(name=txtName)\n" +
 			"    - JLabel(name=lblGreeting)\n" +
 			"bind:\n" +
 			"    - lblGreeting.text: \"Hello ${txtName.text}\"\n");
 		field(r, "txtName").setText("Ann");
-		assertEquals("Hello Ann", ((JLabel) r.get("lblGreeting")).getText());
+		assertThat(((JLabel) r.get("lblGreeting")).getText()).isEqualTo("Hello Ann");
 	}
 
 	@Test
-	public void listModels() {
+	void listModels() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JList(name=lstColors)\n" +
 			"    - JComboBox(name=cmbColors)\n" +
@@ -141,46 +141,46 @@ public class DocsBindingTest {
 			"    - cmbColors.model: this.colors\n");
 		JList<?> list = (JList<?>) r.get("lstColors");
 		JComboBox<?> combo = (JComboBox<?>) r.get("cmbColors");
-		assertEquals(3, list.getModel().getSize());
-		assertEquals("Green", list.getModel().getElementAt(1));
-		assertEquals(3, combo.getItemCount());
+		assertThat(list.getModel().getSize()).isEqualTo(3);
+		assertThat(list.getModel().getElementAt(1)).isEqualTo("Green");
+		assertThat(combo.getItemCount()).isEqualTo(3);
 	}
 
 	@Test
-	public void bindingGroup() {
+	void bindingGroup() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n");
 		BindingGroup group = (BindingGroup) r.getBindingContext();
-		assertEquals(1, group.getBindings().size());
+		assertThat(group.getBindings()).hasSize(1);
 	}
 
 	@Test
-	public void thirdPartyComponentWithAdapter() {
+	void thirdPartyComponentWithAdapter() {
 		BuildResult r = build("JPanel:\n    - StarRating(name=stars)\nbind:\n    - stars.rating: this.product.rating\n");
-		assertEquals(3, stars.getRating());
+		assertThat(stars.getRating()).isEqualTo(3);
 		stars.setRating(5); // the component's own listener, seen through the adapter
-		assertEquals(5, product.getRating());
+		assertThat(product.getRating()).isEqualTo(5);
 		product.setRating(1);
-		assertEquals(1, stars.getRating());
+		assertThat(stars.getRating()).isOne();
 	}
 
 	@Test
-	public void onActionOrFocusLostSuffix() {
+	void onActionOrFocusLostSuffix() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtCode)\nbind:\n    - txtCode.text_ON_ACTION_OR_FOCUS_LOST: this.product.code\n");
 		field(r, "txtCode").setText("C-3");
-		assertEquals("C-1", product.getCode());
+		assertThat(product.getCode()).isEqualTo("C-1");
 		field(r, "txtCode").postActionEvent(); // Enter
-		assertEquals("C-3", product.getCode());
+		assertThat(product.getCode()).isEqualTo("C-3");
 	}
 
 	@Test
-	public void bindingListenerSeesEveryBinding() {
+	void bindingListenerSeesEveryBinding() {
 		java.util.concurrent.atomic.AtomicInteger seen = new java.util.concurrent.atomic.AtomicInteger();
 		org.javabuilders.event.IBindingListener<org.jdesktop.beansbinding.Binding<? extends Object, ? extends Object, ? extends Object, ? extends Object>> listener =
 				(result, binding) -> seen.incrementAndGet();
 		SwingJavaBuilder.getConfig().addBindingListener(listener);
 		try {
 			build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n");
-			assertEquals(1, seen.get());
+			assertThat(seen.get()).isOne();
 		} finally {
 			SwingJavaBuilder.getConfig().removeBindingListener(listener);
 		}

@@ -1,6 +1,7 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -8,47 +9,47 @@ import javax.swing.JFrame;
 import org.javabuilders.BuildResult;
 import org.javabuilders.swing.test.issues.resources.CustomGenericPanel;
 import org.javabuilders.swing.util.SwingYamlBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TypeHandlersTest {
+class TypeHandlersTest {
 
 	@Test
-	public void frameSizeTest() {
+	void frameSizeTest() {
 		JFrame f=  (JFrame) new SwingYamlBuilder("JFrame(name=frame,size=200x400):") {{
 		}}.build(this).get("frame");
-		
-		assertEquals(200d,f.getSize().getWidth(),0);
-		assertEquals(400d,f.getSize().getHeight(),0);
+
+		assertThat(f.getSize().getWidth()).isCloseTo(200d, within((double) 0));
+		assertThat(f.getSize().getHeight()).isCloseTo(400d, within((double) 0));
 	}
-	
+
 	@Test
-	public void framePackedSizeTest() {
+	void framePackedSizeTest() {
 		//should accept packed
 		JFrame f=  (JFrame) new SwingYamlBuilder("JFrame(name=frame,size=packed):") {{
 		}}.build(this).get("frame");
 	}
-	
+
 	@Test
-	public void windowSizeTest() {
+	void windowSizeTest() {
 		JDialog f=  (JDialog) new SwingYamlBuilder("JDialog(name=dialog,size=200x400):") {{
 		}}.build(this).get("dialog");
-		
-		assertEquals(200d,f.getSize().getWidth(),0);
-		assertEquals(400d,f.getSize().getHeight(),0);
+
+		assertThat(f.getSize().getWidth()).isCloseTo(200d, within((double) 0));
+		assertThat(f.getSize().getHeight()).isCloseTo(400d, within((double) 0));
 	}
-	
+
 	@Test
-	public void windowPackedSizeTest() {
+	void windowPackedSizeTest() {
 		//should accept packed
 		JDialog f=  (JDialog) new SwingYamlBuilder("JDialog(name=dialog,size=packed):") {{
 		}}.build(this).get("dialog");
 	}
-	
+
 	@Test
-	public void dimensionTest() {
+	void dimensionTest() {
 		CustomGenericPanel p = new CustomGenericPanel();
-		assertEquals(100,p.getDimension().getWidth(),0);
-		assertEquals(200,p.getDimension().getHeight(),0);
+		assertThat(p.getDimension().getWidth()).isCloseTo(100, within((double) 0));
+		assertThat(p.getDimension().getHeight()).isCloseTo(200, within((double) 0));
 	}
 	
 }

@@ -1,6 +1,6 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.*;
 
 import java.text.SimpleDateFormat;
 
@@ -14,12 +14,12 @@ import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/yaml.md
  */
-public class DocsYamlTest {
+class DocsYamlTest {
 
 	private void save() {}
 
@@ -32,23 +32,20 @@ public class DocsYamlTest {
 	}
 
 	@Test
-	public void tabsAreAnError() {
-		try {
-			build("JPanel:\n\t- JButton(name=b)\n");
-			fail();
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("Found a tab in line"));
-		}
+	void tabsAreAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n\t- JButton(name=b)\n"))
+			.withMessageContaining("Found a tab in line");
 	}
 
 	@Test
-	public void commentsAtTheEndOfALine() {
+	void commentsAtTheEndOfALine() {
 		BuildResult r = build("JPanel: # root\n    - JButton(name=b, text=OK) # a button\n");
-		assertEquals("OK", ((JButton) r.get("b")).getText());
+		assertThat(((JButton) r.get("b")).getText()).isEqualTo("OK");
 	}
 
 	@Test
-	public void specialCharactersTable() {
+	void specialCharactersTable() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JLabel(name=a, text=Total amount)\n" +
 			"    - JLabel(name=b, text=Ratio:1)\n" +
@@ -57,37 +54,29 @@ public class DocsYamlTest {
 			"    - JLabel(name=e, text='It''s')\n" +
 			"    - JLabel(name=f, text='f(x)')\n" +
 			"    - JLabel: {name: g, text: \"Note: amounts (in EUR), # of items\"}\n");
-		assertEquals("Total amount", text(r, "a"));
-		assertEquals("Ratio:1", text(r, "b"));
-		assertEquals("Red, green", text(r, "c"));
-		assertEquals("a=b", text(r, "d"));
-		assertEquals("It's", text(r, "e"));
-		assertEquals("f[x]", text(r, "f")); // parentheses become brackets in the compact form
-		assertEquals("Note: amounts (in EUR), # of items", text(r, "g"));
+		assertThat(text(r, "a")).isEqualTo("Total amount");
+		assertThat(text(r, "b")).isEqualTo("Ratio:1");
+		assertThat(text(r, "c")).isEqualTo("Red, green");
+		assertThat(text(r, "d")).isEqualTo("a=b");
+		assertThat(text(r, "e")).isEqualTo("It's");
+		assertThat(text(r, "f")).isEqualTo("f[x]"); // parentheses become brackets in the compact form
+		assertThat(text(r, "g")).isEqualTo("Note: amounts (in EUR), # of items");
 	}
 
 	@Test
-	public void colonAndSpaceBreaksTheCompactForm() {
+	void colonAndSpaceBreaksTheCompactForm() {
 		for (String value : new String[] { "Name: x", "\"Name: x\"", "'Name: x'" }) {
-			try {
-				build("JPanel:\n    - JLabel(name=l, text=" + value + ")\n");
-				fail(value);
-			} catch (BuildException expected) {
-			}
+			assertThatThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=" + value + ")\n")).isInstanceOf(BuildException.class);
 		}
 	}
 
 	@Test
-	public void hashAfterSpaceBreaksTheCompactForm() {
-		try {
-			build("JPanel:\n    - JLabel(name=l, text=# of items)\n");
-			fail();
-		} catch (BuildException expected) {
-		}
+	void hashAfterSpaceBreaksTheCompactForm() {
+		assertThatThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=# of items)\n")).isInstanceOf(BuildException.class);
 	}
 
 	@Test
-	public void fullFormsAreEquivalent() {
+	void fullFormsAreEquivalent() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JButton(name=b1, text=Save, onAction=save)\n" +
 			"    - JButton: {name: b2, text: Save, onAction: save}\n" +
@@ -96,59 +85,56 @@ public class DocsYamlTest {
 			"          text: Save\n" +
 			"          onAction: save\n");
 		for (String name : new String[] { "b1", "b2", "b3" }) {
-			assertEquals("Save", ((JButton) r.get(name)).getText());
-			assertEquals(1, ((JButton) r.get(name)).getActionListeners().length);
+			assertThat(((JButton) r.get(name)).getText()).isEqualTo("Save");
+			assertThat(((JButton) r.get(name)).getActionListeners()).hasSize(1);
 		}
 	}
 
 	@Test
-	public void fullFormWithContent() {
+	void fullFormWithContent() {
 		BuildResult r = build("JPanel:\n" +
 			"    name: panel\n" +
 			"    content:\n" +
 			"        - JButton: {name: btnSave, text: Save}\n");
 		JPanel panel = (JPanel) r.get("panel");
-		assertSame(r.get("btnSave"), panel.getComponent(0));
+		assertThat(panel.getComponent(0)).isSameAs(r.get("btnSave"));
 	}
 
 	@Test
-	public void namedObjectReference() {
+	void namedObjectReference() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JTextField(name=txtName)\n" +
 			"    - JLabel(name=lblName, text=Name, labelFor=${txtName})\n");
-		assertSame(r.get("txtName"), ((JLabel) r.get("lblName")).getLabelFor());
+		assertThat(((JLabel) r.get("lblName")).getLabelFor()).isSameAs(r.get("txtName"));
 	}
 
 	@Test
-	public void globalVariable() {
+	void globalVariable() {
 		SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
 		SwingJavaBuilder.getConfig().addGlobalVariable("$${docsDateFormat}", format);
 		BuildResult r = build("JPanel:\n    - JFormattedTextField(name=date, format=$${docsDateFormat})\n");
 		JFormattedTextField field = (JFormattedTextField) r.get("date");
-		assertNotNull(field.getFormatter());
+		assertThat(field.getFormatter()).isNotNull();
 	}
 
 	@Test
-	public void componentWithoutNameIsAdded() {
+	void componentWithoutNameIsAdded() {
 		BuildResult r = build("JPanel(name=p):\n    - JLabel(text=Hello)\n");
 		JPanel p = (JPanel) r.get("p");
-		assertEquals("Hello", ((JLabel) p.getComponent(0)).getText());
+		assertThat(((JLabel) p.getComponent(0)).getText()).isEqualTo("Hello");
 	}
 
 	@Test
-	public void duplicateNameIsAnError() {
-		try {
-			build("JPanel:\n    - JButton(name=b)\n    - JButton(name=b)\n");
-			fail();
-		} catch (BuildException ex) {
-			assertTrue(ex.getMessage(), ex.getMessage().contains("Duplicate name"));
-		}
+	void duplicateNameIsAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JButton(name=b)\n    - JButton(name=b)\n"))
+			.withMessageContaining("Duplicate name");
 	}
 
 	@Test
-	public void namesAreSetOnComponents() {
+	void namesAreSetOnComponents() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtName)\n");
-		assertEquals("txtName", ((JTextField) r.get("txtName")).getName());
+		assertThat(((JTextField) r.get("txtName")).getName()).isEqualTo("txtName");
 	}
 
 	/** Built from DocsYamlTest.InnerPanel.yml */
@@ -161,16 +147,16 @@ public class DocsYamlTest {
 	}
 
 	@Test
-	public void innerClassFileName() {
+	void innerClassFileName() {
 		InnerPanel panel = new InnerPanel();
-		assertEquals("Built from DocsYamlTest.InnerPanel.yml", panel.lblInner.getText());
+		assertThat(panel.lblInner.getText()).isEqualTo("Built from DocsYamlTest.InnerPanel.yml");
 	}
 
 	@Test
-	public void buildFromText() {
+	void buildFromText() {
 		JPanel panel = new JPanel();
 		BuildResult r = SwingJavaBuilder.build(panel, "JPanel:\n    - JLabel(name=l, text=From text)\n");
-		assertEquals("From text", ((JLabel) r.get("l")).getText());
-		assertSame(panel, r.getRoot());
+		assertThat(((JLabel) r.get("l")).getText()).isEqualTo("From text");
+		assertThat(r.getRoot()).isSameAs(panel);
 	}
 }

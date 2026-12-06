@@ -1,6 +1,7 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ListResourceBundle;
 
@@ -11,12 +12,12 @@ import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.handler.validation.ValidationMessageList;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/validation.md
  */
-public class DocsValidationTest {
+class DocsValidationTest {
 
 	public static class Messages extends ListResourceBundle {
 		@Override
@@ -43,7 +44,7 @@ public class DocsValidationTest {
 	}
 
 	@Test
-	public void pageExample() {
+	void pageExample() {
 		BuildResult r = build(
 			"    - JTextField(name=txtCode)\n    - JTextField(name=txtEmail)\n    - JTextField(name=txtQuantity)\n" +
 			"    - JTextField(name=txtFrom)\n    - JTextField(name=txtTo)\n",
@@ -53,65 +54,62 @@ public class DocsValidationTest {
 			"    - txtFrom.text: {label: From, dateFormat: dd/MM/yyyy}\n" +
 			"    - txtTo.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: txtFrom.text}\n");
 		// mandatory and empty: the other validators of the field run too
-		assertEquals("\"Code\" is a required field.|'Code' must be like A-123|", messages(r));
-		assertFalse(r.validate(false));
+		assertThat(messages(r)).isEqualTo("\"Code\" is a required field.|'Code' must be like A-123|");
+		assertThat(r.validate(false)).isFalse();
 
 		set(r, "txtCode", "x");
 		set(r, "txtEmail", "no");
 		set(r, "txtQuantity", "0");
 		set(r, "txtFrom", "02/01/2026");
 		set(r, "txtTo", "01/01/2026");
-		assertEquals("'Code' must be like A-123|\"Email\" must be a valid email address.|"
-				+ "\"Quantity\" cannot be less than 1.|\"To\" cannot be less than \"From\".|", messages(r));
+		assertThat(messages(r)).isEqualTo("'Code' must be like A-123|\"Email\" must be a valid email address.|"
+				+ "\"Quantity\" cannot be less than 1.|\"To\" cannot be less than \"From\".|");
 
 		set(r, "txtCode", "A-1");
 		set(r, "txtEmail", "a@b.it");
 		set(r, "txtQuantity", "5");
 		set(r, "txtTo", "03/01/2026");
-		assertEquals("", messages(r));
-		assertTrue(r.validate(false));
+		assertThat(messages(r)).isEmpty();
+		assertThat(r.validate(false)).isTrue();
 	}
 
 	@Test
-	public void emptyFieldsAreCheckedOnlyByMandatory() {
+	void emptyFieldsAreCheckedOnlyByMandatory() {
 		BuildResult r = build("    - JTextField(name=txtEmail)\n", "    - txtEmail.text: {label: Email, email: true, minLength: 5}\n");
-		assertEquals("", messages(r));
+		assertThat(messages(r)).isEmpty();
 	}
 
 	@Test
-	public void typeValidator() {
+	void typeValidator() {
 		BuildResult r = build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: Quantity, type: int}\n");
 		set(r, "txtQty", "1.5");
-		assertEquals("\"Quantity\" is not a valid integer value.|", messages(r));
+		assertThat(messages(r)).isEqualTo("\"Quantity\" is not a valid integer value.|");
 	}
 
 	@Test
-	public void labelFromResourceAndMessageOverride() {
+	void labelFromResourceAndMessageOverride() {
 		BuildResult r = build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: label.quantity, mandatory: true}\n", new Messages());
-		assertEquals("Quantity cannot be empty|", messages(r));
+		assertThat(messages(r)).isEqualTo("Quantity cannot be empty|");
 	}
 
 	@Test
-	public void withoutLabelTheMessageHasNoFieldName() {
+	void withoutLabelTheMessageHasNoFieldName() {
 		BuildResult r = build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {mandatory: true}\n");
-		assertEquals("\"null\" is a required field.|", messages(r));
+		assertThat(messages(r)).isEqualTo("\"null\" is a required field.|");
 	}
 
 	@Test
-	public void unknownKeyIsAnError() {
-		try {
-			build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: Quantity, mandatry: true}\n");
-			fail();
-		} catch (BuildException ex) {
-			assertEquals("Unable to set value on object for key: mandatry", ex.getMessage());
-		}
+	void unknownKeyIsAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: Quantity, mandatry: true}\n"))
+			.withMessage("Unable to set value on object for key: mandatry");
 	}
 
 	@Test
-	public void customValidatorRunsLast() {
+	void customValidatorRunsLast() {
 		BuildResult r = build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: Quantity, mandatory: true}\n");
 		r.getValidators().add(list -> list.add(new org.javabuilders.handler.validation.ValidationMessage("custom")));
 		ValidationMessageList list = r.getValidationMessages();
-		assertEquals("custom", list.get(1).getMessage());
+		assertThat(list.get(1).getMessage()).isEqualTo("custom");
 	}
 }

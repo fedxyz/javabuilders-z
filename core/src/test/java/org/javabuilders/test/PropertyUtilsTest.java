@@ -1,30 +1,30 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.JLabel;
 
 import org.javabuilders.test.resources.GlobalBuildFilePanel;
 import org.javabuilders.util.PropertyUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the PropertyUtils class
  * @author jacek
  *
  */
-public class PropertyUtilsTest {
+class PropertyUtilsTest {
 
 	@Test
-	public void testIsValid() {
+	void isValid() {
 		JLabel test = new JLabel("TEST");
-		
-		assertTrue(PropertyUtils.isValid(test, "text"));
-		assertFalse(PropertyUtils.isValid(test, "test"));
+
+		assertThat(PropertyUtils.isValid(test, "text")).isTrue();
+		assertThat(PropertyUtils.isValid(test, "test")).isFalse();
 	}
-	
+
 	@Test
-	public void testNestedExpression() {
+	void nestedExpression() {
 		
 		GlobalBuildFilePanel panel = new GlobalBuildFilePanel();
 		String test = "BIG TEST";
@@ -32,28 +32,28 @@ public class PropertyUtilsTest {
 		panel.getLabel().setText(test);
 		
 		String value = (String) PropertyUtils.getNestedProperty(panel, "label.text");
-		
-		assertEquals(test, value);
+
+		assertThat(value).isEqualTo(test);
 		
 	}
-	
+
 	@Test
-	public void testExpression() {
+	void expression() {
 		JLabel label = new JLabel("TEST");
 		
 		String value = (String) PropertyUtils.getNestedProperty(label, "text");
-		assertEquals("TEST", value);
+		assertThat(value).isEqualTo("TEST");
 		
 		value = (String) PropertyUtils.getProperty(label, "text");
-		assertEquals("TEST", value);
+		assertThat(value).isEqualTo("TEST");
 	}
-	
+
 	@Test
-	public void testSetter() {
+	void setter() {
 		JLabel label = new JLabel("TEST");
 		
 		PropertyUtils.setProperty(label, "text", "NEW TEST");
-		assertEquals("NEW TEST", label.getText());
+		assertThat(label.getText()).isEqualTo("NEW TEST");
 	}
 	
 

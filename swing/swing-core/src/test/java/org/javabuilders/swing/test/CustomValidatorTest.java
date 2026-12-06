@@ -1,6 +1,6 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.JTextField;
 
@@ -9,12 +9,12 @@ import org.javabuilders.Builder;
 import org.javabuilders.handler.validation.ValidationMessage;
 import org.javabuilders.handler.validation.ValidationMessageList;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Custom validators added from Java code, as shown in the documentation ("Adding custom validators")
  */
-public class CustomValidatorTest {
+class CustomValidatorTest {
 
 	private static final String YAML =
 		"JPanel(name=panel): \n" +
@@ -24,7 +24,7 @@ public class CustomValidatorTest {
 		"    - password.text: {label: Password, mandatory: true}\n";
 
 	@Test
-	public void lambdaCustomValidator() {
+	void lambdaCustomValidator() {
 		BuildResult result = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, YAML);
 		JTextField password = (JTextField) result.get("password");
 		JTextField confirm = (JTextField) result.get("confirm");
@@ -39,21 +39,21 @@ public class CustomValidatorTest {
 		password.setText("secret");
 		confirm.setText("other");
 		ValidationMessageList list = result.getValidationMessages();
-		assertEquals(1, list.size());
-		assertEquals("The two passwords do not match", list.get(0).getMessage());
+		assertThat(list).hasSize(1);
+		assertThat(list.get(0).getMessage()).isEqualTo("The two passwords do not match");
 
 		confirm.setText("secret");
-		assertEquals(0, result.getValidationMessages().size());
+		assertThat(result.getValidationMessages()).hasSize(0);
 	}
 
 	@Test
-	public void customValidatorsRunAfterThePropertyValidators() {
+	void customValidatorsRunAfterThePropertyValidators() {
 		BuildResult result = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, YAML);
 		result.getValidators().add(list -> list.add(new ValidationMessage("custom")));
 
 		ValidationMessageList list = result.getValidationMessages();
-		assertEquals(2, list.size());
-		assertTrue(list.get(0).getMessage().contains("Password"));
-		assertEquals("custom", list.get(1).getMessage());
+		assertThat(list).hasSize(2);
+		assertThat(list.get(0).getMessage()).contains("Password");
+		assertThat(list.get(1).getMessage()).isEqualTo("custom");
 	}
 }

@@ -34,6 +34,10 @@ legacy management application with about 200 GUIs, which is modernized together 
 - `./gradlew build`: compile, all tests, docs check.
 - `./gradlew :swing:swing-core:test --tests '*ValidationsTest*'`: one test class.
 - `./gradlew publishToMavenLocal`: jars (with sources) in `~/.m2`, version from `build.gradle`.
+- Tests use JUnit Jupiter (JUnit 6) and AssertJ: `assertThat(actual).isEqualTo(expected)`, exceptions with
+  `assertThatExceptionOfType(BuildException.class).isThrownBy(() -> ...).withMessageContaining(...)`,
+  `.as("description")` rather than `withFailMessage`. Tests that need a display start with
+  `Assumptions.assumeFalse(GraphicsEnvironment.isHeadless())`.
 - Most Swing tests need a display (they are skipped or fail when headless; use `xvfb-run` on a server).
 - Tests run with locale `en_US` and default charset ISO-8859-1, to catch dependencies on them.
 - `swing-samples` test: renders every tab of the samples and saves screenshots in

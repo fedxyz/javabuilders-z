@@ -1,6 +1,6 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.GraphicsEnvironment;
 import java.util.ListResourceBundle;
@@ -22,13 +22,13 @@ import org.javabuilders.event.BuildEvent;
 import org.javabuilders.event.CancelStatus;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.docs.examples.UpperCaseHandler;
-import org.junit.Assume;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/i18n.md, docs/background-tasks.md and docs/extending.md
  */
-public class DocsMoreTest {
+class DocsMoreTest {
 
 	public static class AppTexts extends ListResourceBundle {
 		@Override
@@ -87,7 +87,7 @@ public class DocsMoreTest {
 	}
 
 	@Test
-	public void buildBundlesFirstThenTheApplicationOnes() {
+	void buildBundlesFirstThenTheApplicationOnes() {
 		SwingJavaBuilder.getConfig().addResourceBundle(new GlobalTexts());
 		BuildResult r = build("JPanel:\n" +
 			"    - JButton(name=b, text=docs.save)\n" +
@@ -95,77 +95,77 @@ public class DocsMoreTest {
 			"    - JLabel(name=l, text=label.name)\n" +
 			"    - JLabel(name=plain, text=Plain text)\n" +
 			"    - JLabel(name=missing, text=label.missing)\n", new BuildTexts(), new AppTexts());
-		assertEquals("Save (build)", ((JButton) r.get("b")).getText());
-		assertEquals("Global only", ((JLabel) r.get("g")).getText());
-		assertEquals("Name (first):", ((JLabel) r.get("l")).getText());
-		assertEquals("Plain text", ((JLabel) r.get("plain")).getText());
-		assertEquals("label.missing", ((JLabel) r.get("missing")).getText());
-		assertEquals("Save (build)", r.getResource("docs.save"));
+		assertThat(((JButton) r.get("b")).getText()).isEqualTo("Save (build)");
+		assertThat(((JLabel) r.get("g")).getText()).isEqualTo("Global only");
+		assertThat(((JLabel) r.get("l")).getText()).isEqualTo("Name (first):");
+		assertThat(((JLabel) r.get("plain")).getText()).isEqualTo("Plain text");
+		assertThat(((JLabel) r.get("missing")).getText()).isEqualTo("label.missing");
+		assertThat(r.getResource("docs.save")).isEqualTo("Save (build)");
 	}
 
 	@Test
-	public void markInvalidKeys() {
+	void markInvalidKeys() {
 		SwingJavaBuilder.getConfig().setMarkInvalidResourceBundleKeys(true);
 		try {
 			BuildResult r = build("JPanel:\n    - JLabel(name=missing, text=label.missing)\n", new AppTexts());
-			assertEquals("#label.missing#", ((JLabel) r.get("missing")).getText());
+			assertThat(((JLabel) r.get("missing")).getText()).isEqualTo("#label.missing#");
 		} finally {
 			SwingJavaBuilder.getConfig().setMarkInvalidResourceBundleKeys(false);
 		}
 	}
 
 	@Test
-	public void builtInMessagesCanBeOverridden() {
+	void builtInMessagesCanBeOverridden() {
 		BuildResult r = build("JPanel:\n    - JTextField(name=t)\nvalidate:\n    - t.text: {label: Name, mandatory: true}\n", new AppTexts());
-		assertEquals("Name is required!", r.getValidationMessages().get(0).getMessage());
+		assertThat(r.getValidationMessages().get(0).getMessage()).isEqualTo("Name is required!");
 	}
 
 	// ---------- background tasks
 
 	@Test
-	public void backgroundMethodThenEdt() throws Exception {
-		Assume.assumeFalse(GraphicsEnvironment.isHeadless());
+	void backgroundMethodThenEdt() throws Exception {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
 		BuildResult r = build("JPanel:\n    - JButton(name=b, onAction=[work, after])\n");
 		SwingUtilities.invokeLater(((JButton) r.get("b"))::doClick);
 		DocsExamplesTest.waitUntil(afterCalled::get);
-		assertFalse(workThread.get().startsWith("AWT-EventQueue"));
-		assertTrue(afterThread.get().startsWith("AWT-EventQueue"));
+		assertThat(workThread.get()).doesNotStartWith("AWT-EventQueue");
+		assertThat(afterThread.get()).startsWith("AWT-EventQueue");
 	}
 
 	@Test
-	public void cancelledTaskSkipsTheRest() throws Exception {
-		Assume.assumeFalse(GraphicsEnvironment.isHeadless());
+	void cancelledTaskSkipsTheRest() throws Exception {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
 		BuildResult r = build("JPanel:\n    - JButton(name=b, onAction=[giveUp, after])\n");
 		JButton b = (JButton) r.get("b");
 		SwingUtilities.invokeLater(b::doClick);
 		Thread.sleep(300);
 		DocsExamplesTest.waitUntil(b::isEnabled); // the button is disabled while the task runs
 		Thread.sleep(100);
-		assertFalse(afterCalled.get());
+		assertThat(afterCalled.get()).isFalse();
 	}
 
 	// ---------- extending
 
 	@Test
-	public void customPropertyHandler() {
+	void customPropertyHandler() {
 		SwingJavaBuilder.getConfig().forType(JTextComponent.class).propertyHandler(new UpperCaseHandler());
 		BuildResult r = build("JPanel:\n    - JTextField(name=txtCode, upperCase=true)\n    - JTextField(name=txtName)\n");
 		((JTextField) r.get("txtCode")).setText("ab-12");
 		((JTextField) r.get("txtName")).setText("ab-12");
-		assertEquals("AB-12", ((JTextField) r.get("txtCode")).getText());
-		assertEquals("ab-12", ((JTextField) r.get("txtName")).getText());
+		assertThat(((JTextField) r.get("txtCode")).getText()).isEqualTo("AB-12");
+		assertThat(((JTextField) r.get("txtName")).getText()).isEqualTo("ab-12");
 	}
 
 	@Test
-	public void afterCreationProcessor() {
+	void afterCreationProcessor() {
 		SwingJavaBuilder.getConfig().forType(DocsMoreTest.Marked.class)
 			.afterCreationProcessor((config, process, node, key, properties) ->
 				((Marked) node.getMainObject()).setToolTipText("created by the builder"));
 		BuildResult r = build("JPanel:\n    - Marked(name=marked)\n");
-		assertEquals("created by the builder", ((Marked) r.get("marked")).getToolTipText());
+		assertThat(((Marked) r.get("marked")).getToolTipText()).isEqualTo("created by the builder");
 		// it runs before the YAML properties, which win
 		r = build("JPanel:\n    - Marked(name=marked, toolTipText=from YAML)\n");
-		assertEquals("from YAML", ((Marked) r.get("marked")).getToolTipText());
+		assertThat(((Marked) r.get("marked")).getToolTipText()).isEqualTo("from YAML");
 	}
 
 	public static class Marked extends JLabel {
@@ -174,7 +174,7 @@ public class DocsMoreTest {
 	private Marked marked;
 
 	@Test
-	public void buildListener() {
+	void buildListener() {
 		AtomicReference<Object> root = new AtomicReference<>();
 		BuildAdapter listener = new BuildAdapter() {
 			@Override
@@ -185,7 +185,7 @@ public class DocsMoreTest {
 		SwingJavaBuilder.getConfig().addBuildListener(listener);
 		try {
 			BuildResult r = build("JPanel(name=p):\n    - JLabel(name=l, text=x)\n");
-			assertSame(r.get("p"), root.get());
+			assertThat(root.get()).isSameAs(r.get("p"));
 		} finally {
 			SwingJavaBuilder.getConfig().removeBuildListener(listener);
 		}
@@ -215,7 +215,7 @@ public class DocsMoreTest {
 	}
 
 	@Test
-	public void searchFieldFiltersTheTable() {
+	void searchFieldFiltersTheTable() {
 		SearchPanel panel = new SearchPanel();
 		panel.txtSearch.setText("red");
 		java.awt.event.KeyEvent key = new java.awt.event.KeyEvent(panel.txtSearch, java.awt.event.KeyEvent.KEY_RELEASED,
@@ -223,6 +223,6 @@ public class DocsMoreTest {
 		for (java.awt.event.KeyListener l : panel.txtSearch.getKeyListeners()) {
 			l.keyReleased(key);
 		}
-		assertEquals(2, panel.tblItems.getRowCount());
+		assertThat(panel.tblItems.getRowCount()).isEqualTo(2);
 	}
 }

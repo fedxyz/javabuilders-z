@@ -1,14 +1,14 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.NamedObjectProperty;
 import org.javabuilders.handler.validation.ValidationMessageList;
 import org.javabuilders.handler.validation.validator.EmailAddressValidator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class EmailAddressValidatorTest {
+class EmailAddressValidatorTest {
 
 	private final EmailAddressValidator validator = new EmailAddressValidator(
 			new NamedObjectProperty("email", "text"), "Email", "{0} is not a valid email address",
@@ -21,21 +21,21 @@ public class EmailAddressValidatorTest {
 	}
 
 	@Test
-	public void emptyValueIsNotValidated() {
+	void emptyValueIsNotValidated() {
 		// an empty field is checked by the "mandatory" validator, not by this one
-		assertTrue(validate("").isEmpty());
+		assertThat(validate("")).isEmpty();
 	}
 
 	@Test
-	public void validAddressPasses() {
-		assertTrue(validate("john.doe@example.com").isEmpty());
+	void validAddressPasses() {
+		assertThat(validate("john.doe@example.com")).isEmpty();
 	}
 
 	@Test
-	public void invalidAddressFails() {
+	void invalidAddressFails() {
 		ValidationMessageList list = validate("john.doe");
 
-		assertEquals(1, list.size());
-		assertEquals("Email is not a valid email address", list.get(0).getMessage());
+		assertThat(list).hasSize(1);
+		assertThat(list.get(0).getMessage()).isEqualTo("Email is not a valid email address");
 	}
 }
