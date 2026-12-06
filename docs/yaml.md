@@ -43,6 +43,9 @@ validate:                                  # optional root section: validation, 
 - Values are converted to the type of the setter: numbers, `true`/`false`, enum constants, `int`
   constants, colors, fonts, dimensions, borders, icons. See [Components](components.md#property-values).
 - `[a, b]` is a list (used for multiple event methods).
+- Properties go inside the parentheses (or in the full form), never in the list of children: under
+  `JPanel(...):`, `- number: 1` is an error, because every `- ` item must be a component. Write
+  `JPanel(number=1):`. This also applies to properties of the controller (the root object).
 - A child list follows the `:` at the end of the line, as in the example above.
 
 ### Special characters in values

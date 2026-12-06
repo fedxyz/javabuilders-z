@@ -215,4 +215,57 @@ class DocsYamlTest {
 		assertThat(((JLabel) r.get("l")).getText()).isEqualTo("From text");
 		assertThat(r.getRoot()).isSameAs(panel);
 	}
+
+	// ---------- properties of the root object (issue 4 of the original project)
+
+	public static class NumberPanel extends JPanel {
+		private int number;
+		private Integer count;
+		private String code;
+
+		public int getNumber() { return number; }
+		public void setNumber(int number) { this.number = number; }
+		public Integer getCount() { return count; }
+		public void setCount(Integer count) { this.count = count; }
+		public String getCode() { return code; }
+		public void setCode(String code) { this.code = code; }
+	}
+
+	@Test
+	void propertyWrittenAsChildIsAnError() {
+		for (String child : new String[] { "number: 1", "count: 2", "code: A1" }) {
+			String name = child.substring(0, child.indexOf(':'));
+			String value = child.substring(child.indexOf(' ') + 1);
+			assertThatExceptionOfType(BuildException.class)
+				.isThrownBy(() -> Builder.buildFromString(SwingJavaBuilder.getConfig(), new NumberPanel(), """
+					JPanel:
+					    - %s
+					""".formatted(child)))
+				.withMessageContaining("\"- " + child + "\" is in the list of children of the NumberPanel, but it is not a component")
+				.withMessageContaining("write it on the NumberPanel: NumberPanel(" + name + "=" + value + ")");
+		}
+	}
+
+	@Test
+	void propertiesOfTheRootObject() {
+		NumberPanel compact = new NumberPanel();
+		Builder.buildFromString(SwingJavaBuilder.getConfig(), compact, """
+			JPanel(number=1, count=2, code=A1):
+			    - JLabel(name=l, text=x)
+			""");
+		assertThat(compact.getNumber()).isEqualTo(1);
+		assertThat(compact.getCount()).isEqualTo(2);
+		assertThat(compact.getCode()).isEqualTo("A1");
+
+		NumberPanel full = new NumberPanel();
+		Builder.buildFromString(SwingJavaBuilder.getConfig(), full, """
+			JPanel:
+			    number: 3
+			    count: 4
+			    content:
+			        - JLabel(name=l, text=x)
+			""");
+		assertThat(full.getNumber()).isEqualTo(3);
+		assertThat(full.getCount()).isEqualTo(4);
+	}
 }
