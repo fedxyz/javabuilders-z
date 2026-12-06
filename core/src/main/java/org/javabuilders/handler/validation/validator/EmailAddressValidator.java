@@ -5,7 +5,7 @@ package org.javabuilders.handler.validation.validator;
 
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.javabuilders.BuildResult;
 import org.javabuilders.NamedObjectProperty;
 import org.javabuilders.handler.validation.ValidationMessage;
