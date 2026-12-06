@@ -190,4 +190,39 @@ public class DocsMoreTest {
 			SwingJavaBuilder.getConfig().removeBuildListener(listener);
 		}
 	}
+
+	// ---------- getting-started: logic in the controller
+
+	public static class SearchPanel extends javax.swing.JPanel {
+		private JTextField txtSearch;
+		private javax.swing.JTable tblItems;
+		private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
+
+		public SearchPanel() {
+			SwingJavaBuilder.build(this, "JPanel:\n" +
+				"    - JTextField(name=txtSearch, onKeyReleased=filter)\n" +
+				"    - JTable(name=tblItems)\n");
+			tblItems.setModel(new javax.swing.table.DefaultTableModel(new Object[][] { { "Red chair" }, { "Blue table" }, { "red lamp" } },
+					new Object[] { "Item" }));
+			sorter = new javax.swing.table.TableRowSorter<>(tblItems.getModel());
+			tblItems.setRowSorter(sorter);
+		}
+
+		private void filter() {
+			String text = txtSearch.getText().trim();
+			sorter.setRowFilter(text.isEmpty() ? null : javax.swing.RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(text)));
+		}
+	}
+
+	@Test
+	public void searchFieldFiltersTheTable() {
+		SearchPanel panel = new SearchPanel();
+		panel.txtSearch.setText("red");
+		java.awt.event.KeyEvent key = new java.awt.event.KeyEvent(panel.txtSearch, java.awt.event.KeyEvent.KEY_RELEASED,
+				System.currentTimeMillis(), 0, java.awt.event.KeyEvent.VK_D, 'd');
+		for (java.awt.event.KeyListener l : panel.txtSearch.getKeyListeners()) {
+			l.keyReleased(key);
+		}
+		assertEquals(2, panel.tblItems.getRowCount());
+	}
 }

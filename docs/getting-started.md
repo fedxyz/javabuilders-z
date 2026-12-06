@@ -101,6 +101,31 @@ the user clicks. See [Errors](errors.md).
   `src/main/resources` with the same package path, or add `src/main/java` to the resources.
 - **Event methods can be private** and can have no parameters. See [Events](events.md).
 
+## YAML for the structure, Java for the logic
+
+The YAML file declares what the GUI is: components, layout, binding, validation, which method each event
+calls. Everything that computes or decides is Java code in the controller: filters, calculations, calls to
+services, enabling and disabling components. There is no expression language in the YAML file beyond the
+`${...}` of data binding.
+
+For example, a search field that filters a table: the YAML declares the field and its event,
+
+```yaml
+- JTextField(name=txtSearch, onKeyReleased=filter)
+```
+
+and the controller does the filtering with standard Swing:
+
+```java
+private void filter() {
+    String text = txtSearch.getText().trim();
+    sorter.setRowFilter(text.isEmpty() ? null : RowFilter.regexFilter("(?i)" + Pattern.quote(text)));
+}
+```
+
+(`sorter` is a `TableRowSorter` set on the table after `build()`; with a `List` of beans,
+`list.stream().filter(...)` and a model update work as well.)
+
 ## The BuildResult
 
 `build()` returns a `BuildResult`, which you usually keep in a field:
