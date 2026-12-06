@@ -6,7 +6,6 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +42,8 @@ public class BuildResult extends HashMap<String, Object> {
 	private PropertyChangeSupport support = new PropertyChangeSupport(this);
 	private IValidationMessageHandler validationMessageHandler;
 	
-	private Set<ResourceBundle> resourceBundles = new HashSet<ResourceBundle>();
+	//in the order they are passed to build(): the first one with a key wins
+	private Set<ResourceBundle> resourceBundles = new LinkedHashSet<ResourceBundle>();
 	private Map<String, Field> allFields = null;
 	
 	private Object bindingContext = null;

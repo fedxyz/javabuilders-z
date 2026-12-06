@@ -103,6 +103,30 @@ class DocsMoreTest {
 		assertThat(r.getResource("docs.save")).isEqualTo("Save (build)");
 	}
 
+	public static class FirstTexts extends ListResourceBundle {
+		@Override
+		protected Object[][] getContents() {
+			return new Object[][] { { "docs.order", "first" } };
+		}
+	}
+
+	public static class SecondTexts extends ListResourceBundle {
+		@Override
+		protected Object[][] getContents() {
+			return new Object[][] { { "docs.order", "second" } };
+		}
+	}
+
+	@Test
+	void severalBuildBundlesAreReadInOrder() {
+		for (int i = 0; i < 20; i++) {
+			BuildResult r = build("JPanel:\n    - JLabel(name=l, text=docs.order)\n", new FirstTexts(), new SecondTexts());
+			assertThat(((JLabel) r.get("l")).getText()).isEqualTo("first");
+			r = build("JPanel:\n    - JLabel(name=l, text=docs.order)\n", new SecondTexts(), new FirstTexts());
+			assertThat(((JLabel) r.get("l")).getText()).isEqualTo("second");
+		}
+	}
+
 	@Test
 	void markInvalidKeys() {
 		SwingJavaBuilder.getConfig().setMarkInvalidResourceBundleKeys(true);
