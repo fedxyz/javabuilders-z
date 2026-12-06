@@ -375,45 +375,64 @@ public class BuilderUtils {
 						// when background method is done, execute the remaining
 						// methods
 						// via a recursive call
+						// backgroundTaskEnded is fired once, when the task has really finished: after the
+						// methods that follow it, or when it fails (Issue 69; it used to be fired as soon as a
+						// non-blocking task had started)
+						final java.util.concurrent.atomic.AtomicBoolean endedFired = new java.util.concurrent.atomic.AtomicBoolean();
+						final Runnable fireEnded = new Runnable() {
+							public void run() {
+								if (endedFired.compareAndSet(false, true)) {
+									//local listeners first, then global ones
+									for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
+										l.backgroundTaskEnded(result, event);
+									}
+									for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
+										l.backgroundTaskEnded(result, event);
+									}
+								}
+							}
+						};
+
 						final IBackgroundCallback callback = new IBackgroundCallback() {
 
 							public void done(Object returnValue) {
-								// only continue if task was not cancelled
-								if (event.getCancelStatus().getStatus() <= CancelStatus.NONE.getStatus()
-										&& outstandingMethods != null && outstandingMethods.size() > 0) {
-									BuilderUtils.invokeCallerEventMethods(result, event.getSource(), outstandingMethods, event
-											.getOriginalEvent());
+								try {
+									// only continue if task was not cancelled
+									if (event.getCancelStatus().getStatus() <= CancelStatus.NONE.getStatus()
+											&& outstandingMethods != null && outstandingMethods.size() > 0) {
+										BuilderUtils.invokeCallerEventMethods(result, event.getSource(), outstandingMethods, event
+												.getOriginalEvent());
+									}
+								} finally {
+									fireEnded.run();
 								}
+							}
+
+							public void failed(Throwable error) {
+								fireEnded.run();
 							}
 
 						};
 
 						//implement background event listeners (Issue 69)
-						try {
-							//global listeners
-							for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
-								l.backgroundTaskStarted(result, event);
-							}
-							
-							//local listeners
-							for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
-								l.backgroundTaskStarted(result, event);
-							}
+						//global listeners
+						for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
+							l.backgroundTaskStarted(result, event);
+						}
 
+						//local listeners
+						for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
+							l.backgroundTaskStarted(result, event);
+						}
+
+						try {
 							//do default handling
 							result.getConfig().getBackgroundProcessingHandler().doInBackground(result, result.getCaller(),
 									method.getMethod(), event, callback);
-							
-						} finally {
-							//notify local that task has ended
-							for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
-								l.backgroundTaskEnded(result, event);
-							}
-							
-							//notify global that task has ended
-							for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
-								l.backgroundTaskEnded(result, event);
-							}
+						} catch (Exception ex) {
+							//the task could not even start
+							fireEnded.run();
+							throw ex;
 						}
 
 						if (logger.isDebugEnabled()) {

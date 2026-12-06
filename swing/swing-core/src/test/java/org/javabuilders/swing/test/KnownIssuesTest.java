@@ -3,27 +3,17 @@ package org.javabuilders.swing.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import java.awt.GraphicsEnvironment;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.ChildrenCardinalityException;
 import org.javabuilders.Builder;
-import org.javabuilders.annotations.DoInBackground;
-import org.javabuilders.event.BackgroundEvent;
-import org.javabuilders.event.BackgroundEventListener;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.handler.type.Focus;
 
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,15 +25,6 @@ class KnownIssuesTest {
 
 	private JLabel txtName; // incompatible with the JTextField named txtName
 
-	private final CountDownLatch release = new CountDownLatch(1);
-	private final AtomicBoolean methodFinished = new AtomicBoolean();
-
-	@DoInBackground(blocking = false)
-	private void slow(BackgroundEvent event) throws InterruptedException {
-		release.await(5, TimeUnit.SECONDS);
-		methodFinished.set(true);
-	}
-
 	/** 8b-4: a field with the right name but an incompatible type stays null, without errors */
 	@Test
 	void fieldWithIncompatibleTypeStaysNull() {
@@ -51,34 +32,6 @@ class KnownIssuesTest {
 
 		assertThat(r.get("txtName")).isInstanceOf(JTextField.class);
 		assertThat(txtName).isNull();
-	}
-
-	/** 8b-5: with blocking=false, backgroundTaskEnded is fired while the background method is still running */
-	@Test
-	void nonBlockingTaskEndedIsFiredWhileRunning() throws Exception {
-		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
-		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, "JPanel:\n    - JButton(name=b, onAction=slow)\n");
-		AtomicBoolean endedWhileRunning = new AtomicBoolean();
-		CountDownLatch ended = new CountDownLatch(1);
-		r.addBackgroundEventListener(new BackgroundEventListener() {
-			@Override
-			public void backgroundTaskStarted(BuildResult result, BackgroundEvent event) {
-			}
-
-			@Override
-			public void backgroundTaskEnded(BuildResult result, BackgroundEvent event) {
-				endedWhileRunning.set(!methodFinished.get());
-				ended.countDown();
-			}
-		});
-		try {
-			SwingUtilities.invokeAndWait(((JButton) r.get("b"))::doClick);
-
-			assertThat(ended.await(2, TimeUnit.SECONDS)).as("ended fired before the method finished").isTrue();
-			assertThat(endedWhileRunning).isTrue();
-		} finally {
-			release.countDown();
-		}
 	}
 
 	/** 8b-6: adding a global variable twice does not fail: the second value replaces the first */
