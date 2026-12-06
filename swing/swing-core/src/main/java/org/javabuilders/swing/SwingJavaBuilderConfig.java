@@ -160,10 +160,10 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SwingJavaBuilderConfig.class);
 	
-	private Map<String,Integer> hScrollbars = new HashMap<String, Integer>();
-	private Map<String,Integer> vScrollbars = new HashMap<String, Integer>();
+	private Map<String,Integer> hScrollbars = new HashMap<>();
+	private Map<String,Integer> vScrollbars = new HashMap<>();
 	private Set<IBindingListener<Binding<? extends Object,? extends Object,? extends Object,? extends Object>>> bindingListeners =
-		new LinkedHashSet<IBindingListener<Binding<? extends Object,? extends Object,? extends Object,? extends Object>>>();
+		new LinkedHashSet<>();
 	
 	{
 		hScrollbars.put("always", JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
@@ -447,7 +447,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 		//auto-creation of controls
 		PrefixControlDefinition.addReservedPrefix("add"); // to avoid conflict with JPanel.add(JContainer)
 		
-		Map<String,String> buttonDefaults = new HashMap<String, String>();
+		Map<String,String> buttonDefaults = new HashMap<>();
 		buttonDefaults.put("onAction", PrefixControlDefinition.SUFFIX_PASCAL_CASE);
 		buttonDefaults.put("text", PrefixControlDefinition.SUFFIX_LABEL);
 		

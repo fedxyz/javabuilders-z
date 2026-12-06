@@ -55,8 +55,7 @@ public class ButtonGroupTypeHandler implements ITypeHandlerFinishProcessor {
 				for(String buttonName : buttons) {
 					Object button = process.getByName(buttonName);
 					if (button != null) {
-						if (button instanceof AbstractButton) {
-							AbstractButton btn = (AbstractButton) button;
+						if (button instanceof AbstractButton btn) {
 							group.add(btn);
 						} else {
 							throw new BuildException("ButtonGroup: ''{0}'' is not an instance of AbstractButton",buttonName);

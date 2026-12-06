@@ -54,10 +54,9 @@ public class IntegerAsValueHandler implements ITypeAsValueHandler<Integer> {
 			Object inputValue) throws BuildException {
 		Integer value = null;
 		
-		if (inputValue instanceof Integer) {
-			value = (Integer)inputValue;
-		} else if (inputValue instanceof Long) {
-			Long lValue = (Long)inputValue;
+		if (inputValue instanceof Integer integer) {
+			value = integer;
+		} else if (inputValue instanceof Long lValue) {
 			value = lValue.intValue();
 		} else if (inputValue instanceof String) {
 

@@ -14,16 +14,14 @@ import org.javabuilders.IResourceFallback;
 public class JBStringUtils {
 
 	//poor man's version of functional programming
-	private static IResourceFallback resourceFallbackFun = new IResourceFallback() {
-		public String get(String key) {
-			int pos = key.indexOf(".");
-			if (pos < 0) {
-				//just a property name
-				return getDisplayName(key);
-			} else {
-				//name in ClassName.Property format
-				return getDisplayName(key.substring(pos + 1));
-			}
+	private static IResourceFallback resourceFallbackFun = key -> {
+		int pos = key.indexOf(".");
+		if (pos < 0) {
+			//just a property name
+			return getDisplayName(key);
+		} else {
+			//name in ClassName.Property format
+			return getDisplayName(key.substring(pos + 1));
 		}
 	};
 	
@@ -46,7 +44,7 @@ public class JBStringUtils {
 	 * @return
 	 */
 	public static List<String> split(String input,char delimiter, char quotes) {
-		List<String> list = new LinkedList<String>();
+		List<String> list = new LinkedList<>();
 		StringBuilder bld = new StringBuilder(input.length());
 		
 		boolean inQuotes = false;
@@ -75,7 +73,7 @@ public class JBStringUtils {
 	 * @return List of component
 	 */
 	public static List<String> splitPropertyName(String propertyName) {
-		List<String> list = new LinkedList<String>();
+		List<String> list = new LinkedList<>();
 		StringBuilder bld = new StringBuilder(propertyName.length());
 		
 		for(int i = 0; i < propertyName.length(); i++) {

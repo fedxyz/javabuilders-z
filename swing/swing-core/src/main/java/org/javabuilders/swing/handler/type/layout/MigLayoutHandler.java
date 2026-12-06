@@ -69,11 +69,10 @@ public class MigLayoutHandler extends AbstractMigLayoutHandler {
 	 */
 	@Override
 	protected void linkLabel(Object label, Object component) {
-		if (label instanceof javax.swing.JLabel && component instanceof Component
+		if (label instanceof javax.swing.JLabel jlabel && component instanceof Component component1
 				&& !(component instanceof javax.swing.JLabel)) {
-			javax.swing.JLabel jlabel = (javax.swing.JLabel) label;
 			if (jlabel.getLabelFor() == null) {
-				jlabel.setLabelFor((Component) component);
+				jlabel.setLabelFor(component1);
 			}
 		}
 	}

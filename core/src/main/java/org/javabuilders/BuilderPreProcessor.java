@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 public class BuilderPreProcessor {
 	
 	public static final Logger logger = LoggerFactory.getLogger(BuilderPreProcessor.class);
-	public static final Map<Character,Character> listIndicators = new HashMap<Character, Character>();
+	public static final Map<Character,Character> listIndicators = new HashMap<>();
 	
 	static {
 		listIndicators.put('(',')'); //obsolete-for backwards compatibility
@@ -64,8 +64,8 @@ public class BuilderPreProcessor {
 	@SuppressWarnings("unchecked")
 	private static Object handleMap(BuilderConfig config, BuildProcess process,  Object current, Object parent) throws BuildException {
 		Map<String,Object> map = (Map<String,Object>)current;
-		List<String> keysToRemove = new ArrayList<String>();
-		Map<String,Object> propertiesToAdd = new HashMap<String, Object>();
+		List<String> keysToRemove = new ArrayList<>();
+		Map<String,Object> propertiesToAdd = new HashMap<>();
 		
 		for(String key : map.keySet()) {
 			Object value = map.get(key);
@@ -82,7 +82,7 @@ public class BuilderPreProcessor {
 				Map<String,Object> typeMap = (Map<String, Object>) map.get(key);
 				if (typeMap == null) {
 					//handle case where is root line in compact syntax with no children underneath
-					typeMap = new HashMap<String, Object>();
+					typeMap = new HashMap<>();
 				}
 				
 				if (!key.equals(realKey)) {
@@ -141,8 +141,7 @@ public class BuilderPreProcessor {
 			
 			Object item = list.get(i);
 			
-			if (item instanceof String) {
-				String stringItem = (String) item;
+			if (item instanceof String stringItem) {
 				String realKey = getRealKey(stringItem);
 				if (!stringItem.equals(realKey)) {
 					
@@ -150,8 +149,8 @@ public class BuilderPreProcessor {
 					if (typeClass != null) {
 					
 						//dealing with a virtual constructor in a list
-						Map<String,Object> rootMap = new HashMap<String, Object>();
-						Map<String,Object> typeMap = new HashMap<String, Object>();
+						Map<String,Object> rootMap = new HashMap<>();
+						Map<String,Object> typeMap = new HashMap<>();
 						rootMap.put(realKey, typeMap);
 						
 						BuilderUtils.uncompressYaml(stringItem, typeMap);
@@ -188,8 +187,8 @@ public class BuilderPreProcessor {
 			Class<?> typeClass = BuilderUtils.getClassFromAlias(process, realKey, null);
 			if (typeClass != null) {
 				//dealing with a virtual constructor in a list
-				Map<String,Object> rootMap = new HashMap<String, Object>();
-				Map<String,Object> typeMap = new HashMap<String, Object>();
+				Map<String,Object> rootMap = new HashMap<>();
+				Map<String,Object> typeMap = new HashMap<>();
 				rootMap.put(realKey, typeMap);
 				
 				BuilderUtils.uncompressYaml(value, typeMap);
@@ -219,7 +218,7 @@ public class BuilderPreProcessor {
 		//handle special short-hand cases where it may be shown as a list
 		//need to "move" the list to a pre-defined property name...used for short-hand formats of type entry
 		if (value instanceof List) {
-			Map<String,Object> childMap = new HashMap<String,Object>();
+			Map<String,Object> childMap = new HashMap<>();
 			childMap.put(handler.getCollectionPropertyName(), value);
 			value = childMap;
 			current.put(key, childMap);
@@ -227,9 +226,7 @@ public class BuilderPreProcessor {
 			
 		//handle special short-hand case where it is just a String
 		//need to move the String value to a pre-defined property name
-		if (value instanceof String) {
-			
-			String sValue = (String)value;
+		if (value instanceof String sValue) {
 
 			//handle the case where the value may be an embedded object using virtual constructor flow
 			boolean isType = false;
@@ -237,8 +234,8 @@ public class BuilderPreProcessor {
 			if (!realTypeKey.equals(value)) {
 				Class<?> valueClass = BuilderUtils.getClassFromAlias(process, realTypeKey, null);
 				if (valueClass != null) {
-					Map<String,Object> rootMap = new HashMap<String,Object>();
-					Map<String,Object> typeMap = new HashMap<String,Object>();
+					Map<String,Object> rootMap = new HashMap<>();
+					Map<String,Object> typeMap = new HashMap<>();
 					current.put(key, rootMap);
 					rootMap.put(realTypeKey, typeMap);
 					BuilderUtils.uncompressYaml(sValue, typeMap);
@@ -247,7 +244,7 @@ public class BuilderPreProcessor {
 			}
 			
 			if (!isType) {
-				Map<String,Object> childMap = new HashMap<String,Object>();
+				Map<String,Object> childMap = new HashMap<>();
 				childMap.put(handler.getSimpleValuePropertyName(), value);
 				value = childMap;
 				current.put(key, childMap);
@@ -258,7 +255,7 @@ public class BuilderPreProcessor {
 	//handles property aliases
 	private static void handlePropertyAlias(BuilderConfig config, Class<?> typeClass, Map<String,Object> typeMap) throws BuildException {
 		Iterator<String> it = typeMap.keySet().iterator();
-		Map<String,Object> aliasedPropertiesToAdd = new HashMap<String, Object>();
+		Map<String,Object> aliasedPropertiesToAdd = new HashMap<>();
 		while (it.hasNext()) {
 			String typeMapKey = it.next();
 			

@@ -39,7 +39,7 @@ public class ContainerTypeHandler implements ITypeHandlerFinishProcessor {
 	 */
 	public static ContainerTypeHandler getInstance() {return singleton;}
 
-	private Set<Class<?>> ignored = new HashSet<Class<?>>();
+	private Set<Class<?>> ignored = new HashSet<>();
 	
 	/**
 	 * Constructor

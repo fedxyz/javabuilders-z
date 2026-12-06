@@ -15,7 +15,7 @@ import java.util.Map;
 @SuppressWarnings("serial")
 public class Values<K,V> extends LinkedHashMap<K,V> {
 
-	private Map<Object,String> errorMessages = new HashMap<Object, String>();
+	private Map<Object,String> errorMessages = new HashMap<>();
 	private ValueListDefinition definition = null;
 	
 	/**

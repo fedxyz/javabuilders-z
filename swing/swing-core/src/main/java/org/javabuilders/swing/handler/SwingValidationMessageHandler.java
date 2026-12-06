@@ -50,8 +50,8 @@ public class SwingValidationMessageHandler implements IValidationMessageHandler 
 				
 				if (firstObject == null &&  msg.getProperty() != null) {
 					Object focusable = result.get(msg.getProperty().getName());
-					if (focusable instanceof Component) {
-						firstObject = (Component)focusable;
+					if (focusable instanceof Component component) {
+						firstObject = component;
 					}
 				}
 			}
@@ -83,8 +83,7 @@ public class SwingValidationMessageHandler implements IValidationMessageHandler 
 		
 		
 		
-		if (namedObject instanceof Component) {
-			Component c = (Component)namedObject;
+		if (namedObject instanceof Component c) {
 			
 			AccessibleContext ac = c.getAccessibleContext();
 			if (ac != null) {

@@ -5,7 +5,6 @@ package org.javabuilders.swing.handler.event;
 
 import java.awt.Component;
 import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
 import java.util.List;
 
 import org.javabuilders.BuildException;
@@ -53,11 +52,8 @@ public class ComponentMouseWheelListenerHandler extends AbstractPropertyHandler 
 		Component component = (Component)node.getMainObject();
 		final Values<String,ObjectMethod> methods = (Values<String,ObjectMethod>)node.getProperty(ON_MOUSE_WHEEL_MOVED);
 		
-		component.addMouseWheelListener(new MouseWheelListener() {
-			public void mouseWheelMoved(MouseWheelEvent e) {
-				BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node, methods.values(), e);
-			}
-		});
+		component.addMouseWheelListener(e ->
+				BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), node, methods.values(), e));
 	}
 
 	/* (non-Javadoc)

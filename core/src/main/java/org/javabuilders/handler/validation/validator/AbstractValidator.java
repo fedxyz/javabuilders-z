@@ -113,7 +113,7 @@ public abstract class AbstractValidator implements IValidator, IPropertyValidato
 	}
 
 	protected String getStringValue(Object value) {
-		return (value instanceof String) ? (String)value : String.valueOf(value);
+		return (value instanceof String s) ? s : String.valueOf(value);
 	}
 
 }

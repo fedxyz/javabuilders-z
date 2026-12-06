@@ -7,7 +7,6 @@ import java.util.List;
 
 import javax.swing.JTree;
 import javax.swing.event.TreeSelectionEvent;
-import javax.swing.event.TreeSelectionListener;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
@@ -57,13 +56,8 @@ public class JTreeSelectionListenerHandler extends AbstractPropertyHandler imple
 		final Values<String,ObjectMethod> values = (Values<String, ObjectMethod>) node.getProperty(key);
 
 		if (values.size() > 0) {
-			target.getSelectionModel().addTreeSelectionListener(new TreeSelectionListener() {
-
-				public void valueChanged(TreeSelectionEvent e) {
-					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e);
-				}
-				
-			});
+			target.getSelectionModel().addTreeSelectionListener(e ->
+					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), target, values.values(), e));
 		}
 	}
 

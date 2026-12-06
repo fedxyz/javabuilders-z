@@ -55,8 +55,7 @@ public class AbstractButtonTextHandler extends AbstractPropertyHandler {
 		}
 		//accelerators can be called on JMenuItems only, but on JMenu (throws Swing exception)
 		if (def.getAccelerator() != null) {
-			if (button instanceof JMenuItem && !(button instanceof JMenu)) {
-				JMenuItem menuItem = (JMenuItem) button;
+			if (button instanceof JMenuItem menuItem && !(button instanceof JMenu)) {
 				menuItem.setAccelerator(def.getAccelerator());
 			} else {
 				//special logic to support accelerator on JButton (issue 86)

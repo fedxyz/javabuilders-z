@@ -28,8 +28,8 @@ public class ColorAsValueHandler implements ITypeAsValueHandler<Color> {
 	private final static Pattern COLOR_VALUE_SHORT_PATTERN = Pattern.compile(COLOR_VALUE_SHORT_REGEX);
 	public final static String COLOR_REGEX = COLOR_NAME_REGEX + "|" + COLOR_VALUE_REGEX + "|" + COLOR_VALUE_SHORT_REGEX;
 	
-	private final static Map<String,String> colorValues = new HashMap<String, String>();
-	private final static Map<Integer,Color> colors = new HashMap<Integer, Color>(); //map of all the created colors...lazy populated as a cache
+	private final static Map<String,String> colorValues = new HashMap<>();
+	private final static Map<Integer,Color> colors = new HashMap<>(); //map of all the created colors...lazy populated as a cache
 	
 	static {
 		colorValues.put("aliceblue","f0f8ff");

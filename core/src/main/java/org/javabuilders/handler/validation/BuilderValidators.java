@@ -51,7 +51,7 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 	private String emailAddressMessage = defaultEmailAddressMessage;
 	private String regexMessage = defaultRegexMessage;
 	
-	private List<IValidator> validators = new LinkedList<IValidator>();
+	private List<IValidator> validators = new LinkedList<>();
 	
 	private boolean validatorsCreated = false;
 	
@@ -94,8 +94,7 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 			//(length, format, ...) make no sense on an empty value and would add more messages
 			if (isMandatory || !isEmptyValue) {
 				for(IValidator routine : getValidators()) {
-					if (routine instanceof IPropertyValidator) {
-						IPropertyValidator pRoutine = (IPropertyValidator) routine;
+					if (routine instanceof IPropertyValidator pRoutine) {
 						if (pRoutine.getProperty().equals(validator.getProperty())
 								&& (!isEmptyValue || routine instanceof MandatoryValidator)) {
 							pRoutine.validate(value, list);
@@ -107,8 +106,8 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 		
 		//execute the custom validator routines last
 		for(IValidator routine : getValidators()) {
-			if (routine instanceof ICustomValidator) {
-				((ICustomValidator)routine).validate(list);
+			if (routine instanceof ICustomValidator validator) {
+				validator.validate(list);
 			} 
 		}
 		
@@ -530,8 +529,7 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 		IValidator v = null;
 		
 		for(IValidator validator : getValidators()) {
-			if (validator instanceof IPropertyValidator) {
-				IPropertyValidator pv = (IPropertyValidator) validator;
+			if (validator instanceof IPropertyValidator pv) {
 				if (objectName.equals(pv.getProperty().getName()) &&
 						propertyExpression.equals(pv.getProperty().getPropertyExpression()) &&
 						validator.getClass().equals(validatorType)) {

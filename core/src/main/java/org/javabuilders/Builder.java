@@ -352,7 +352,7 @@ public class Builder {
 				clazz = process.getConfig().getClassType(key);
 				if (clazz != null) {
 					
-					Map<String,Object> map = new HashMap<String, Object>();
+					Map<String,Object> map = new HashMap<>();
 					BuilderUtils.uncompressYaml(yamlContent, map);
 					processDocumentNode(process.getConfig(), process, parent, clazz.getSimpleName(), map);
 					return process.getByName(name.substring(1));
@@ -423,12 +423,12 @@ public class Builder {
 			Map<String,Object> map = (Map<String,Object>)document;
 
 			//system nodes need to be processed after the regular builder nodes
-			Set<String> systemNodes = new LinkedHashSet<String>();
+			Set<String> systemNodes = new LinkedHashSet<>();
 			systemNodes.add(BIND);
 			systemNodes.add(VALIDATE);
 			
 			//control the order in which the keys get executed
-			List<String> priorities = new LinkedList<String>();
+			List<String> priorities = new LinkedList<>();
 			for(String key : map.keySet()) {
 				//make sure the 'system' nodes get executed last
 				if (!systemNodes.contains(key)) {
@@ -453,13 +453,13 @@ public class Builder {
 					processDocumentNode(config,process, null, key,docNode);
 				} else if (docNode instanceof List) {
 					//root nodes that come in as collection automatically get moved to "content"
-					Map<String,Object> content = new HashMap<String,Object>();
+					Map<String,Object> content = new HashMap<>();
 					content.put(Builder.CONTENT, docNode);
 					docNode = content;
 					processDocumentNode(config,process, null, key,docNode);
 				} else if (docNode instanceof String) {
 					//root nodes that come in as string automatically get moved to "value"
-					Map<String,Object> value = new HashMap<String,Object>();
+					Map<String,Object> value = new HashMap<>();
 					value.put(Builder.VALUE, docNode);
 					docNode = value;
 					processDocumentNode(config,process, null, key,docNode);
@@ -500,7 +500,7 @@ public class Builder {
 	private static void checkValidationLabels(BuildProcess process) throws BuildException {
 		BuildResult result = process.getBuildResult();
 		IValidationMessageHandler handler = process.getConfig().getValidationMessageHandler();
-		List<String> missing = new ArrayList<String>();
+		List<String> missing = new ArrayList<>();
 		for (PropertyValidations validations : result.getValidators()) {
 			String label = validations.getLabel();
 			if (label == null || label.trim().length() == 0) {
@@ -542,16 +542,12 @@ public class Builder {
 			
 			handleType(config, process, parent, currentKey, data, currentType);
 			
-		} else if (rawDocumentNode instanceof List){
+		} else if (rawDocumentNode instanceof List items){
 			
 			//cannot be root of a document - issue 79
 			if (parent == null) {
 				throw new BuildException("Yaml cannot start with a List as root: {0}",rawDocumentNode);
 			}
-			
-			//collection of objects or values
-			@SuppressWarnings("rawtypes")
-			List items = (List)rawDocumentNode;
 			
 			Class<?> type = BuilderUtils.getClassFromAlias(process, currentKey, null);
 			//create child nodes only for types, not for properties that are lists (e.g. event listeners with multiple events)
@@ -598,7 +594,7 @@ public class Builder {
 	}
 	
 	public static Object createControlFromCompressedYaml(BuildProcess process, Node parent, String compressedYaml) {
-		Map<String,Object> data = new HashMap<String, Object>();
+		Map<String,Object> data = new HashMap<>();
 		BuilderUtils.uncompressYaml(compressedYaml,data);
 		String key = BuilderUtils.getRealKey(compressedYaml);
 		Class<?> classType = BuilderUtils.getClassFromAlias(process, key, null);
@@ -662,8 +658,7 @@ public class Builder {
 		TypeDefinition def = config.getTypeDefinition(currentType);
 		if (def != null) {
 			ITypeHandlerFinishProcessor finishProcessor = config.getTypeDefinition(currentType).getFinishProcessor();
-			if (finishProcessor != null && finishProcessor instanceof IKeyValueConsumer) {
-				IKeyValueConsumer consumer = (IKeyValueConsumer) finishProcessor;
+			if (finishProcessor != null && finishProcessor instanceof IKeyValueConsumer consumer) {
 				for(String key : consumer.getConsumedKeys()) {
 					current.getConsumedKeys().add(key);
 				}
@@ -698,7 +693,7 @@ public class Builder {
 		}
 		
 		if (!(typeHandler instanceof ITypeChildrenHandler)) {
-			Map<Integer,List<String>> delayedKeysByWeight = new TreeMap<Integer,List<String>>();
+			Map<Integer,List<String>> delayedKeysByWeight = new TreeMap<>();
 
 			//recursively process all the child nodes
 			for(String childKey : data.keySet()) {
@@ -771,8 +766,7 @@ public class Builder {
 		}
 		
 		//we're done handling this type - do all the post processing stuff
-		if (typeHandler instanceof ITypeHandlerFinishProcessor) {
-			ITypeHandlerFinishProcessor postHandler = (ITypeHandlerFinishProcessor)typeHandler;
+		if (typeHandler instanceof ITypeHandlerFinishProcessor postHandler) {
 			postHandler.finish(config, process, current, currentKey, data);
 		}
 		
@@ -806,7 +800,7 @@ public class Builder {
 		
 		List<String> delayedKeys = delayedKeysByWeight.get(delayWeight);
 		if (delayedKeys == null) {
-			delayedKeys = new LinkedList<String>();
+			delayedKeys = new LinkedList<>();
 			delayedKeysByWeight.put(delayWeight, delayedKeys);
 		}
 		delayedKeys.add(key);
@@ -856,14 +850,13 @@ public class Builder {
 			}
 			
 			//handle properties flagged as lists
-			if (handler instanceof IPropertyList) {
-				IPropertyList propertyList = (IPropertyList)handler;
+			if (handler instanceof IPropertyList propertyList) {
 				for(String consumedKey : handler.getConsumedKeys()) {
 					if (propertyList.isList(consumedKey)) {
 						//once a property has been flagged as a list, handle to make sure the value gets converted into one
 						Object value = parent.getProperties().get(consumedKey);
 						if (value != null && !(value instanceof List)) {
-							List<Object> valueList = new ArrayList<Object>();
+							List<Object> valueList = new ArrayList<>();
 							valueList.add(value);
 							parent.getProperties().put(consumedKey, valueList);
 							
@@ -918,9 +911,8 @@ public class Builder {
 			Node parent, String currentKey) throws BuildException {
 		
 		//allowed values
-		if (handler instanceof IAllowedValues) {
+		if (handler instanceof IAllowedValues list) {
 			String value = parent.getStringProperty(currentKey);
-			IAllowedValues list = (IAllowedValues)handler;
 			
 			if (!list.getAllowedValues().contains(value)) {
 				//display detailed error message
@@ -929,8 +921,7 @@ public class Builder {
 		}
 		
 		//valid formats
-		if (handler instanceof IAllowedPropertyFormat) {
-			IAllowedPropertyFormat format = (IAllowedPropertyFormat)handler;
+		if (handler instanceof IAllowedPropertyFormat format) {
 			
 			//check all properties that the handler consumes
 			for(String consumedKey : handler.getConsumedKeys()) {
@@ -945,8 +936,7 @@ public class Builder {
 		}
 		
 		//valid combinations
-		if (handler instanceof IAllowedPropertyCombinations) {
-			IAllowedPropertyCombinations combination = (IAllowedPropertyCombinations)handler;
+		if (handler instanceof IAllowedPropertyCombinations combination) {
 			
 			if (!combination.getAllowedCombinations().isValid(parent.getProperties().keySet())) {
 				throw new BuildException("Invalid combination of properties. Valid are: " + 
@@ -955,8 +945,7 @@ public class Builder {
 		}
 		
 		//a list?
-		if (handler instanceof IPropertyList) {
-			IPropertyList listHandler = (IPropertyList)handler;
+		if (handler instanceof IPropertyList listHandler) {
 			
 			//we must match the list of values to the value list definitions
 			//check all properties that the handler consumes

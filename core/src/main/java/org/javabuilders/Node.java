@@ -20,14 +20,14 @@ public class Node  {
 	private Node parent = null;
 	private String key = null;
 
-	private Map<String,List<Object>> childValues = new HashMap<String,List<Object>>();
-	private Set<Node> childNodes = new LinkedHashSet<Node>();
+	private Map<String,List<Object>> childValues = new HashMap<>();
+	private Set<Node> childNodes = new LinkedHashSet<>();
 	
-	private Map<String,Object> properties = new HashMap<String,Object>();
-	private Set<String> consumedKeys = new HashSet<String>();
+	private Map<String,Object> properties = new HashMap<>();
+	private Set<String> consumedKeys = new HashSet<>();
 	
 	private boolean usePreInstantiatedRoot = false;
-	private Map<String,Object> customProperties = new HashMap<String, Object>();
+	private Map<String,Object> customProperties = new HashMap<>();
 
 	/**
 	 * Constructor (for use by Builder only)
@@ -174,7 +174,7 @@ public class Node  {
 	public void addChildValue(String key,Object value) {
 		List<Object> list = childValues.get(key);
 		if (list == null) {
-			list = new ArrayList<Object>();
+			list = new ArrayList<>();
 			childValues.put(key, list);
 		}
 		list.add(value);
@@ -194,7 +194,7 @@ public class Node  {
 	 * @return All child nodes
 	 */
 	public Set<Node> getChildNodes(Class<?>... classFilter) {
-		Set<Node> nodes = new LinkedHashSet<Node>();
+		Set<Node> nodes = new LinkedHashSet<>();
 		
 		for(Node child : getChildNodes()) {
 			for(Class<?> type : classFilter) {
@@ -241,7 +241,7 @@ public class Node  {
 		if (content != null) {
 			return content.getChildNodes(classFilter);
 		} else {
-			return new HashSet<Node>();
+			return new HashSet<>();
 		}
 	}
 	
@@ -254,7 +254,7 @@ public class Node  {
 	@SuppressWarnings("unchecked")
 	public <C> Set<C> getContentObjects(Class<? extends C> classFilter) {
 		Set<Node> contents = getContentNodes(classFilter);
-		Set<C> objects = new LinkedHashSet<C>();
+		Set<C> objects = new LinkedHashSet<>();
 		for(Node node : contents) {
 			objects.add((C) node.getMainObject());
 		}
@@ -270,7 +270,7 @@ public class Node  {
 	@SuppressWarnings("unchecked")
 	public <C> Set<C> getChildObjects(Class<? extends C> classFilter) {
 		Set<Node> contents = getChildNodes(classFilter);
-		Set<C> objects = new LinkedHashSet<C>();
+		Set<C> objects = new LinkedHashSet<>();
 		for(Node node : contents) {
 			objects.add((C) node.getMainObject());
 		}
@@ -296,7 +296,7 @@ public class Node  {
 	 */
 	@SuppressWarnings("unchecked")
 	public <C> List<Map<String,Object>> getContentData(Class<? extends C> classFilter) {
-		List<Map<String,Object>> data = new LinkedList<Map<String,Object>>();
+		List<Map<String,Object>> data = new LinkedList<>();
 		String name = classFilter.getSimpleName();
 		
 		Object ct = getProperty(Builder.CONTENT);
@@ -368,7 +368,7 @@ public class Node  {
 				//if the same property's aliases are defined multiple times, we need to throw exception
 				if (value == null) {
 					Object temp = getProperties().get(alias);
-					value = (temp instanceof String) ? (String)temp : String.valueOf(temp);
+					value = (temp instanceof String s) ? s : String.valueOf(temp);
 				} else {
 					throw new BuildException("Found multiple alias values for the same property: " + propertyAliases);
 				}
@@ -392,7 +392,7 @@ public class Node  {
 				if (value == null) {
 					// YAML gives Integer for small numbers, Long for big ones
 					Object raw = getProperties().get(alias);
-					value = (raw instanceof Number) ? Long.valueOf(((Number) raw).longValue()) : Long.valueOf(String.valueOf(raw));
+					value = (raw instanceof Number n) ? Long.valueOf(n.longValue()) : Long.valueOf(String.valueOf(raw));
 				} else {
 					throw new BuildException("Found multiple alias values for the same property: " + propertyAliases);
 				}

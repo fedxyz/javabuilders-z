@@ -139,8 +139,8 @@ public class ComponentMouseListenerHandler extends AbstractPropertyHandler imple
 	private void showPopup(BuildResult result, Component component, MouseEvent e, String popupMenu) {
 		if (popupMenu != null) {
 			Object menu = result.get(popupMenu);
-			if (menu instanceof JPopupMenu) {
-				((JPopupMenu)menu).show(component, e.getX(), e.getY());
+			if (menu instanceof JPopupMenu jPopupMenu) {
+				jPopupMenu.show(component, e.getX(), e.getY());
 			} else {
 				throw new BuildException("Unable to find JPopupMenu corresponding to: {0}",popupMenu);
 			}

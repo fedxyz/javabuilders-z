@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler implements ITypeChildrenHandler {
 
-	private final static Map<DefaultResize,String> resizeConstraints = new HashMap<DefaultResize, String>();
+	private final static Map<DefaultResize,String> resizeConstraints = new HashMap<>();
 	protected final static Logger logger = LoggerFactory.getLogger(AbstractMigLayoutHandler.class);
 	
 	private Class<?> defaultTypeClass = null;
@@ -87,7 +87,7 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 		String layoutCo = "", rowCo = "", columnCo = "";
 		
 		//process "layout" value if defined
-		Map<String, String> layoutConstraints = new LinkedHashMap<String, String>();
+		Map<String, String> layoutConstraints = new LinkedHashMap<>();
 		if (typeDefinition.containsKey(Builder.LAYOUT)) {
 			
 			String visualLayout = String.valueOf(typeDefinition.get(Builder.LAYOUT));
@@ -105,8 +105,8 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 			//each cell's/control's constraint			
 			StringBuilder builder = new StringBuilder();
 			//cells with a single component, to link a string literal label to the component at its right
-			java.util.Map<LayoutCell, Object> singleComponents = new java.util.LinkedHashMap<LayoutCell, Object>();
-			java.util.Set<LayoutCell> stringLiteralCells = new java.util.HashSet<LayoutCell>();
+			java.util.Map<LayoutCell, Object> singleComponents = new java.util.LinkedHashMap<>();
+			java.util.Set<LayoutCell> stringLiteralCells = new java.util.HashSet<>();
 			for(LayoutCell cell : lo.getCells()) {
 				boolean firstControl = true;
 				
