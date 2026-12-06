@@ -59,9 +59,13 @@ The compact form is parsed before YAML, so some characters need care. Checked ru
 | `: ` (colon and space) | not possible in the compact form | see below |
 | ` #` (space and hash) | not possible in the compact form | see below |
 
-Without double quotes, parentheses in a value become brackets (`text=Total (EUR)` shows `Total [EUR]`):
-`(a, b)` is the old syntax for a list. With ` #` inside double quotes there is no error, but YAML takes the
-rest of the line as a comment and **the component is silently not created**.
+These mistakes are errors when building, with the line and what to write instead:
+
+- `: ` or ` #` inside the parentheses, even in double quotes (YAML reads the line before the compact form is
+  expanded: `: ` would start a map value, ` #` a comment);
+- parentheses in a value without double quotes (`text=Total (EUR)`), including the old list syntax
+  `(a, b)`: write `text="Total (EUR)"`, and `[a, b]` for lists;
+- a comma in a value without double quotes (`text=Rossi, Mario`).
 
 For texts with `: ` or ` #` (e.g. labels like `Name:`), use one of these:
 

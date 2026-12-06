@@ -11,6 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import org.javabuilders.BuildException;
+import org.javabuilders.exception.InvalidFormatException;
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
@@ -52,7 +53,6 @@ class DocsYamlTest {
 			"    - JLabel(name=c, text=\"Red, green\")\n" +
 			"    - JLabel(name=d, text='a=b')\n" +
 			"    - JLabel(name=e, text='It''s')\n" +
-			"    - JLabel(name=f, text=Total (EUR))\n" +
 			"    - JLabel(name=h, text=\"Total (EUR)\")\n" +
 			"    - JLabel: {name: g, text: \"Note: amounts (in EUR), # of items\"}\n");
 		assertThat(text(r, "a")).isEqualTo("Total amount");
@@ -60,28 +60,65 @@ class DocsYamlTest {
 		assertThat(text(r, "c")).isEqualTo("Red, green");
 		assertThat(text(r, "d")).isEqualTo("a=b");
 		assertThat(text(r, "e")).isEqualTo("It's");
-		assertThat(text(r, "f")).isEqualTo("Total [EUR]"); // without double quotes: brackets (old list syntax)
 		assertThat(text(r, "h")).isEqualTo("Total (EUR)");
 		assertThat(text(r, "g")).isEqualTo("Note: amounts (in EUR), # of items");
 	}
 
 	@Test
-	void colonAndSpaceBreaksTheCompactForm() {
+	void colonAndSpaceIsAnError() {
 		for (String value : new String[] { "Name: x", "\"Name: x\"", "'Name: x'" }) {
-			assertThatThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=" + value + ")\n")).isInstanceOf(BuildException.class);
+			assertThatExceptionOfType(InvalidFormatException.class)
+				.isThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=" + value + ")\n"))
+				.withMessageContaining("Line 2: \": \" (colon and space) is not allowed inside the parentheses of the compact form");
 		}
 	}
 
 	@Test
-	void hashAfterSpaceBreaksTheCompactForm() {
-		assertThatThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=# of items)\n")).isInstanceOf(BuildException.class);
+	void hashIsAnError() {
+		for (String value : new String[] { "Items # 5", "\"Items # 5\"" }) {
+			assertThatExceptionOfType(InvalidFormatException.class)
+				.isThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=" + value + ")\n"))
+				.withMessageContaining("Line 2: \" #\" is not allowed inside the parentheses of the compact form")
+				.withMessageNotContaining("Unmatched number of left and right parentheses");
+		}
 	}
 
 	@Test
-	void hashInsideDoubleQuotesSilentlyDropsTheComponent() {
-		BuildResult r = build("JPanel(name=p):\n    - JLabel(name=l, text=\"Items # 5\")\n");
-		assertThat(((JPanel) r.get("p")).getComponentCount()).isZero();
-		assertThat(r.get("l")).isNull();
+	void parenthesesWithoutDoubleQuotesAreAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=Total (EUR))\n"))
+			.withMessageContaining("Parentheses in the value of \"text\" are not allowed")
+			.withMessageContaining("For a text use double quotes: text=\"Total (EUR)\"");
+	}
+
+	@Test
+	void oldListSyntaxIsAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JButton(name=b, onAction=(save, save))\n"))
+			.withMessageContaining("For a list use [a, b] instead of (a, b)");
+	}
+
+	@Test
+	void commaWithoutDoubleQuotesSuggestsThem() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=Rossi, Mario)\n"))
+			.withMessageContaining("if a text contains a comma, put it in double quotes");
+	}
+
+	@Test
+	void linesThatLookSimilarAreStillValid() {
+		BuildResult r = build("JPanel(name=p): # comment with (parentheses): and # signs\n" +
+			"    - JLabel(name=a, text=\"Total (EUR), net\") # see (note): x\n" +
+			"    - JLabel: {name: b, text: \"Note: (EUR) # 1, x\"}\n" +
+			"    - JScrollPane(name=s): JTextArea(name=t)\n" +
+			"    - MigLayout: |\n" +
+			"        a\n" +
+			"        \"Name: Mario (customer) # 1\"\n" +
+			"        b\n" +
+			"        s\n");
+		assertThat(text(r, "a")).isEqualTo("Total (EUR), net");
+		assertThat(text(r, "b")).isEqualTo("Note: (EUR) # 1, x");
+		assertThat(((JPanel) r.get("p")).getComponentCount()).isEqualTo(4);
 	}
 
 	@Test
