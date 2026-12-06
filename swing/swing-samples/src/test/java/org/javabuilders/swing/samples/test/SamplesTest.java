@@ -1,6 +1,6 @@
 package org.javabuilders.swing.samples.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -17,11 +17,11 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 
 import org.javabuilders.swing.samples.SwingSamplesFrame;
-import org.junit.After;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Builds the samples frame, lays out and paints every tab, and fails on any exception,
@@ -33,7 +33,7 @@ import org.junit.Test;
  * property samples.screenshots.dir), to compare layouts by eye
  * (e.g. after a MigLayout upgrade).
  */
-public class SamplesTest {
+class SamplesTest {
 
 	private static final int WIDTH = 1280;
 	private static final int HEIGHT = 900;
@@ -43,19 +43,19 @@ public class SamplesTest {
 	private Thread.UncaughtExceptionHandler previousHandler;
 	private SwingSamplesFrame frame;
 
-	@BeforeClass
-	public static void init() {
+	@BeforeAll
+	static void init() {
 		SwingSamplesFrame.init();
 	}
 
-	@Before
-	public void catchEdtErrors() {
+	@BeforeEach
+	void catchEdtErrors() {
 		previousHandler = Thread.getDefaultUncaughtExceptionHandler();
 		Thread.setDefaultUncaughtExceptionHandler((thread, error) -> edtErrors.add(error));
 	}
 
-	@After
-	public void cleanUp() throws Exception {
+	@AfterEach
+	void cleanUp() throws Exception {
 		if (frame != null) {
 			SwingUtilities.invokeAndWait(frame::dispose);
 		}
@@ -63,8 +63,8 @@ public class SamplesTest {
 	}
 
 	@Test
-	public void testSamples() throws Exception {
-		Assume.assumeFalse("Needs a display", GraphicsEnvironment.isHeadless());
+	void samples() throws Exception {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "Needs a display");
 
 		SCREENSHOTS.mkdirs();
 		List<String> tabTitles = new ArrayList<>();
@@ -80,7 +80,7 @@ public class SamplesTest {
 			frame.validate();
 
 			JTabbedPane tabs = findTabbedPane(frame.getContentPane());
-			assertNotNull("JTabbedPane 'tabs' not found", tabs);
+			assertThat(tabs).as("JTabbedPane 'tabs' not found").isNotNull();
 
 			for (int i = 0; i < tabs.getTabCount(); i++) {
 				tabs.setSelectedIndex(i);
@@ -93,7 +93,7 @@ public class SamplesTest {
 		// let the EDT run whatever the tab changes and painting queued
 		SwingUtilities.invokeAndWait(() -> {});
 
-		assertTrue("No tabs found", tabTitles.size() > 0);
+		assertThat(tabTitles).as("tabs").isNotEmpty();
 		if (!edtErrors.isEmpty()) {
 			AssertionError failure = new AssertionError(edtErrors.size() + " exception(s) on the event dispatch thread");
 			edtErrors.forEach(failure::addSuppressed);

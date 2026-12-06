@@ -1,140 +1,140 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.javabuilders.layout.ControlConstraint;
 import org.javabuilders.layout.DefaultResize;
 import org.javabuilders.layout.mig.MigLayoutCommon;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class MigLayoutCommonTest {
+class MigLayoutCommonTest {
 
 	private String control1 = "control1";
 	private StringBuilder builder = new StringBuilder();
-	
-	@Before
-	public void before() {
+
+	@BeforeEach
+	void before() {
 		builder.setLength(0);
 	}
-	
+
 	@Test
-	public void testResizeBoth() {
+	void resizeBoth() {
 		ControlConstraint c = new ControlConstraint("control1");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("grow",builder.toString());
+		assertThat(builder).hasToString("grow");
 	}
 
 	@Test
-	public void testResizeXAxis() {
+	void resizeXAxis() {
 		ControlConstraint c = new ControlConstraint("control1");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.X_AXIS, null);
-		assertEquals("growx",builder.toString());
+		assertThat(builder).hasToString("growx");
 	}
 
 	@Test
-	public void testResizeYAxis() {
+	void resizeYAxis() {
 		ControlConstraint c = new ControlConstraint("control1");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.Y_AXIS, null);
-		assertEquals("growy",builder.toString());
+		assertThat(builder).hasToString("growy");
 	}
 
 	@Test
-	public void testNoResize() {
+	void noResize() {
 		ControlConstraint c = new ControlConstraint("control1");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.NONE, null);
-		assertEquals("",builder.toString());
+		assertThat(builder).hasToString("");
 	}
-	
+
 	@Test
-	public void testMinWidth() {
+	void minWidth() {
 		ControlConstraint c = new ControlConstraint("control1<");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("width min!, growy",builder.toString());
+		assertThat(builder).hasToString("width min!, growy");
 	}
 
 	@Test
-	public void testPrefWidth() {
+	void prefWidth() {
 		ControlConstraint c = new ControlConstraint("control1|");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.X_AXIS, null);
-		assertEquals("width pref!, height pref!",builder.toString());
+		assertThat(builder).hasToString("width pref!, height pref!");
 	}
 
 	@Test
-	public void testPrefWidth2() {
+	void prefWidth2() {
 		ControlConstraint c = new ControlConstraint("control1|");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("width pref!, growy",builder.toString());
+		assertThat(builder).hasToString("width pref!, growy");
 	}
 
 	@Test
-	public void testPrefWidth3() {
+	void prefWidth3() {
 		ControlConstraint c = new ControlConstraint("control1|");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.NONE, null);
-		assertEquals("width pref!, height pref!",builder.toString());
+		assertThat(builder).hasToString("width pref!, height pref!");
 	}
 
 	@Test
-	public void testMaxWidth() {
+	void maxWidth() {
 		ControlConstraint c = new ControlConstraint("control1>");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("growx, growy",builder.toString());
+		assertThat(builder).hasToString("growx, growy");
 	}
 
 	@Test
-	public void testMinHeight() {
+	void minHeight() {
 		ControlConstraint c = new ControlConstraint("control1^");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("growx, height min!",builder.toString());
+		assertThat(builder).hasToString("growx, height min!");
 	}
 
 	@Test
-	public void testPrefHeight() {
+	void prefHeight() {
 		ControlConstraint c = new ControlConstraint("control1-");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.X_AXIS, null);
-		assertEquals("growx, height pref!",builder.toString());
+		assertThat(builder).hasToString("growx, height pref!");
 	}
 
 	@Test
-	public void testPrefHeight2() {
+	void prefHeight2() {
 		ControlConstraint c = new ControlConstraint("control1-");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("growx, height pref!",builder.toString());
+		assertThat(builder).hasToString("growx, height pref!");
 	}
 
 	@Test
-	public void testPrefHeight3() {
+	void prefHeight3() {
 		ControlConstraint c = new ControlConstraint("control1-");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.NONE, null);
-		assertEquals("width pref!, height pref!",builder.toString());
+		assertThat(builder).hasToString("width pref!, height pref!");
 	}
 
 	@Test
-	public void testMaxHeight() {
+	void maxHeight() {
 		ControlConstraint c = new ControlConstraint("control1/");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("growx, growy",builder.toString());
+		assertThat(builder).hasToString("growx, growy");
 	}
 
 	@Test
-	public void testMinWidthAndMaxHeight() {
+	void minWidthAndMaxHeight() {
 		ControlConstraint c = new ControlConstraint("control1</");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("width min!, growy",builder.toString());
-	}
-	
-	@Test
-	public void testPrefWidthAndPrefHeight() {
-		ControlConstraint c = new ControlConstraint("control1|-");
-		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("width pref!, height pref!",builder.toString());
+		assertThat(builder).hasToString("width min!, growy");
 	}
 
 	@Test
-	public void testMaxWidthAndMaxHeight() {
+	void prefWidthAndPrefHeight() {
+		ControlConstraint c = new ControlConstraint("control1|-");
+		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
+		assertThat(builder).hasToString("width pref!, height pref!");
+	}
+
+	@Test
+	void maxWidthAndMaxHeight() {
 		ControlConstraint c = new ControlConstraint("control1>/");
 		MigLayoutCommon.handleResize(builder, c, DefaultResize.BOTH, null);
-		assertEquals("growx, growy",builder.toString());
+		assertThat(builder).hasToString("growx, growy");
 	}
 
 }

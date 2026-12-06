@@ -1,6 +1,7 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -26,108 +27,112 @@ import org.javabuilders.test.resources.GlobalBuildFilePanel;
 import org.javabuilders.test.resources.Issue14Class;
 import org.javabuilders.test.resources.Issue38Class;
 import org.javabuilders.util.YamlBuilder;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for reported issues
  * @author Jacek
  *
  */
-public class IssuesTest {
+class IssuesTest {
 
 	private GlobalBuildFilePanel testPanel = null;
-	
-	@After
-	public void tearDown() {
+
+	@AfterEach
+	void tearDown() {
 		testPanel = null;
 	}
-	
+
 	@Test
-	public void testIssue14_EmbeddedParentheses() throws Exception {
+	void issue14EmbeddedParentheses() throws Exception {
 		String yamlContent = "Issue14Class(name=test, constraint=\"aaa and (not bbb or ccc)\")";
 		BuilderConfig config = new TestBuilderConfig(Issue14Class.class);
 		
 		BuildResult result = Builder.buildFromString(config, this, yamlContent);
 		Issue14Class test = (Issue14Class) result.get("test");
 
-		Assert.assertNotNull("test returned null",test);
-		Assert.assertEquals("aaa and (not bbb or ccc)", test.getConstraint());
+		assertThat(test).as("test returned null").isNotNull();
+		assertThat(test.getConstraint()).isEqualTo("aaa and (not bbb or ccc)");
 	}
-	
+
 	@Test
-	public void testIssue24_NamedObjectPropertyHashing() {
+	void issue24NamedObjectPropertyHashing() {
 		NamedObjectProperty title = new NamedObjectProperty("this","title");
 		NamedObjectProperty author = new NamedObjectProperty("this","author");
 		
 		Map<NamedObjectProperty,String> testMap = new HashMap<NamedObjectProperty, String>();
 		testMap.put(title, "title");
 		testMap.put(author, "author");
-		
-		assertEquals(2, testMap.size());
-		
-		assertTrue("title != title", title.equals(title));
-		assertTrue("author != author", author.equals(author));
-		assertTrue("title = author", !title.equals(author));
+
+		assertThat(testMap).hasSize(2);
+
+		assertThat(title).as("title != title").isEqualTo(title);
+		assertThat(author).as("author != author").isEqualTo(author);
+		assertThat(author).as("title = author").isNotEqualTo(title);
 	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue34_MissingParentheses() {
+
+	@Test
+	void issue34_MissingParentheses() {
 		String yaml = " JTextField(name=xDogYearsTF  , columns=3";
 		BuilderConfig c = new TestBuilderConfig(JTextField.class);
-		Builder.buildFromString(c, this, yaml);
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() ->
+				Builder.buildFromString(c, this, yaml));
 	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue34_MissingParenthesesNested() {
+
+	@Test
+	void issue34_MissingParenthesesNested() {
 		String yaml = "JPanel:\n    JTextField(name=xDogYearsTF  , columns=3";
-		BuilderConfig c = new TestBuilderConfig(JPanel.class,JTextField.class);
-		Builder.buildFromString(c, this, yaml);
+		BuilderConfig c = new TestBuilderConfig(JPanel.class, JTextField.class);
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() ->
+				Builder.buildFromString(c, this, yaml));
 	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue36_ImprovedErrorHandling_Tabs() {
+
+	@Test
+	void issue36_ImprovedErrorHandling_Tabs() {
 		String tabTest = "JPanel:\n\tJLabel(name=test)";
-		BuilderConfig c = new TestBuilderConfig(JLabel.class,JPanel.class);
-		Builder.buildFromString(c, this, tabTest);
+		BuilderConfig c = new TestBuilderConfig(JLabel.class, JPanel.class);
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() ->
+				Builder.buildFromString(c, this, tabTest));
 	}
-	
-	@Test(expected=UnrecognizedAliasException.class)
-	public void issue36_ImprovedErrorHandling_SpacesBeforeParentheses() {
+
+	@Test
+	void issue36_ImprovedErrorHandling_SpacesBeforeParentheses() {
 		String tabTest = "JLabel (name=test)";
-		BuilderConfig c = new TestBuilderConfig(JLabel.class,JPanel.class);
-		BuildResult r = Builder.buildFromString(c, this, tabTest);
+		BuilderConfig c = new TestBuilderConfig(JLabel.class, JPanel.class);
+		assertThatExceptionOfType(UnrecognizedAliasException.class).isThrownBy(() -> {
+			BuildResult r = Builder.buildFromString(c, this, tabTest);
+		});
 	}
-	
+
 	@Test
-	public void issue38_NestedStaticClass() {
+	void issue38_NestedStaticClass() {
 		Issue38Class.View view = new Issue38Class.View();
-		
-		assertNotNull(view);
-		assertNotNull("view.label is null",view.getLayout());
+
+		assertThat(view).isNotNull();
+		assertThat(view.getLayout()).as("view.label is null").isNotNull();
 	}
-	
+
 	@Test
-	public void issue38_BuildFileLocal() {
+	void issue38_BuildFileLocal() {
 		//test a local build file in the same package
 		LocalBuildFilePanel p = new LocalBuildFilePanel();
-		assertNotNull(p);
-		assertNotNull(p.getLabel());
-		assertEquals("Test", p.getLabel().getText());
+		assertThat(p).isNotNull();
+		assertThat(p.getLabel()).isNotNull();
+		assertThat(p.getLabel().getText()).isEqualTo("Test");
 	}
-	
+
 	@Test
-	public void issue38_BuildFileGlobal() {
+	void issue38_BuildFileGlobal() {
 		//test a local build file in a global package
 		GlobalBuildFilePanel p = new GlobalBuildFilePanel();
-		assertNotNull(p);
-		assertNotNull(p.getLabel());
-		assertEquals("Test", p.getLabel().getText());
+		assertThat(p).isNotNull();
+		assertThat(p.getLabel()).isNotNull();
+		assertThat(p.getLabel().getText()).isEqualTo("Test");
 	}
-	
+
 	@Test
-	public void issue44_customComponentInstantiation() {
+	void issue44_customComponentInstantiation() {
 		testPanel = new GlobalBuildFilePanel();
 		testPanel.getLabel().setText("ISSUE_44");
 		
@@ -142,40 +147,46 @@ public class IssuesTest {
 		
 		//existing name should refer to existing instance
 		GlobalBuildFilePanel gp = (GlobalBuildFilePanel) r.get("testPanel");
-		assertNotNull(gp);
-		assertSame(testPanel, gp);
-		assertEquals("ISSUE_44",gp.getLabel().getText());
+		assertThat(gp).isNotNull();
+		assertThat(gp).isSameAs(testPanel);
+		assertThat(gp.getLabel().getText()).isEqualTo("ISSUE_44");
 		
 		//non-existant name should create new instance
 		GlobalBuildFilePanel gp2 = (GlobalBuildFilePanel) r.get("testPanel2");
-		assertNotNull(gp2);
-		assertNotSame(testPanel, gp2);
-		assertFalse(gp.getLabel().getText().equals(gp2.getLabel().getText()));
+		assertThat(gp2).isNotNull();
+		assertThat(gp2).isNotSameAs(testPanel);
+		assertThat(gp2.getLabel().getText()).isNotEqualTo(gp.getLabel().getText());
 	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue50_quotesValidation() {
-		BuilderConfig c = new TestBuilderConfig(JButton.class);
-		String yaml = "JButton(text=\"text)"; 
-		BuildResult r = Builder.buildFromString(c, this, yaml);
-	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue50_tabValidation() {
-		BuilderConfig c = new TestBuilderConfig(JButton.class);
-		String yaml = "JButton(text=Ok)\t"; 
-		BuildResult r = Builder.buildFromString(c, this, yaml);
-	}
-	
-	@Test(expected=InvalidFormatException.class)
-	public void issue50_parenthesesValidation() {
-		BuilderConfig c = new TestBuilderConfig(JButton.class);
-		String yaml = "JButton(onAction=(save,test)"; 
-		BuildResult r = Builder.buildFromString(c, this, yaml);
-	}
-	
+
 	@Test
-	public void issue64_frenchResources() {
+	void issue50_quotesValidation() {
+		BuilderConfig c = new TestBuilderConfig(JButton.class);
+		String yaml = "JButton(text=\"text)";
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() -> {
+			BuildResult r = Builder.buildFromString(c, this, yaml);
+		});
+	}
+
+	@Test
+	void issue50_tabValidation() {
+		BuilderConfig c = new TestBuilderConfig(JButton.class);
+		String yaml = "JButton(text=Ok)\t";
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() -> {
+			BuildResult r = Builder.buildFromString(c, this, yaml);
+		});
+	}
+
+	@Test
+	void issue50_parenthesesValidation() {
+		BuilderConfig c = new TestBuilderConfig(JButton.class);
+		String yaml = "JButton(onAction=(save,test)";
+		assertThatExceptionOfType(InvalidFormatException.class).isThrownBy(() -> {
+			BuildResult r = Builder.buildFromString(c, this, yaml);
+		});
+	}
+
+	@Test
+	void issue64_frenchResources() {
 		
 		ResourceBundle base = ResourceBundle.getBundle(Builder.RESOURCE_BUNDLE);
 		Enumeration<String> en = base.getKeys();
@@ -185,42 +196,36 @@ public class IssuesTest {
 			String french = ResourceBundle.getBundle(Builder.RESOURCE_BUNDLE).getString(key);
 			
 			if (!key.equals("title.confirmation")) {
-				assertFalse("Key is not translated into french: " + key, english.equals(french));
+				assertThat(french).as("Key is not translated into french: " + key).isNotEqualTo(english);
 			}
 		}
 	}
-	
-	@Test(expected=BuildException.class)
-	public void issue80_betterErrorMessageOnMissingParentheses() {
-		try {
+
+	@Test
+	void issue80_betterErrorMessageOnMissingParentheses() {
+		assertThatExceptionOfType(BuildException.class).isThrownBy(() -> {
 			BuilderConfig c = new TestBuilderConfig(JPanel.class);
 			c.forType(JPanel.class).children(JPanel.class, 0, Integer.MAX_VALUE);
 			//missing ":" after line
 			String yaml = "JPanel(name=toto)\n" +
-						  "    - JPanel(name=titi)"; 
+					"    - JPanel(name=titi)";
 			BuildResult r = Builder.buildFromString(c, this, yaml);
-		} catch (BuildException ex) {
-			assertEquals("\":\" is missing after \"JPanel(name=toto)\", as list is started on next line",ex.getMessage());
-			throw ex;
-		}
+		}).withMessage("\":\" is missing after \"JPanel(name=toto)\", as list is started on next line");
 	}
-	
-	@Test(expected=BuildException.class)
-	public void issue79_betterErrorMessageOnListAsRoot() {
-		try {
+
+	@Test
+	void issue79_betterErrorMessageOnListAsRoot() {
+		assertThatExceptionOfType(BuildException.class).isThrownBy(() -> {
 			BuilderConfig c = new TestBuilderConfig(JPanel.class);
 			c.forType(JPanel.class).children(JPanel.class, 0, Integer.MAX_VALUE);
 			//missing ":" after line
-			String yaml = "- JPanel(name=toto)"; 
+			String yaml = "- JPanel(name=toto)";
 			BuildResult r = Builder.buildFromString(c, this, yaml);
-		} catch (BuildException ex) {
-			assertEquals("Yaml cannot start with a List as root: [{JPanel={name=toto}}]",ex.getMessage());
-			throw ex;
-		}
+		}).withMessage("Yaml cannot start with a List as root: [{JPanel={name=toto}}]");
 	}
-	
+
 	@Test
-	public void issue132_germanResources() {
+	void issue132_germanResources() {
 		
 		try {
 			ResourceBundle base = ResourceBundle.getBundle(Builder.RESOURCE_BUNDLE);
@@ -231,7 +236,7 @@ public class IssuesTest {
 				String german = ResourceBundle.getBundle(Builder.RESOURCE_BUNDLE).getString(key);
 				
 				if (!key.equals("title.confirmation")) {
-					assertFalse("Key is not translated into German: " + key, english.equals(german));
+					assertThat(german).as("Key is not translated into German: " + key).isNotEqualTo(english);
 				}
 			}
 		} finally {

@@ -1,6 +1,6 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Method;
 
@@ -16,19 +16,19 @@ import org.javabuilders.event.IBackgroundProcessingHandler;
 import org.javabuilders.swing.handler.event.CommonActionListenerHandler;
 import org.javabuilders.swing.handler.property.AbstractButtonActionCommandHandler;
 import org.javabuilders.swing.handler.property.AbstractButtonTextHandler;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the background event listener logic
  */
-public class BackgroundEventListenerTest {
+class BackgroundEventListenerTest {
 
 	private boolean globalStarted = false, globalStopped = false, localStarted = false, localStopped = false, 
 		handlerCalled = false, methodCalled = false;
-	
-	@Before
-	public void setup() {
+
+	@BeforeEach
+	void setup() {
 		globalStarted = false;
 		globalStopped = false;
 		localStarted = false;
@@ -36,9 +36,9 @@ public class BackgroundEventListenerTest {
 		handlerCalled = false;
 		methodCalled = false;
 	}
-	
+
 	@Test
-	public void testCustomListeners() {
+	void customListeners() {
 		TestBuilderConfig config = new TestBuilderConfig(JButton.class);
 		
 		config.forType(JButton.class)
@@ -83,17 +83,17 @@ public class BackgroundEventListenerTest {
 		});
 		
 		JButton button = (JButton) r.get("button");
-		assertNotNull(button);
+		assertThat(button).isNotNull();
 		
 		//invoke action and assert that all the listeners have fired
 		button.doClick();
-		
-		assertTrue("Global start not fired", globalStarted);
-		assertTrue("Global stop not fired", globalStopped);
-		assertTrue("Local start not fired", localStarted);
-		assertTrue("Local stop not fired", localStopped);
-		assertTrue("Background handler not called", handlerCalled);
-		assertTrue("Background method not called", methodCalled);
+
+		assertThat(globalStarted).as("Global start not fired").isTrue();
+		assertThat(globalStopped).as("Global stop not fired").isTrue();
+		assertThat(localStarted).as("Local start not fired").isTrue();
+		assertThat(localStopped).as("Local stop not fired").isTrue();
+		assertThat(handlerCalled).as("Background handler not called").isTrue();
+		assertThat(methodCalled).as("Background method not called").isTrue();
 	}
 	
 	

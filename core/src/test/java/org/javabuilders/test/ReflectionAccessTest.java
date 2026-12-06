@@ -1,6 +1,6 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -15,7 +15,7 @@ import javax.swing.JPanel;
 
 import org.javabuilders.test.resources.GlobalBuildFilePanel;
 import org.javabuilders.util.BuilderUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Reflection on controllers that extend JDK classes (Swing), whose fields and methods
@@ -25,7 +25,7 @@ import org.junit.Test;
  * members cannot be made accessible: the library must skip them silently and still
  * see the controller's own members. These tests run without a display: no window is shown.
  */
-public class ReflectionAccessTest {
+class ReflectionAccessTest {
 
 	public static class ReflectionPanel extends JPanel {
 		private JButton okButton;
@@ -42,15 +42,16 @@ public class ReflectionAccessTest {
 	}
 
 	@Test
-	public void getAllFieldsFindsControllerFieldsOfJPanelSubclass() {
+	void getAllFieldsFindsControllerFieldsOfJPanelSubclass() {
 		Map<String, Field> fields = BuilderUtils.getAllFields(ReflectionPanel.class);
 
-		assertTrue(fields.containsKey("okButton"));
-		assertTrue(fields.containsKey("titleLabel"));
+		assertThat(fields)
+				.containsKey("okButton")
+				.containsKey("titleLabel");
 	}
 
 	@Test
-	public void getAllFieldsReturnsOnlyUsableFields() throws Exception {
+	void getAllFieldsReturnsOnlyUsableFields() throws Exception {
 		ReflectionPanel panel = new ReflectionPanel();
 
 		for (Field field : BuilderUtils.getAllFields(ReflectionPanel.class).values()) {
@@ -60,42 +61,42 @@ public class ReflectionAccessTest {
 	}
 
 	@Test
-	public void getAllFieldsFindsControllerFieldsOfJDialogSubclass() {
+	void getAllFieldsFindsControllerFieldsOfJDialogSubclass() {
 		// class-level reflection only: creating a JDialog would fail when headless
 		Map<String, Field> fields = BuilderUtils.getAllFields(ReflectionDialog.class);
 
-		assertTrue(fields.containsKey("okButton"));
+		assertThat(fields).containsKey("okButton");
 	}
 
 	@Test
-	public void getAllMethodsFindsControllerMethods() {
-		assertTrue(containsMethod(BuilderUtils.getAllMethods(ReflectionPanel.class), "onOk"));
-		assertTrue(containsMethod(BuilderUtils.getAllMethods(ReflectionPanel.class), "onCancel"));
-		assertTrue(containsMethod(BuilderUtils.getAllMethods(ReflectionDialog.class), "onOk"));
+	void getAllMethodsFindsControllerMethods() {
+		assertThat(containsMethod(BuilderUtils.getAllMethods(ReflectionPanel.class), "onOk")).isTrue();
+		assertThat(containsMethod(BuilderUtils.getAllMethods(ReflectionPanel.class), "onCancel")).isTrue();
+		assertThat(containsMethod(BuilderUtils.getAllMethods(ReflectionDialog.class), "onOk")).isTrue();
 	}
 
 	@Test
-	public void getAllMethodsReturnsOnlyUsableMethods() {
+	void getAllMethodsReturnsOnlyUsableMethods() {
 		ReflectionPanel panel = new ReflectionPanel();
 
 		for (Method method : BuilderUtils.getAllMethods(ReflectionPanel.class)) {
 			Object target = Modifier.isStatic(method.getModifiers()) ? null : panel;
-			assertTrue("Not accessible: " + method, method.canAccess(target));
+			assertThat(method.canAccess(target)).as("Not accessible: " + method).isTrue();
 		}
 	}
 
 	@Test
-	public void getFieldFindsControllerField() {
+	void getFieldFindsControllerField() {
 		Field field = BuilderUtils.getField(new ReflectionPanel(), "okButton", JButton.class);
 
-		assertNotNull(field);
-		assertEquals("okButton", field.getName());
+		assertThat(field).isNotNull();
+		assertThat(field.getName()).isEqualTo("okButton");
 	}
 
 	@Test
-	public void namedObjectIsInjectedIntoJPanelSubclass() {
+	void namedObjectIsInjectedIntoJPanelSubclass() {
 		// GlobalBuildFilePanel extends JPanel and declares "private JLabel test"
-		assertNotNull(new GlobalBuildFilePanel().getLabel());
+		assertThat(new GlobalBuildFilePanel().getLabel()).isNotNull();
 	}
 
 	private static boolean containsMethod(List<Method> methods, String name) {

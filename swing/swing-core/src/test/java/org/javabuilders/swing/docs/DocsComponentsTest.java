@@ -1,6 +1,6 @@
 package org.javabuilders.swing.docs;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -42,13 +42,13 @@ import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.controls.JBSeparator;
-import org.junit.Assume;
-import org.junit.Test;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Checks the statements of docs/components.md
  */
-public class DocsComponentsTest {
+class DocsComponentsTest {
 
 	/** A cell renderer for the table example */
 	public static class AmountRenderer extends DefaultTableCellRenderer {
@@ -64,36 +64,36 @@ public class DocsComponentsTest {
 	}
 
 	private static void needsDisplay() {
-		Assume.assumeFalse("Needs a display", GraphicsEnvironment.isHeadless());
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless(), "Needs a display");
 	}
 
 	@Test
-	public void frame() {
+	void frame() {
 		needsDisplay();
 		BuildResult r = build("JFrame(name=frame, title=Orders, size=800x400, state=max, defaultCloseOperation=exitOnClose):\n" +
 			"    - JLabel(name=l, text=x)\n");
 		JFrame frame = (JFrame) r.get("frame");
-		assertEquals("Orders", frame.getTitle());
-		assertEquals(new Dimension(800, 400), frame.getSize());
-		assertEquals(Frame.MAXIMIZED_BOTH, frame.getExtendedState());
-		assertEquals(WindowConstants.EXIT_ON_CLOSE, frame.getDefaultCloseOperation());
+		assertThat(frame.getTitle()).isEqualTo("Orders");
+		assertThat(frame.getSize()).isEqualTo(new Dimension(800, 400));
+		assertThat(frame.getExtendedState()).isEqualTo(Frame.MAXIMIZED_BOTH);
+		assertThat(frame.getDefaultCloseOperation()).isEqualTo(WindowConstants.EXIT_ON_CLOSE);
 		frame.dispose();
 	}
 
 	@Test
-	public void dialogPacked() {
+	void dialogPacked() {
 		needsDisplay();
 		BuildResult r = build("JDialog(name=dialog, title=Edit, modal=true, size=packed, defaultCloseOperation=disposeOnClose):\n" +
 			"    - JLabel(name=l, text=Hello)\n");
 		JDialog dialog = (JDialog) r.get("dialog");
-		assertTrue(dialog.isModal());
-		assertTrue(dialog.getWidth() > 0);
-		assertEquals(WindowConstants.DISPOSE_ON_CLOSE, dialog.getDefaultCloseOperation());
+		assertThat(dialog.isModal()).isTrue();
+		assertThat(dialog.getWidth()).isGreaterThan(0);
+		assertThat(dialog.getDefaultCloseOperation()).isEqualTo(WindowConstants.DISPOSE_ON_CLOSE);
 		dialog.dispose();
 	}
 
 	@Test
-	public void panelsAndContainers() {
+	void panelsAndContainers() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JPanel(name=pnlCustomer, groupTitle=Customer)\n" +
 			"    - JScrollPane(name=scroll, vScrollBar=always, hScrollBar=never):\n" +
@@ -105,29 +105,29 @@ public class DocsComponentsTest {
 			"        - JPanel(name=tabGeneral, tabTitle=General, tabToolTip=General data, tabIcon=images/save.png)\n" +
 			"        - JPanel(name=tabNotes, tabTitle=Notes, tabEnabled=false)\n" +
 			"    - JBSeparator(name=sepAddress, text=Address)\n");
-		assertEquals("Customer", ((TitledBorder) ((JPanel) r.get("pnlCustomer")).getBorder()).getTitle());
+		assertThat(((TitledBorder) ((JPanel) r.get("pnlCustomer")).getBorder()).getTitle()).isEqualTo("Customer");
 
 		JScrollPane scroll = (JScrollPane) r.get("scroll");
-		assertEquals(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, scroll.getVerticalScrollBarPolicy());
-		assertEquals(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER, scroll.getHorizontalScrollBarPolicy());
-		assertSame(r.get("txaNotes"), scroll.getViewport().getView());
+		assertThat(scroll.getVerticalScrollBarPolicy()).isEqualTo(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+		assertThat(scroll.getHorizontalScrollBarPolicy()).isEqualTo(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		assertThat(scroll.getViewport().getView()).isSameAs(r.get("txaNotes"));
 
 		JSplitPane split = (JSplitPane) r.get("split");
-		assertEquals(JSplitPane.VERTICAL_SPLIT, split.getOrientation());
-		assertSame(r.get("top"), split.getTopComponent());
-		assertSame(r.get("bottom"), split.getBottomComponent());
+		assertThat(split.getOrientation()).isEqualTo(JSplitPane.VERTICAL_SPLIT);
+		assertThat(split.getTopComponent()).isSameAs(r.get("top"));
+		assertThat(split.getBottomComponent()).isSameAs(r.get("bottom"));
 
 		JTabbedPane tabs = (JTabbedPane) r.get("tabs");
-		assertEquals("General", tabs.getTitleAt(0));
-		assertEquals("General data", tabs.getToolTipTextAt(0));
-		assertNotNull(tabs.getIconAt(0));
-		assertFalse(tabs.isEnabledAt(1));
+		assertThat(tabs.getTitleAt(0)).isEqualTo("General");
+		assertThat(tabs.getToolTipTextAt(0)).isEqualTo("General data");
+		assertThat(tabs.getIconAt(0)).isNotNull();
+		assertThat(tabs.isEnabledAt(1)).isFalse();
 
-		assertEquals("Address", ((JBSeparator) r.get("sepAddress")).getText());
+		assertThat(((JBSeparator) r.get("sepAddress")).getText()).isEqualTo("Address");
 	}
 
 	@Test
-	public void menusPopupAndButtonGroup() {
+	void menusPopupAndButtonGroup() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JPopupMenu(name=popup):\n" +
 			"        - JMenuItem(name=mnuCopy, text=Copy)\n" +
@@ -142,23 +142,23 @@ public class DocsComponentsTest {
 			"    - JRadioButton(name=rbYes, text=Yes, selected=true)\n" +
 			"    - JRadioButton(name=rbNo, text=No)\n" +
 			"    - ButtonGroup(name=answer): [rbYes, rbNo]\n");
-		assertEquals(2, ((JPopupMenu) r.get("popup")).getComponentCount());
+		assertThat(((JPopupMenu) r.get("popup")).getComponentCount()).isEqualTo(2);
 		JTextArea notes = (JTextArea) r.get("txaNotes");
 		MouseListener[] listeners = notes.getMouseListeners();
-		assertTrue(listeners.length > new JTextArea().getMouseListeners().length);
+		assertThat(listeners.length).isGreaterThan(new JTextArea().getMouseListeners().length);
 
 		JMenu view = (JMenu) r.get("mnuView");
-		assertEquals(4, view.getMenuComponentCount());
-		assertTrue(view.getMenuComponent(2) instanceof JSeparator);
+		assertThat(view.getMenuComponentCount()).isEqualTo(4);
+		assertThat(view.getMenuComponent(2)).isInstanceOf(JSeparator.class);
 
 		ButtonGroup answer = (ButtonGroup) r.get("answer");
-		assertEquals(2, answer.getButtonCount());
+		assertThat(answer.getButtonCount()).isEqualTo(2);
 		((JRadioButton) r.get("rbNo")).setSelected(true);
-		assertFalse(((JRadioButton) r.get("rbYes")).isSelected());
+		assertThat(((JRadioButton) r.get("rbYes")).isSelected()).isFalse();
 	}
 
 	@Test
-	public void tableColumns() {
+	void tableColumns() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JScrollPane(name=scroll):\n" +
 			"        JTable(name=tblItems, selectionMode=singleSelection, autoResizeMode=autoResizeLastColumn):\n" +
@@ -168,30 +168,30 @@ public class DocsComponentsTest {
 			"            - TableColumn(name=colAmount, headerValue=Amount):\n" +
 			"                - AmountRenderer(name=amountRenderer)\n");
 		JTable table = (JTable) r.get("tblItems");
-		assertEquals(ListSelectionModel.SINGLE_SELECTION, table.getSelectionModel().getSelectionMode());
-		assertEquals(JTable.AUTO_RESIZE_LAST_COLUMN, table.getAutoResizeMode());
-		assertEquals(3, table.getColumnModel().getColumnCount());
+		assertThat(table.getSelectionModel().getSelectionMode()).isEqualTo(ListSelectionModel.SINGLE_SELECTION);
+		assertThat(table.getAutoResizeMode()).isEqualTo(JTable.AUTO_RESIZE_LAST_COLUMN);
+		assertThat(table.getColumnModel().getColumnCount()).isEqualTo(3);
 		TableColumn product = table.getColumnModel().getColumn(0);
-		assertEquals("Product", product.getHeaderValue());
-		assertTrue(product.getCellEditor() instanceof DefaultCellEditor);
-		assertSame(r.get("cmbProduct"), ((DefaultCellEditor) product.getCellEditor()).getComponent());
-		assertEquals(60, table.getColumnModel().getColumn(1).getPreferredWidth());
-		assertSame(amountRenderer, table.getColumnModel().getColumn(2).getCellRenderer());
+		assertThat(product.getHeaderValue()).isEqualTo("Product");
+		assertThat(product.getCellEditor()).isInstanceOf(DefaultCellEditor.class);
+		assertThat(((DefaultCellEditor) product.getCellEditor()).getComponent()).isSameAs(r.get("cmbProduct"));
+		assertThat(table.getColumnModel().getColumn(1).getPreferredWidth()).isEqualTo(60);
+		assertThat(table.getColumnModel().getColumn(2).getCellRenderer()).isSameAs(amountRenderer);
 	}
 
 	@Test
-	public void desktopPane() {
+	void desktopPane() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JDesktopPane(name=desktop):\n" +
 			"        - JInternalFrame(name=frmOrders, title=Orders, visible=true, resizable=true):\n" +
 			"            - JLabel(name=lblOrders, text=Orders)\n");
 		JDesktopPane desktop = (JDesktopPane) r.get("desktop");
-		assertSame(r.get("frmOrders"), desktop.getAllFrames()[0]);
-		assertSame(r.get("lblOrders"), ((JInternalFrame) r.get("frmOrders")).getContentPane().getComponent(0));
+		assertThat(desktop.getAllFrames()[0]).isSameAs(r.get("frmOrders"));
+		assertThat(((JInternalFrame) r.get("frmOrders")).getContentPane().getComponent(0)).isSameAs(r.get("lblOrders"));
 	}
 
 	@Test
-	public void propertyValues() {
+	void propertyValues() {
 		BuildResult r = build("JPanel:\n" +
 			"    - JLabel(name=l1, background=olive, foreground=ff00ee, font=italic bold 14pt Arial, horizontalAlignment=right)\n" +
 			"    - JLabel(name=l2, foreground=f0e, font=bold, preferredSize=200x30, icon=images/save.png)\n" +
@@ -202,36 +202,36 @@ public class DocsComponentsTest {
 			"    - JPanel(name=p5, border=ff00ee 1)\n" +
 			"    - JButton(name=b, icon=/org/javabuilders/swing/docs/images/save.png, enabled=false, toolTipText=Not now)\n");
 		JLabel l1 = (JLabel) r.get("l1");
-		assertEquals(new Color(0x808000), l1.getBackground());
-		assertEquals(new Color(0xff00ee), l1.getForeground());
-		assertEquals(Font.BOLD | Font.ITALIC, l1.getFont().getStyle());
-		assertEquals(14, l1.getFont().getSize());
-		assertEquals("Arial", l1.getFont().getName());
-		assertEquals(SwingConstants.RIGHT, l1.getHorizontalAlignment());
+		assertThat(l1.getBackground()).isEqualTo(new Color(0x808000));
+		assertThat(l1.getForeground()).isEqualTo(new Color(0xff00ee));
+		assertThat(l1.getFont().getStyle()).isEqualTo(Font.BOLD | Font.ITALIC);
+		assertThat(l1.getFont().getSize()).isEqualTo(14);
+		assertThat(l1.getFont().getName()).isEqualTo("Arial");
+		assertThat(l1.getHorizontalAlignment()).isEqualTo(SwingConstants.RIGHT);
 
 		JLabel l2 = (JLabel) r.get("l2");
-		assertEquals(new Color(0xff00ee), l2.getForeground());
-		assertEquals(Font.BOLD, l2.getFont().getStyle());
-		assertEquals(new Dimension(200, 30), l2.getPreferredSize());
-		assertNotNull(l2.getIcon());
+		assertThat(l2.getForeground()).isEqualTo(new Color(0xff00ee));
+		assertThat(l2.getFont().getStyle()).isEqualTo(Font.BOLD);
+		assertThat(l2.getPreferredSize()).isEqualTo(new Dimension(200, 30));
+		assertThat(l2.getIcon()).isNotNull();
 
-		assertEquals(BevelBorder.LOWERED, ((BevelBorder) ((JPanel) r.get("p1")).getBorder()).getBevelType());
-		assertEquals(EtchedBorder.RAISED, ((EtchedBorder) ((JPanel) r.get("p2")).getBorder()).getEtchType());
-		assertEquals(3, ((LineBorder) ((JPanel) r.get("p3")).getBorder()).getThickness());
+		assertThat(((BevelBorder) ((JPanel) r.get("p1")).getBorder()).getBevelType()).isEqualTo(BevelBorder.LOWERED);
+		assertThat(((EtchedBorder) ((JPanel) r.get("p2")).getBorder()).getEtchType()).isEqualTo(EtchedBorder.RAISED);
+		assertThat(((LineBorder) ((JPanel) r.get("p3")).getBorder()).getThickness()).isEqualTo(3);
 		LineBorder red = (LineBorder) ((JPanel) r.get("p4")).getBorder();
-		assertEquals(Color.RED, red.getLineColor());
-		assertEquals(2, red.getThickness());
-		assertEquals(new Color(0xff00ee), ((LineBorder) ((JPanel) r.get("p5")).getBorder()).getLineColor());
+		assertThat(red.getLineColor()).isEqualTo(Color.RED);
+		assertThat(red.getThickness()).isEqualTo(2);
+		assertThat(((LineBorder) ((JPanel) r.get("p5")).getBorder()).getLineColor()).isEqualTo(new Color(0xff00ee));
 
 		JButton b = (JButton) r.get("b");
-		assertNotNull(b.getIcon());
-		assertFalse(b.isEnabled());
+		assertThat(b.getIcon()).isNotNull();
+		assertThat(b.isEnabled()).isFalse();
 	}
 
 	@Test
-	public void comboBoxStartsEmpty() {
+	void comboBoxStartsEmpty() {
 		BuildResult r = build("JPanel:\n    - JComboBox(name=cmbColor)\n");
-		assertEquals(0, ((JComboBox<?>) r.get("cmbColor")).getItemCount());
+		assertThat(((JComboBox<?>) r.get("cmbColor")).getItemCount()).isZero();
 	}
 
 	public static class Icons extends java.util.ListResourceBundle {
@@ -242,25 +242,25 @@ public class DocsComponentsTest {
 	}
 
 	@Test
-	public void moreValues() {
+	void moreValues() {
 		SwingJavaBuilder.getConfig().addType("DocsStars", org.javabuilders.swing.docs.examples.StarRating.class);
 		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, "JPanel:\n" +
 			"    - JTable(name=t, dropMode=onOrInsert)\n" +
 			"    - JLabel(name=l, font=bold)\n" +
 			"    - JButton(name=b, icon=icon.save)\n" +
 			"    - DocsStars(name=stars, rating=4)\n", new Icons());
-		assertEquals(javax.swing.DropMode.ON_OR_INSERT, ((JTable) r.get("t")).getDropMode());
-		assertEquals(new JLabel().getFont().getSize(), ((JLabel) r.get("l")).getFont().getSize());
-		assertNotNull(((JButton) r.get("b")).getIcon());
-		assertEquals(4, ((org.javabuilders.swing.docs.examples.StarRating) r.get("stars")).getRating());
+		assertThat(((JTable) r.get("t")).getDropMode()).isEqualTo(javax.swing.DropMode.ON_OR_INSERT);
+		assertThat(((JLabel) r.get("l")).getFont().getSize()).isEqualTo(new JLabel().getFont().getSize());
+		assertThat(((JButton) r.get("b")).getIcon()).isNotNull();
+		assertThat(((org.javabuilders.swing.docs.examples.StarRating) r.get("stars")).getRating()).isEqualTo(4);
 	}
 
 	@Test
-	public void widthAndHeight() {
+	void widthAndHeight() {
 		needsDisplay();
 		BuildResult r = build("JDialog(name=dialog, width=300, height=200):\n    - JLabel(name=l, text=x)\n");
 		JDialog dialog = (JDialog) r.get("dialog");
-		assertEquals(new Dimension(300, 200), dialog.getSize());
+		assertThat(dialog.getSize()).isEqualTo(new Dimension(300, 200));
 		dialog.dispose();
 	}
 }

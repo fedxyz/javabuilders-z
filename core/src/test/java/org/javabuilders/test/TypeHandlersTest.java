@@ -1,18 +1,18 @@
 package org.javabuilders.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.javabuilders.Builder;
 import org.javabuilders.test.resources.GlobalBuildFilePanel;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TypeHandlersTest {
+class TypeHandlersTest {
 
-	
+
 	@Test
-	public void classAsValueTypeHandler() {
+	void classAsValueTypeHandler() {
 		GlobalBuildFilePanel panel = new GlobalBuildFilePanel();
-		assertNotNull(panel.getTestClass());
-		assertTrue(Builder.class.equals(panel.getTestClass()));
+		assertThat(panel.getTestClass()).isNotNull();
+		assertThat(panel.getTestClass()).isEqualTo(Builder.class);
 	}
 }
