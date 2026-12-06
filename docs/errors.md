@@ -38,7 +38,10 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
-- **Parentheses in a compact value become brackets**: `text='f(x)'` shows `f[x]`.
+- **Parentheses in a compact value without double quotes become brackets**: `text=Total (EUR)` shows
+  `Total [EUR]`. Write `text="Total (EUR)"`.
+- **` #` inside double quotes in a compact value** (`text="Items # 5"`): YAML takes the rest of the line as a
+  comment and the component is not created at all.
 - **A validation without `label`** produces messages without the field name (`"null" is a required field.`).
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).

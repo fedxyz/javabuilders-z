@@ -52,14 +52,16 @@ class DocsYamlTest {
 			"    - JLabel(name=c, text=\"Red, green\")\n" +
 			"    - JLabel(name=d, text='a=b')\n" +
 			"    - JLabel(name=e, text='It''s')\n" +
-			"    - JLabel(name=f, text='f(x)')\n" +
+			"    - JLabel(name=f, text=Total (EUR))\n" +
+			"    - JLabel(name=h, text=\"Total (EUR)\")\n" +
 			"    - JLabel: {name: g, text: \"Note: amounts (in EUR), # of items\"}\n");
 		assertThat(text(r, "a")).isEqualTo("Total amount");
 		assertThat(text(r, "b")).isEqualTo("Ratio:1");
 		assertThat(text(r, "c")).isEqualTo("Red, green");
 		assertThat(text(r, "d")).isEqualTo("a=b");
 		assertThat(text(r, "e")).isEqualTo("It's");
-		assertThat(text(r, "f")).isEqualTo("f[x]"); // parentheses become brackets in the compact form
+		assertThat(text(r, "f")).isEqualTo("Total [EUR]"); // without double quotes: brackets (old list syntax)
+		assertThat(text(r, "h")).isEqualTo("Total (EUR)");
 		assertThat(text(r, "g")).isEqualTo("Note: amounts (in EUR), # of items");
 	}
 
@@ -73,6 +75,13 @@ class DocsYamlTest {
 	@Test
 	void hashAfterSpaceBreaksTheCompactForm() {
 		assertThatThrownBy(() -> build("JPanel:\n    - JLabel(name=l, text=# of items)\n")).isInstanceOf(BuildException.class);
+	}
+
+	@Test
+	void hashInsideDoubleQuotesSilentlyDropsTheComponent() {
+		BuildResult r = build("JPanel(name=p):\n    - JLabel(name=l, text=\"Items # 5\")\n");
+		assertThat(((JPanel) r.get("p")).getComponentCount()).isZero();
+		assertThat(r.get("l")).isNull();
 	}
 
 	@Test

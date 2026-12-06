@@ -217,8 +217,8 @@ validate:                                             # optional
 | full form | `Type: {name: n, prop: value}`, children under `content:` |
 | JScrollPane child | single value, not a list: `JScrollPane(name=s):` + newline + `    JTable(name=t)` |
 | list value | `onAction=[a, b]` |
-| text with comma | `text="a, b"` |
-| text with `: `, ` #`, `( )` | resource key, layout string literal `"Name:"`, or full form |
+| text with comma or parentheses | `text="a, b"`, `text="Total (EUR)"` (double quotes) |
+| text with `: ` or ` #` | resource key, layout string literal `"Name:"`, or full form |
 | named object as value | `labelFor=${txtName}` |
 | global variable | `format=$${dateFormat}` (Java: `addGlobalVariable("$${dateFormat}", format)`) |
 | mnemonic, shortcut | `text="&Save\tCtrl+S"` |
@@ -354,13 +354,17 @@ The compact form is parsed before YAML, so some characters need care. Checked ru
 |---|---|---|
 | plain text, spaces, `:` not followed by a space | `text=Total amount`, `text=Ratio:1` | as written |
 | a comma | `text="Red, green"` (double quotes) | `Red, green` |
+| parentheses | `text="Total (EUR)"` (double quotes) | `Total (EUR)` |
 | `=` | `text='a=b'` | `a=b` |
 | an apostrophe | `text='It''s'` (doubled, in single quotes) | `It's` |
 | `: ` (colon and space) | not possible in the compact form | see below |
 | ` #` (space and hash) | not possible in the compact form | see below |
-| parentheses | not possible in the compact form: `(` and `)` become `[` and `]` | see below |
 
-For texts with `: `, ` #` or parentheses (e.g. labels like `Name:`), use one of these:
+Without double quotes, parentheses in a value become brackets (`text=Total (EUR)` shows `Total [EUR]`):
+`(a, b)` is the old syntax for a list. With ` #` inside double quotes there is no error, but YAML takes the
+rest of the line as a comment and **the component is silently not created**.
+
+For texts with `: ` or ` #` (e.g. labels like `Name:`), use one of these:
 
 - **A resource key** (best for real applications): `JLabel(name=lblName, text=label.name)` with
   `label.name=Name (first):` in the resource bundle. See [Internationalization](i18n.md).
@@ -1522,7 +1526,10 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
-- **Parentheses in a compact value become brackets**: `text='f(x)'` shows `f[x]`.
+- **Parentheses in a compact value without double quotes become brackets**: `text=Total (EUR)` shows
+  `Total [EUR]`. Write `text="Total (EUR)"`.
+- **` #` inside double quotes in a compact value** (`text="Items # 5"`): YAML takes the rest of the line as a
+  comment and the component is not created at all.
 - **A validation without `label`** produces messages without the field name (`"null" is a required field.`).
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).

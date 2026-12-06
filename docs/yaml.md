@@ -53,13 +53,17 @@ The compact form is parsed before YAML, so some characters need care. Checked ru
 |---|---|---|
 | plain text, spaces, `:` not followed by a space | `text=Total amount`, `text=Ratio:1` | as written |
 | a comma | `text="Red, green"` (double quotes) | `Red, green` |
+| parentheses | `text="Total (EUR)"` (double quotes) | `Total (EUR)` |
 | `=` | `text='a=b'` | `a=b` |
 | an apostrophe | `text='It''s'` (doubled, in single quotes) | `It's` |
 | `: ` (colon and space) | not possible in the compact form | see below |
 | ` #` (space and hash) | not possible in the compact form | see below |
-| parentheses | not possible in the compact form: `(` and `)` become `[` and `]` | see below |
 
-For texts with `: `, ` #` or parentheses (e.g. labels like `Name:`), use one of these:
+Without double quotes, parentheses in a value become brackets (`text=Total (EUR)` shows `Total [EUR]`):
+`(a, b)` is the old syntax for a list. With ` #` inside double quotes there is no error, but YAML takes the
+rest of the line as a comment and **the component is silently not created**.
+
+For texts with `: ` or ` #` (e.g. labels like `Name:`), use one of these:
 
 - **A resource key** (best for real applications): `JLabel(name=lblName, text=label.name)` with
   `label.name=Name (first):` in the resource bundle. See [Internationalization](i18n.md).
