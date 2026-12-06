@@ -867,8 +867,32 @@ public class BuilderUtils {
 		StringBuilder errors = new StringBuilder();
 		String[] lines = yaml.split("\n");
 		String previousLine = null;
+		int blockIndent = -1; //indentation of the line that started a block scalar ("|" or ">"), -1 if none
 		for(int i = 0; i < lines.length;i++) {
 			String line = lines[i];
+
+			//lines of a block scalar (e.g. a MigLayout text layout) are plain text, not compact form
+			boolean inBlock = false;
+			if (blockIndent >= 0) {
+				if (line.trim().length() == 0 || getFirstNoSpacePosition(line) > blockIndent) {
+					inBlock = true;
+				} else {
+					blockIndent = -1;
+				}
+			}
+			String compactFormError = null;
+			if (!inBlock) {
+				compactFormError = getCompactFormError(line);
+				if (compactFormError != null) {
+					errors.append(MessageFormat.format("Line {0}: ", (i+1))).append(compactFormError).append("\n");
+				}
+				String noComments = getYamlLineWithoutTrailingComments(line).trim();
+				if (noComments.endsWith("|") || noComments.endsWith(">") || noComments.endsWith("|-")
+						|| noComments.endsWith("|+") || noComments.endsWith(">-") || noComments.endsWith(">+")) {
+					blockIndent = getFirstNoSpacePosition(line);
+				}
+			}
+
 			//check for tabs
 			int pos = line.indexOf("\t");
 			if (pos >= 0) {
@@ -896,7 +920,7 @@ public class BuilderUtils {
 					break;
 				}
 			}
-			if (left != right) {
+			if (left != right && compactFormError == null) {
 				errors.append(MessageFormat.format("Unmatched number of left and right parentheses in line {0}: {1}\n", (i+1), line));
 			}
 			if (startingQuotes != endingQuotes) {
@@ -930,10 +954,53 @@ public class BuilderUtils {
 			if (fileName != null) {
 				errors.insert(0, MessageFormat.format("Errors found in file: {0}\n", fileName));
 			}
-			throw new InvalidFormatException(errors.toString());
+			//the message is a MessageFormat pattern: quote what could be read as a placeholder
+			throw new InvalidFormatException(errors.toString().replace("'", "''").replace("{", "'{'").replace("}", "'}'"));
 		}
 	}
 	
+	/**
+	 * Checks the compact form Type(name=value, ...) of a line for characters that cannot be used inside the
+	 * parentheses, even in double quotes, because YAML reads the line before the compact form is expanded:
+	 * ": " would start a YAML map value and " #" a comment (which silently drops the component).
+	 * @return an error message, or null if the line is fine
+	 */
+	private static String getCompactFormError(String line) {
+		int depth = 0;
+		boolean inQuotes = false;
+		for (int i = 0; i < line.length(); i++) {
+			char c = line.charAt(i);
+			if (c == '"') {
+				inQuotes = !inQuotes;
+				continue;
+			}
+			boolean afterSpace = i > 0 && line.charAt(i - 1) == ' ';
+			if (depth == 0 && !inQuotes && c == '#' && (i == 0 || afterSpace)) {
+				return null; //a comment: the rest of the line does not matter
+			}
+			if (!inQuotes) {
+				if (c == '(') {
+					depth++;
+				} else if (c == ')' && depth > 0) {
+					depth--;
+				}
+			}
+			if (depth > 0) {
+				if (c == ':' && i + 1 < line.length() && line.charAt(i + 1) == ' ') {
+					return "\": \" (colon and space) is not allowed inside the parentheses of the compact form, "
+							+ "not even in double quotes: " + line.trim() + "\n  Use a resource key (text=label.name), "
+							+ "a label in the layout (\"Name:\") or the full form (- JLabel: {name: l, text: \"Name: x\"})";
+				}
+				if (c == '#' && afterSpace) {
+					return "\" #\" is not allowed inside the parentheses of the compact form, not even in double quotes "
+							+ "(YAML reads it as the start of a comment): " + line.trim() + "\n  Use a resource key, "
+							+ "a label in the layout or the full form (- JLabel: {name: l, text: \"Items # 5\"})";
+				}
+			}
+		}
+		return null;
+	}
+
 	private static int getFirstNoSpacePosition(String line) {
 		for(int i = 0; i < line.length();i++) {
 			if (line.charAt(i) != ' ') {
@@ -1298,13 +1365,9 @@ public class BuilderUtils {
 				if (!isEmbeddedInString) {
 					
 					if (BuilderPreProcessor.listIndicators.containsKey(currentChar)) {
+						//"(" is still tracked here so that its commas do not split the value: the value
+						//is then rejected below with a clear message
 						listEnd = BuilderPreProcessor.listIndicators.get(currentChar);
-						if (listEnd == ')') {
-							//TODO : deprecate after 1.0
-							if (BuilderPreProcessor.logger.isWarnEnabled()) {
-								BuilderPreProcessor.logger.warn("'[]' is the new format for lists, '()' is deprecated and will be removed: %s",constructorText);
-							}
-						}
 						nestedParentheses++;
 					} else if (listEnd != null && currentChar == listEnd) {
 						listEnd = null;
@@ -1332,21 +1395,18 @@ public class BuilderUtils {
 						 temp.setLength(0);
 						 temp.append(pair[1].trim());
 						 
-						 //if the argument is a Java-style collection () replace it wit the equivalent YAML []
-						 //handle embedded values in a String (Issue #14)
+						 //parentheses outside double quotes are an error: they used to be turned into brackets,
+						 //which changed texts silently ("Total (EUR)" became "Total [EUR]") and supported the old
+						 //list syntax (a, b), replaced by [a, b]
 						 boolean isEmbedded = false;
 						 for (int i = 0; i < temp.length();i++) {
 							 char c = temp.charAt(i);
 							 if (c == '"') {
 								 isEmbedded = !isEmbedded;
-							 }
-							 if (!isEmbedded) {
-								 if (c == '(') {
-									 temp.setCharAt(i, '[');
-								 } else if (c == ')') {
-									 temp.setCharAt(i, ']');
-								 }
-								 
+							 } else if (!isEmbedded && (c == '(' || c == ')')) {
+								 throw new BuildException("Parentheses in the value of \"{0}\" are not allowed: {0}={1} in {2}\n"
+										 + "  For a text use double quotes: {0}=\"{3}\". For a list use [a, b] instead of (a, b)",
+										 pair[0], temp, constructorText, temp.toString().replace("\"", ""));
 							 }
 						 }
 						 
@@ -1359,7 +1419,9 @@ public class BuilderUtils {
 						 }
 					 } else  {
 						 //could be an empty constructor, but if not...it's a format error
-						 throw new BuildException("Key/value {0} from virtual constructor {1} not in valid format",keyValuePair,constructorText);
+						 throw new BuildException("Key/value {0} from virtual constructor {1} not in valid format\n"
+								 + "  Every value must be name=value: if a text contains a comma, put it in double quotes (text=\"a, b\")",
+								 keyValuePair,constructorText);
 					 }
 				 }
 			 }

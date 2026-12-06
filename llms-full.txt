@@ -2312,8 +2312,8 @@ Properties of these types accept a text value in the format shown.
 
 | Type | Example |
 |---|---|
-| `int[]` | `weights=(30,40,30)` |
-| `java.lang.Integer[]` | `weights=(30,40,30)` |
+| `int[]` | `weights=[30,40,30]` |
+| `java.lang.Integer[]` | `weights=[30,40,30]` |
 | `int` | `3 \| SOME_CONSTANT_VALUE \| someConstantValue` |
 | `java.awt.Color` | `AliceBlue \| F0F8FF \| F0E` |
 | `java.awt.Dimension` | `800x600` |

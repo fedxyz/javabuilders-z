@@ -26,7 +26,7 @@ public class IntArrayAsValueHandler implements ITypeAsValueHandler<int[]> {
 	 * @see org.javabuilders.handler.ITypeAsValueHandler#getInputValueSample()
 	 */
 	public String getInputValueSample() {
-		return "weights=(30,40,30)";
+		return "weights=[30,40,30]";
 	}
 
 	/* (non-Javadoc)
