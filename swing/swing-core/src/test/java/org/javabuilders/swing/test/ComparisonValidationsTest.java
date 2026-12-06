@@ -25,10 +25,12 @@ import org.junit.jupiter.api.Test;
 class ComparisonValidationsTest {
 
 	private static final String FIELDS =
-		"JPanel(name=panel): \n" +
-		"    - JTextField(name=from)\n" +
-		"    - JTextField(name=to)\n" +
-		"    - JTextField(name=other)\n";
+		"""
+		JPanel(name=panel):\s
+		    - JTextField(name=from)
+		    - JTextField(name=to)
+		    - JTextField(name=other)
+		""";
 
 	private final BuilderConfig config = SwingJavaBuilder.getConfig();
 
@@ -45,8 +47,10 @@ class ComparisonValidationsTest {
 	@Test
 	void numericTextsAreComparedAsNumbers() {
 		BuildResult result = build(
-			"    - from.text: {label: From}\n" +
-			"    - to.text: {label: To, greaterOrEqual: from.text}");
+			"""
+			    - from.text: {label: From}
+			    - to.text: {label: To, greaterOrEqual: from.text}\
+			""");
 
 		// "10" < "9" as strings, but not as numbers
 		assertThat(validate(result, "9", "10")).hasSize(0);
@@ -60,8 +64,10 @@ class ComparisonValidationsTest {
 	@Test
 	void greaterThanRejectsEqualValues() {
 		BuildResult result = build(
-			"    - from.text: {label: From}\n" +
-			"    - to.text: {label: To, greaterThan: from.text}");
+			"""
+			    - from.text: {label: From}
+			    - to.text: {label: To, greaterThan: from.text}\
+			""");
 
 		assertThat(validate(result, "1.5", "2")).hasSize(0);
 
@@ -73,14 +79,18 @@ class ComparisonValidationsTest {
 	@Test
 	void lessThanAndLessOrEqual() {
 		BuildResult result = build(
-			"    - to.text: {label: To}\n" +
-			"    - from.text: {label: From, lessThan: to.text}");
+			"""
+			    - to.text: {label: To}
+			    - from.text: {label: From, lessThan: to.text}\
+			""");
 		assertThat(validate(result, "1", "2")).hasSize(0);
 		assertThat(validate(result, "2", "2").get(0).getMessage()).isEqualTo("\"From\" must be less than \"To\".");
 
 		result = build(
-			"    - to.text: {label: To}\n" +
-			"    - from.text: {label: From, lessOrEqual: to.text}");
+			"""
+			    - to.text: {label: To}
+			    - from.text: {label: From, lessOrEqual: to.text}\
+			""");
 		assertThat(validate(result, "2", "2")).hasSize(0);
 		assertThat(validate(result, "3", "2").get(0).getMessage()).isEqualTo("\"From\" cannot be more than \"To\".");
 	}
@@ -88,8 +98,10 @@ class ComparisonValidationsTest {
 	@Test
 	void nonNumericTextsAreComparedAsStrings() {
 		BuildResult result = build(
-			"    - from.text: {label: From}\n" +
-			"    - to.text: {label: To, greaterOrEqual: from.text}");
+			"""
+			    - from.text: {label: From}
+			    - to.text: {label: To, greaterOrEqual: from.text}\
+			""");
 
 		assertThat(validate(result, "apple", "banana")).hasSize(0);
 		assertThat(validate(result, "banana", "apple")).hasSize(1);
@@ -98,8 +110,10 @@ class ComparisonValidationsTest {
 	@Test
 	void textDatesWithDateFormatAreComparedAsDates() {
 		BuildResult result = build(
-			"    - from.text: {label: From, dateFormat: dd/MM/yyyy}\n" +
-			"    - to.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: from.text}");
+			"""
+			    - from.text: {label: From, dateFormat: dd/MM/yyyy}
+			    - to.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: from.text}\
+			""");
 
 		// "01/01/2026" < "31/12/2025" as strings, but not as dates
 		assertThat(validate(result, "31/12/2025", "01/01/2026")).hasSize(0);
@@ -112,8 +126,10 @@ class ComparisonValidationsTest {
 	@Test
 	void invalidTextDateIsLeftToTheDateFormatValidator() {
 		BuildResult result = build(
-			"    - from.text: {label: From, dateFormat: dd/MM/yyyy}\n" +
-			"    - to.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: from.text}");
+			"""
+			    - from.text: {label: From, dateFormat: dd/MM/yyyy}
+			    - to.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: from.text}\
+			""");
 
 		ValidationMessageList list = validate(result, "01/01/2026", "not a date");
 		assertThat(list).hasSize(1);
@@ -123,12 +139,14 @@ class ComparisonValidationsTest {
 	@Test
 	void dateValuesAreCompared() {
 		String yaml =
-			"JPanel(name=panel): \n" +
-			"    - JSpinner(name=dateFrom)\n" +
-			"    - JSpinner(name=dateTo)\n" +
-			"validate: \n" +
-			"    - dateFrom.value: {label: From}\n" +
-			"    - dateTo.value: {label: To, greaterOrEqual: dateFrom.value}";
+			"""
+			JPanel(name=panel):\s
+			    - JSpinner(name=dateFrom)
+			    - JSpinner(name=dateTo)
+			validate:\s
+			    - dateFrom.value: {label: From}
+			    - dateTo.value: {label: To, greaterOrEqual: dateFrom.value}\
+			""";
 		BuildResult result = Builder.buildFromString(config, this, yaml);
 		JSpinner from = (JSpinner) result.get("dateFrom");
 		JSpinner to = (JSpinner) result.get("dateTo");
@@ -148,8 +166,10 @@ class ComparisonValidationsTest {
 	@Test
 	void emptyValuesAreLeftToTheMandatoryValidator() {
 		BuildResult result = build(
-			"    - from.text: {label: From}\n" +
-			"    - to.text: {label: To, greaterOrEqual: from.text}");
+			"""
+			    - from.text: {label: From}
+			    - to.text: {label: To, greaterOrEqual: from.text}\
+			""");
 
 		assertThat(validate(result, "", "5")).hasSize(0);
 		assertThat(validate(result, "5", "")).hasSize(0);
@@ -176,11 +196,13 @@ class ComparisonValidationsTest {
 	@Test
 	void incompatibleTypesAreAnError() {
 		String yaml =
-			"JPanel(name=panel): \n" +
-			"    - JSpinner(name=dateFrom)\n" +
-			"    - JTextField(name=to)\n" +
-			"validate: \n" +
-			"    - to.text: {label: To, greaterOrEqual: dateFrom.value}";
+			"""
+			JPanel(name=panel):\s
+			    - JSpinner(name=dateFrom)
+			    - JTextField(name=to)
+			validate:\s
+			    - to.text: {label: To, greaterOrEqual: dateFrom.value}\
+			""";
 		BuildResult result = Builder.buildFromString(config, this, yaml);
 		JSpinner from = (JSpinner) result.get("dateFrom");
 		from.setModel(new SpinnerDateModel());

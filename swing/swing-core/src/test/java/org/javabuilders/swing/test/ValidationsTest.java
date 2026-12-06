@@ -21,9 +21,11 @@ import org.junit.jupiter.api.Test;
 class ValidationsTest {
 
 	private String base = 
-		"JPanel(name=panel): \n" +
-		"    - JLabel(name=label,text=label.field)\n" +
-		"    - JTextField(name=field)\n";
+		"""
+		JPanel(name=panel):\s
+		    - JLabel(name=label,text=label.field)
+		    - JTextField(name=field)
+		""";
 	
 	private BuilderConfig config = SwingJavaBuilder.getConfig();
 	private ResourceBundle bundle = ResourceBundle.getBundle("TestResources");

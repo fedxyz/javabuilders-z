@@ -63,13 +63,15 @@ class DocsEventsTest {
 
 	@Test
 	void signatures() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JButton(name=b1, onAction=both)\n" +
-			"    - JButton(name=b2, onAction=event)\n" +
-			"    - JButton(name=b3, onAction=source)\n" +
-			"    - JButton(name=b4, onAction=none)\n" +
-			"    - JButton(name=b5, onAction=inherited)\n" +
-			"    - JButton(name=b6, onAction=pick)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JButton(name=b1, onAction=both)
+			    - JButton(name=b2, onAction=event)
+			    - JButton(name=b3, onAction=source)
+			    - JButton(name=b4, onAction=none)
+			    - JButton(name=b5, onAction=inherited)
+			    - JButton(name=b6, onAction=pick)
+			""");
 		for (String b : new String[] { "b1", "b2", "b3", "b4", "b5", "b6" }) {
 			click(r, b);
 		}
@@ -103,9 +105,11 @@ class DocsEventsTest {
 	void customCommandAsLambda() {
 		SwingJavaBuilder.getConfig().addCustomCommand("$docsNever", (result, source) -> false);
 		SwingJavaBuilder.getConfig().addCustomCommand("$docsAlways", (result, source) -> true);
-		BuildResult r = build("JPanel:\n" +
-			"    - JButton(name=b1, onAction=[$docsAlways, none])\n" +
-			"    - JButton(name=b2, onAction=[$docsNever, after])\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JButton(name=b1, onAction=[$docsAlways, none])
+			    - JButton(name=b2, onAction=[$docsNever, after])
+			""");
 		click(r, "b1");
 		click(r, "b2");
 		assertThat(controller.calls).hasToString("none ");
@@ -113,10 +117,12 @@ class DocsEventsTest {
 
 	@Test
 	void tabbedPaneChange() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JTabbedPane(name=tabs, onChange=tabChanged):\n" +
-			"        - JPanel(name=p1, tabTitle=One)\n" +
-			"        - JPanel(name=p2, tabTitle=Two)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JTabbedPane(name=tabs, onChange=tabChanged):
+			        - JPanel(name=p1, tabTitle=One)
+			        - JPanel(name=p2, tabTitle=Two)
+			""");
 		controller.calls.setLength(0);
 		((JTabbedPane) r.get("tabs")).setSelectedIndex(1);
 		assertThat(controller.calls).hasToString("tab ");
@@ -134,13 +140,15 @@ class DocsEventsTest {
 
 	@Test
 	void actionsShareTextIconAndEvent() {
-		BuildResult r = build("JFrame(name=frame, title=Orders):\n" +
-			"    - Action(name=saveAction, text=\"&Save\\tCtrl+S\", toolTipText=Save the order, icon=images/save.png, onAction=save)\n" +
-			"    - JMenuBar:\n" +
-			"        - JMenu(name=fileMenu, text=File):\n" +
-			"            - JMenuItem(name=saveItem, action=saveAction)\n" +
-			"    - JToolBar(name=toolbar):\n" +
-			"        - JButton(name=saveButton, action=saveAction)\n");
+		BuildResult r = build("""
+			JFrame(name=frame, title=Orders):
+			    - Action(name=saveAction, text="&Save\\tCtrl+S", toolTipText=Save the order, icon=images/save.png, onAction=save)
+			    - JMenuBar:
+			        - JMenu(name=fileMenu, text=File):
+			            - JMenuItem(name=saveItem, action=saveAction)
+			    - JToolBar(name=toolbar):
+			        - JButton(name=saveButton, action=saveAction)
+			""");
 		javax.swing.JMenuItem item = (javax.swing.JMenuItem) r.get("saveItem");
 		JButton button = (JButton) r.get("saveButton");
 		assertThat(item.getText()).isEqualTo("Save");

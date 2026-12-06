@@ -122,23 +122,27 @@ public class DocsBindingTest {
 
 	@Test
 	void bindToAnotherComponent() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JTextField(name=txtName)\n" +
-			"    - JLabel(name=lblGreeting)\n" +
-			"bind:\n" +
-			"    - lblGreeting.text: \"Hello ${txtName.text}\"\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JTextField(name=txtName)
+			    - JLabel(name=lblGreeting)
+			bind:
+			    - lblGreeting.text: "Hello ${txtName.text}"
+			""");
 		field(r, "txtName").setText("Ann");
 		assertThat(((JLabel) r.get("lblGreeting")).getText()).isEqualTo("Hello Ann");
 	}
 
 	@Test
 	void listModels() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JList(name=lstColors)\n" +
-			"    - JComboBox(name=cmbColors)\n" +
-			"bind:\n" +
-			"    - lstColors.model: this.colors\n" +
-			"    - cmbColors.model: this.colors\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JList(name=lstColors)
+			    - JComboBox(name=cmbColors)
+			bind:
+			    - lstColors.model: this.colors
+			    - cmbColors.model: this.colors
+			""");
 		JList<?> list = (JList<?>) r.get("lstColors");
 		JComboBox<?> combo = (JComboBox<?>) r.get("cmbColors");
 		assertThat(list.getModel().getSize()).isEqualTo(3);

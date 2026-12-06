@@ -99,9 +99,11 @@ public class InstanceFactoryTest {
 	@Test
 	void factoryCreatesTheComponent() {
 		BuildResult r = Builder.buildFromString(config, this,
-			"JPanel(name=root):\n" +
-			"    - Chart(name=chart, background=red):\n" +
-			"        - JButton(name=inside, text=Inside)\n");
+			"""
+			JPanel(name=root):
+			    - Chart(name=chart, background=red):
+			        - JButton(name=inside, text=Inside)
+			""");
 
 		assertThat(chart).isNotNull();
 		assertThat(r.get("chart")).isSameAs(chart);
@@ -115,8 +117,10 @@ public class InstanceFactoryTest {
 	@Test
 	void factoryReceivesTheContext() {
 		BuildResult r = Builder.buildFromString(config, this,
-			"JPanel(name=root):\n" +
-			"    - Chart(name=chart, background=red)\n");
+			"""
+			JPanel(name=root):
+			    - Chart(name=chart, background=red)
+			""");
 
 		assertThat(lastContext.getCaller()).isSameAs(this);
 		assertThat(lastContext.getParentObject()).isSameAs(r.get("root"));

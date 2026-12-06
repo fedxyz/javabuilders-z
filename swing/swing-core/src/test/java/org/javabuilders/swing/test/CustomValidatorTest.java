@@ -17,11 +17,13 @@ import org.junit.jupiter.api.Test;
 class CustomValidatorTest {
 
 	private static final String YAML =
-		"JPanel(name=panel): \n" +
-		"    - JTextField(name=password)\n" +
-		"    - JTextField(name=confirm)\n" +
-		"validate: \n" +
-		"    - password.text: {label: Password, mandatory: true}\n";
+		"""
+		JPanel(name=panel):\s
+		    - JTextField(name=password)
+		    - JTextField(name=confirm)
+		validate:\s
+		    - password.text: {label: Password, mandatory: true}
+		""";
 
 	@Test
 	void lambdaCustomValidator() {

@@ -89,12 +89,14 @@ class DocsMoreTest {
 	@Test
 	void buildBundlesFirstThenTheApplicationOnes() {
 		SwingJavaBuilder.getConfig().addResourceBundle(new GlobalTexts());
-		BuildResult r = build("JPanel:\n" +
-			"    - JButton(name=b, text=docs.save)\n" +
-			"    - JLabel(name=g, text=docs.globalOnly)\n" +
-			"    - JLabel(name=l, text=label.name)\n" +
-			"    - JLabel(name=plain, text=Plain text)\n" +
-			"    - JLabel(name=missing, text=label.missing)\n", new BuildTexts(), new AppTexts());
+		BuildResult r = build("""
+			JPanel:
+			    - JButton(name=b, text=docs.save)
+			    - JLabel(name=g, text=docs.globalOnly)
+			    - JLabel(name=l, text=label.name)
+			    - JLabel(name=plain, text=Plain text)
+			    - JLabel(name=missing, text=label.missing)
+			""", new BuildTexts(), new AppTexts());
 		assertThat(((JButton) r.get("b")).getText()).isEqualTo("Save (build)");
 		assertThat(((JLabel) r.get("g")).getText()).isEqualTo("Global only");
 		assertThat(((JLabel) r.get("l")).getText()).isEqualTo("Name (first):");
@@ -223,9 +225,11 @@ class DocsMoreTest {
 		private javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter;
 
 		public SearchPanel() {
-			SwingJavaBuilder.build(this, "JPanel:\n" +
-				"    - JTextField(name=txtSearch, onKeyReleased=filter)\n" +
-				"    - JTable(name=tblItems)\n");
+			SwingJavaBuilder.build(this, """
+				JPanel:
+				    - JTextField(name=txtSearch, onKeyReleased=filter)
+				    - JTable(name=tblItems)
+				""");
 			tblItems.setModel(new javax.swing.table.DefaultTableModel(new Object[][] { { "Red chair" }, { "Blue table" }, { "red lamp" } },
 					new Object[] { "Item" }));
 			sorter = new javax.swing.table.TableRowSorter<>(tblItems.getModel());

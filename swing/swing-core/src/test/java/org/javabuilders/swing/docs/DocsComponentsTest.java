@@ -70,8 +70,10 @@ class DocsComponentsTest {
 	@Test
 	void frame() {
 		needsDisplay();
-		BuildResult r = build("JFrame(name=frame, title=Orders, size=800x400, state=max, defaultCloseOperation=exitOnClose):\n" +
-			"    - JLabel(name=l, text=x)\n");
+		BuildResult r = build("""
+			JFrame(name=frame, title=Orders, size=800x400, state=max, defaultCloseOperation=exitOnClose):
+			    - JLabel(name=l, text=x)
+			""");
 		JFrame frame = (JFrame) r.get("frame");
 		assertThat(frame.getTitle()).isEqualTo("Orders");
 		assertThat(frame.getSize()).isEqualTo(new Dimension(800, 400));
@@ -83,8 +85,10 @@ class DocsComponentsTest {
 	@Test
 	void dialogPacked() {
 		needsDisplay();
-		BuildResult r = build("JDialog(name=dialog, title=Edit, modal=true, size=packed, defaultCloseOperation=disposeOnClose):\n" +
-			"    - JLabel(name=l, text=Hello)\n");
+		BuildResult r = build("""
+			JDialog(name=dialog, title=Edit, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
+			    - JLabel(name=l, text=Hello)
+			""");
 		JDialog dialog = (JDialog) r.get("dialog");
 		assertThat(dialog.isModal()).isTrue();
 		assertThat(dialog.getWidth()).isGreaterThan(0);
@@ -94,17 +98,19 @@ class DocsComponentsTest {
 
 	@Test
 	void panelsAndContainers() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JPanel(name=pnlCustomer, groupTitle=Customer)\n" +
-			"    - JScrollPane(name=scroll, vScrollBar=always, hScrollBar=never):\n" +
-			"        JTextArea(name=txaNotes)\n" +
-			"    - JSplitPane(name=split, orientation=verticalSplit, resizeWeight=0.5):\n" +
-			"        - JPanel(name=top)\n" +
-			"        - JPanel(name=bottom)\n" +
-			"    - JTabbedPane(name=tabs):\n" +
-			"        - JPanel(name=tabGeneral, tabTitle=General, tabToolTip=General data, tabIcon=images/save.png)\n" +
-			"        - JPanel(name=tabNotes, tabTitle=Notes, tabEnabled=false)\n" +
-			"    - JBSeparator(name=sepAddress, text=Address)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JPanel(name=pnlCustomer, groupTitle=Customer)
+			    - JScrollPane(name=scroll, vScrollBar=always, hScrollBar=never):
+			        JTextArea(name=txaNotes)
+			    - JSplitPane(name=split, orientation=verticalSplit, resizeWeight=0.5):
+			        - JPanel(name=top)
+			        - JPanel(name=bottom)
+			    - JTabbedPane(name=tabs):
+			        - JPanel(name=tabGeneral, tabTitle=General, tabToolTip=General data, tabIcon=images/save.png)
+			        - JPanel(name=tabNotes, tabTitle=Notes, tabEnabled=false)
+			    - JBSeparator(name=sepAddress, text=Address)
+			""");
 		assertThat(((TitledBorder) ((JPanel) r.get("pnlCustomer")).getBorder()).getTitle()).isEqualTo("Customer");
 
 		JScrollPane scroll = (JScrollPane) r.get("scroll");
@@ -128,20 +134,22 @@ class DocsComponentsTest {
 
 	@Test
 	void menusPopupAndButtonGroup() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JPopupMenu(name=popup):\n" +
-			"        - JMenuItem(name=mnuCopy, text=Copy)\n" +
-			"        - JMenuItem(name=mnuPaste, text=Paste)\n" +
-			"    - JTextArea(name=txaNotes, popupMenu=popup)\n" +
-			"    - JMenu(name=mnuView, text=View):\n" +
-			"        - JRadioButtonMenuItem(name=mnuList, text=List, selected=true)\n" +
-			"        - JRadioButtonMenuItem(name=mnuGrid, text=Grid)\n" +
-			"        - ButtonGroup: [mnuList, mnuGrid]\n" +
-			"        - JSeparator()\n" +
-			"        - JMenuItem(name=mnuRefresh, text=Refresh)\n" +
-			"    - JRadioButton(name=rbYes, text=Yes, selected=true)\n" +
-			"    - JRadioButton(name=rbNo, text=No)\n" +
-			"    - ButtonGroup(name=answer): [rbYes, rbNo]\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JPopupMenu(name=popup):
+			        - JMenuItem(name=mnuCopy, text=Copy)
+			        - JMenuItem(name=mnuPaste, text=Paste)
+			    - JTextArea(name=txaNotes, popupMenu=popup)
+			    - JMenu(name=mnuView, text=View):
+			        - JRadioButtonMenuItem(name=mnuList, text=List, selected=true)
+			        - JRadioButtonMenuItem(name=mnuGrid, text=Grid)
+			        - ButtonGroup: [mnuList, mnuGrid]
+			        - JSeparator()
+			        - JMenuItem(name=mnuRefresh, text=Refresh)
+			    - JRadioButton(name=rbYes, text=Yes, selected=true)
+			    - JRadioButton(name=rbNo, text=No)
+			    - ButtonGroup(name=answer): [rbYes, rbNo]
+			""");
 		assertThat(((JPopupMenu) r.get("popup")).getComponentCount()).isEqualTo(2);
 		JTextArea notes = (JTextArea) r.get("txaNotes");
 		MouseListener[] listeners = notes.getMouseListeners();
@@ -159,14 +167,16 @@ class DocsComponentsTest {
 
 	@Test
 	void tableColumns() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JScrollPane(name=scroll):\n" +
-			"        JTable(name=tblItems, selectionMode=singleSelection, autoResizeMode=autoResizeLastColumn):\n" +
-			"            - TableColumn(name=colProduct, headerValue=Product):\n" +
-			"                - JComboBox(name=cmbProduct)\n" +
-			"            - TableColumn(name=colQuantity, headerValue=Quantity, preferredWidth=60)\n" +
-			"            - TableColumn(name=colAmount, headerValue=Amount):\n" +
-			"                - AmountRenderer(name=amountRenderer)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JScrollPane(name=scroll):
+			        JTable(name=tblItems, selectionMode=singleSelection, autoResizeMode=autoResizeLastColumn):
+			            - TableColumn(name=colProduct, headerValue=Product):
+			                - JComboBox(name=cmbProduct)
+			            - TableColumn(name=colQuantity, headerValue=Quantity, preferredWidth=60)
+			            - TableColumn(name=colAmount, headerValue=Amount):
+			                - AmountRenderer(name=amountRenderer)
+			""");
 		JTable table = (JTable) r.get("tblItems");
 		assertThat(table.getSelectionModel().getSelectionMode()).isEqualTo(ListSelectionModel.SINGLE_SELECTION);
 		assertThat(table.getAutoResizeMode()).isEqualTo(JTable.AUTO_RESIZE_LAST_COLUMN);
@@ -181,10 +191,12 @@ class DocsComponentsTest {
 
 	@Test
 	void desktopPane() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JDesktopPane(name=desktop):\n" +
-			"        - JInternalFrame(name=frmOrders, title=Orders, visible=true, resizable=true):\n" +
-			"            - JLabel(name=lblOrders, text=Orders)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JDesktopPane(name=desktop):
+			        - JInternalFrame(name=frmOrders, title=Orders, visible=true, resizable=true):
+			            - JLabel(name=lblOrders, text=Orders)
+			""");
 		JDesktopPane desktop = (JDesktopPane) r.get("desktop");
 		assertThat(desktop.getAllFrames()[0]).isSameAs(r.get("frmOrders"));
 		assertThat(((JInternalFrame) r.get("frmOrders")).getContentPane().getComponent(0)).isSameAs(r.get("lblOrders"));
@@ -192,15 +204,17 @@ class DocsComponentsTest {
 
 	@Test
 	void propertyValues() {
-		BuildResult r = build("JPanel:\n" +
-			"    - JLabel(name=l1, background=olive, foreground=ff00ee, font=italic bold 14pt Arial, horizontalAlignment=right)\n" +
-			"    - JLabel(name=l2, foreground=f0e, font=bold, preferredSize=200x30, icon=images/save.png)\n" +
-			"    - JPanel(name=p1, border=loweredBevel)\n" +
-			"    - JPanel(name=p2, border=raisedEtched)\n" +
-			"    - JPanel(name=p3, border=3)\n" +
-			"    - JPanel(name=p4, border=red 2)\n" +
-			"    - JPanel(name=p5, border=ff00ee 1)\n" +
-			"    - JButton(name=b, icon=/org/javabuilders/swing/docs/images/save.png, enabled=false, toolTipText=Not now)\n");
+		BuildResult r = build("""
+			JPanel:
+			    - JLabel(name=l1, background=olive, foreground=ff00ee, font=italic bold 14pt Arial, horizontalAlignment=right)
+			    - JLabel(name=l2, foreground=f0e, font=bold, preferredSize=200x30, icon=images/save.png)
+			    - JPanel(name=p1, border=loweredBevel)
+			    - JPanel(name=p2, border=raisedEtched)
+			    - JPanel(name=p3, border=3)
+			    - JPanel(name=p4, border=red 2)
+			    - JPanel(name=p5, border=ff00ee 1)
+			    - JButton(name=b, icon=/org/javabuilders/swing/docs/images/save.png, enabled=false, toolTipText=Not now)
+			""");
 		JLabel l1 = (JLabel) r.get("l1");
 		assertThat(l1.getBackground()).isEqualTo(new Color(0x808000));
 		assertThat(l1.getForeground()).isEqualTo(new Color(0xff00ee));
@@ -244,11 +258,13 @@ class DocsComponentsTest {
 	@Test
 	void moreValues() {
 		SwingJavaBuilder.getConfig().addType("DocsStars", org.javabuilders.swing.docs.examples.StarRating.class);
-		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, "JPanel:\n" +
-			"    - JTable(name=t, dropMode=onOrInsert)\n" +
-			"    - JLabel(name=l, font=bold)\n" +
-			"    - JButton(name=b, icon=icon.save)\n" +
-			"    - DocsStars(name=stars, rating=4)\n", new Icons());
+		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, """
+			JPanel:
+			    - JTable(name=t, dropMode=onOrInsert)
+			    - JLabel(name=l, font=bold)
+			    - JButton(name=b, icon=icon.save)
+			    - DocsStars(name=stars, rating=4)
+			""", new Icons());
 		assertThat(((JTable) r.get("t")).getDropMode()).isEqualTo(javax.swing.DropMode.ON_OR_INSERT);
 		assertThat(((JLabel) r.get("l")).getFont().getSize()).isEqualTo(new JLabel().getFont().getSize());
 		assertThat(((JButton) r.get("b")).getIcon()).isNotNull();

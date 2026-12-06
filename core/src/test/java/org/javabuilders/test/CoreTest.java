@@ -81,11 +81,12 @@ class CoreTest {
 		config.addResourceBundle("org.javabuilders.test.Global");
 		
 		//build with additional local resource
-		String yaml = "JPanel:\n" +
-			"    - JButton(name=global,text=button.cancel)\n" +
-			"    - JButton(name=local,text=title.cancelTask)\n" +
-			"    - JButton(name=jb,text=label.processing)\n" +
-			"    - JButton(name=wrong,text=label.wrong)";
+		String yaml = """
+			JPanel:
+			    - JButton(name=global,text=button.cancel)
+			    - JButton(name=local,text=title.cancelTask)
+			    - JButton(name=jb,text=label.processing)
+			    - JButton(name=wrong,text=label.wrong)""";
 		
 		BuildResult r = Builder.buildFromString(config, this, yaml, ResourceBundle.getBundle("org.javabuilders.test.Local"));
 		
@@ -112,11 +113,12 @@ class CoreTest {
 		config.setMarkInvalidResourceBundleKeys(true);
 		
 		//build with additional local resource
-		String yaml = "JPanel:\n" +
-			"    - JButton(name=global,text=button.cancel)\n" +
-			"    - JButton(name=local,text=title.cancelTask)\n" +
-			"    - JButton(name=jb,text=label.processing)\n" +
-			"    - JButton(name=wrong,text=label.wrong)";
+		String yaml = """
+			JPanel:
+			    - JButton(name=global,text=button.cancel)
+			    - JButton(name=local,text=title.cancelTask)
+			    - JButton(name=jb,text=label.processing)
+			    - JButton(name=wrong,text=label.wrong)""";
 		
 		BuildResult r = Builder.buildFromString(config, this, yaml, ResourceBundle.getBundle("org.javabuilders.test.Local"));
 		
@@ -142,8 +144,10 @@ class CoreTest {
 		config.forType(JPanel.class).children(JButton.class,0,Integer.MAX_VALUE);
 		
 		//build with additional local resource
-		String yaml = "JPanel:\n" +
-			"    - JButton(name=test,text=Button Text)\n";
+		String yaml = """
+			JPanel:
+			    - JButton(name=test,text=Button Text)
+			""";
 		
 		BuildResult r = Builder.buildFromString(config, this, yaml);
 
@@ -162,8 +166,10 @@ class CoreTest {
 		config.addResourceBundle("org.javabuilders.test.Global");
 		
 		//build with additional local resource
-		String yaml = "JPanel:\n" +
-			"    - JButton(name=test,text=Button Text)\n";
+		String yaml = """
+			JPanel:
+			    - JButton(name=test,text=Button Text)
+			""";
 		
 		BuildResult r = Builder.buildFromString(config, this, yaml);
 
