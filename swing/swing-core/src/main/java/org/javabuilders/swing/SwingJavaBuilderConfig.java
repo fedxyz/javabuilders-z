@@ -195,7 +195,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 				Dialog.class,
 				Frame.class,				
 				Label.class,
-				List.class,
+				java.awt.List.class, // not java.util.List (imported in this file)
 				Panel.class, 
 				Scrollbar.class,
 				ScrollPane.class, 
