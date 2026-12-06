@@ -109,7 +109,8 @@ mixed in the same file.
 - `${name}` as a whole value refers to a named object of the same file, e.g. `labelFor=${txtName}` sets
   the label's `labelFor` to the `JTextField` named `txtName`.
 - `$${name}` refers to a global variable registered in Java with
-  `SwingJavaBuilder.getConfig().addGlobalVariable("$${name}", value)`, e.g. a shared formatter.
+  `SwingJavaBuilder.getConfig().addGlobalVariable("$${name}", value)`, e.g. a shared formatter. Register it
+  once, at startup: registering the same name again is an error.
 - `$name` in an event (`onAction=[$validate, save]`) is a command. See [Events](events.md#commands).
 
 ## Names

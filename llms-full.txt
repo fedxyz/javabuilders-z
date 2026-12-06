@@ -412,7 +412,8 @@ mixed in the same file.
 - `${name}` as a whole value refers to a named object of the same file, e.g. `labelFor=${txtName}` sets
   the label's `labelFor` to the `JTextField` named `txtName`.
 - `$${name}` refers to a global variable registered in Java with
-  `SwingJavaBuilder.getConfig().addGlobalVariable("$${name}", value)`, e.g. a shared formatter.
+  `SwingJavaBuilder.getConfig().addGlobalVariable("$${name}", value)`, e.g. a shared formatter. Register it
+  once, at startup: registering the same name again is an error.
 - `$name` in an event (`onAction=[$validate, save]`) is a command. See [Events](events.md#commands).
 
 ## Names
@@ -1473,7 +1474,8 @@ SwingJavaBuilder.getConfig().forType(JTextField.class).afterCreationProcessor(
   See [Events](events.md#commands).
 - `prototype("JButton(name=btnAdd, text=Add, onAction=add)")`: a component created by `$btnAdd` in layouts.
   See [Layout](layout.md#prototypes-shared-components).
-- `addGlobalVariable("$${name}", value)`: an object usable as `$${name}` in any file.
+- `addGlobalVariable("$${name}", value)`: an object usable as `$${name}` in any file. Each name can be
+  registered only once (a second time is an error).
   See [YAML](yaml.md#references-in-values).
 
 ## Build listeners

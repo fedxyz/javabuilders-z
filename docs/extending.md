@@ -141,7 +141,8 @@ SwingJavaBuilder.getConfig().forType(JTextField.class).afterCreationProcessor(
   See [Events](events.md#commands).
 - `prototype("JButton(name=btnAdd, text=Add, onAction=add)")`: a component created by `$btnAdd` in layouts.
   See [Layout](layout.md#prototypes-shared-components).
-- `addGlobalVariable("$${name}", value)`: an object usable as `$${name}` in any file.
+- `addGlobalVariable("$${name}", value)`: an object usable as `$${name}` in any file. Each name can be
+  registered only once (a second time is an error).
   See [YAML](yaml.md#references-in-values).
 
 ## Build listeners
