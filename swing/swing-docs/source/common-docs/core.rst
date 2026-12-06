@@ -222,11 +222,24 @@ The following validator routines are currently available:
      - maxValue: 50
      - 
    * - dateFormat
-     - dateFormat: yyyy/mm/dd
-     -
+     - dateFormat: yyyy/MM/dd
+     - SimpleDateFormat pattern (MM is the month, mm the minutes)
    * - emailAddress
      - emailAddress: true
-     - 
+     - ``email: true`` is the same
+   * - greaterThan
+     - greaterThan: dateFrom.date
+     - Compares with another property: dates, numbers (also numeric texts), strings;
+       texts with a ``dateFormat`` are compared as dates. Not checked if either value is empty
+   * - greaterOrEqual
+     - greaterOrEqual: dateFrom.date
+     - Same as greaterThan
+   * - lessThan
+     - lessThan: dateTo.date
+     - Same as greaterThan
+   * - lessOrEqual
+     - lessOrEqual: dateTo.date
+     - Same as greaterThan
 
 **Full example**:
 
@@ -234,28 +247,37 @@ The following validator routines are currently available:
  
      validate:
           - mandatory.text: {label: Mandatory Field, mandatory: true}
-          - date.text: {label: Date Field, dateFormat: "yyyy/mm/dd"}
+          - date.text: {label: Date Field, dateFormat: "yyyy/MM/dd"}
           - email.text: {label: E-Mail, email: true}
           - minmax.text: {label: Min/Max Length, minLength: 5, maxLength: 10}
           - regex.text: {label: Regex, regex: "[a-zA-Z0-9]+"}
           - regex2.text: {label: Regex, regex: "[a-zA-Z0-9]+", 
                    regexMessage: "''{0}'' must be a number or letter"}
           - long.text: {label: Min/Max Long, minValue: 5, maxValue: 50, mandatory: true}
+          - dateFrom.text: {label: From, dateFormat: "dd/MM/yyyy"}
+          - dateTo.text: {label: To, dateFormat: "dd/MM/yyyy", greaterOrEqual: dateFrom.text}
  
 Adding custom validators
 ^^^^^^^^^^^^^^^^^^^^^^^^
      
  The default validator routines not powerful enough for you? You can easily add custom validation logic to
- be executed together with the built-in routines via Java-side code::
- 
-     result.getValidators().add(new IValidator() {
-          public void validate(Object value, ValidationMessageList list) {
-              if (!isValid) {
-                    list.add(
-                         new ValidationMessage("Input is not valid!"));
-              }
+ be executed together with the built-in routines via Java-side code. A custom validator is an
+ ``ICustomValidator``: it has a single method ``validate(ValidationMessageList list)``, so it can be written
+ as a lambda. Custom validators run after the validators declared in the YAML file::
+
+     result.getValidators().add(list -> {
+          if (!password.getText().equals(confirm.getText())) {
+               list.add(new ValidationMessage("The two passwords do not match"));
           }
      });
+
+ To compare two fields (e.g. a "to" date that cannot be before the "from" date) you don't need Java code:
+ use the ``greaterThan``, ``greaterOrEqual``, ``lessThan`` and ``lessOrEqual`` validators, which take the
+ other property::
+
+     validate:
+          - dateFrom.date: {label: From}
+          - dateTo.date: {label: To, greaterOrEqual: dateFrom.date}
      
 Executing long running methods on a background thread
 -----------------------------------------------------
