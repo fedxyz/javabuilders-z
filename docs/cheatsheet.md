@@ -29,8 +29,8 @@ validate:                                             # optional
 | full form | `Type: {name: n, prop: value}`, children under `content:` |
 | JScrollPane child | single value, not a list: `JScrollPane(name=s):` + newline + `    JTable(name=t)` |
 | list value | `onAction=[a, b]` |
-| text with comma | `text="a, b"` |
-| text with `: `, ` #`, `( )` | resource key, layout string literal `"Name:"`, or full form |
+| text with comma or parentheses | `text="a, b"`, `text="Total (EUR)"` (double quotes) |
+| text with `: ` or ` #` | resource key, layout string literal `"Name:"`, or full form |
 | named object as value | `labelFor=${txtName}` |
 | global variable | `format=$${dateFormat}` (Java: `addGlobalVariable("$${dateFormat}", format)`) |
 | mnemonic, shortcut | `text="&Save\tCtrl+S"` |
