@@ -20,8 +20,6 @@ The project's artifacts are published on [![](https://jitpack.io/v/fedxyz/javabu
       ...
 
       implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:<last version>'
-
-      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing-glazedlists:<last version>'
     }
 
 ```
