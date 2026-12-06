@@ -4,6 +4,7 @@
 package org.javabuilders;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -1222,6 +1223,41 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @param property Property name
 	 * @return Property handler if found or null if not
 	 */
+	/**
+	 * @return The localizable properties of this exact type (e.g. "text"), read-only
+	 */
+	public Set<String> getLocalizedProperties() {
+		return Collections.unmodifiableSet(localizedProperties);
+	}
+
+	/**
+	 * @return The custom property handlers of this exact type, by property name, read-only
+	 */
+	public Map<String,IPropertyHandler> getPropertyHandlers() {
+		return Collections.unmodifiableMap(propertyHandlers);
+	}
+
+	/**
+	 * @return The property aliases of this exact type (property name to alias), read-only
+	 */
+	public Map<String,String> getPropertyAliases() {
+		return Collections.unmodifiableMap(propertyAliases);
+	}
+
+	/**
+	 * @return The names of the properties of this exact type that accept a fixed set of values, read-only
+	 */
+	public Set<String> getMappedProperties() {
+		return Collections.unmodifiableSet(mappedProperties.keySet());
+	}
+
+	/**
+	 * @return The properties of this exact type whose values are constants of a class, read-only
+	 */
+	public Map<String,Class<?>> getPropertyConstantsClasses() {
+		return Collections.unmodifiableMap(propertyConstants);
+	}
+
 	public IPropertyHandler getPropertyHandler(String property) {
 		return propertyHandlers.get(property);
 	}
