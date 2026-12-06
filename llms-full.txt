@@ -1108,7 +1108,7 @@ An unknown key is an error when building (`Unable to set value on object for key
 
 - **Empty values are checked only by `mandatory`**: a field without `mandatory` can be left empty even if
   it has `email` or `minLength`.
-- If a field is `mandatory` and empty, its other checks run too: the user may see two messages for it.
+- If a field is `mandatory` and empty, only the "required" message is shown: its other checks don't run.
 - Without `label`, the messages have no field name (`"null" is a required field.`).
 - The messages are listed in the order of the `validate:` section.
 

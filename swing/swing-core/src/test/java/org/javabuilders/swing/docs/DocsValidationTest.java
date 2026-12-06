@@ -53,8 +53,8 @@ class DocsValidationTest {
 			"    - txtQuantity.text: {label: Quantity, type: int, minValue: 1, maxValue: 999}\n" +
 			"    - txtFrom.text: {label: From, dateFormat: dd/MM/yyyy}\n" +
 			"    - txtTo.text: {label: To, dateFormat: dd/MM/yyyy, greaterOrEqual: txtFrom.text}\n");
-		// mandatory and empty: the other validators of the field run too
-		assertThat(messages(r)).isEqualTo("\"Code\" is a required field.|'Code' must be like A-123|");
+		// mandatory and empty: only the mandatory message, the other checks of the field don't run
+		assertThat(messages(r)).isEqualTo("\"Code\" is a required field.|");
 		assertThat(r.validate(false)).isFalse();
 
 		set(r, "txtCode", "x");
