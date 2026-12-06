@@ -26,6 +26,13 @@ The project's artifacts are published on [![](https://jitpack.io/v/fedxyz/javabu
 
 Requires **Java 21** or later.
 
+## Documentation
+
+- [Documentation](docs/README.md): getting started, YAML syntax, layout, components, events, binding,
+  validation, internationalization, background tasks, extending, errors, examples.
+- [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt): the same documentation for AI agents.
+- [AGENTS.md](AGENTS.md): working on the library itself.
+
 ## Using a local build (without jitpack)
 
 Publish the jars (with sources) to the local Maven repository `~/.m2`:

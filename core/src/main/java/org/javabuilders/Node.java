@@ -390,7 +390,9 @@ public class Node  {
 			if (getProperties().containsKey(alias)) {
 				//if the same property's aliases are defined multiple times, we need to throw exception
 				if (value == null) {
-					value = (Long)getProperties().get(alias);
+					// YAML gives Integer for small numbers, Long for big ones
+					Object raw = getProperties().get(alias);
+					value = (raw instanceof Number) ? Long.valueOf(((Number) raw).longValue()) : Long.valueOf(String.valueOf(raw));
 				} else {
 					throw new BuildException("Found multiple alias values for the same property: " + propertyAliases);
 				}

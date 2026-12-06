@@ -1,0 +1,21 @@
+JDialog(name=dialog, title=Customer, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
+    - JButton(name=btnOk, text=OK, onAction=[$validate, save, close])
+    - JButton(name=btnCancel, text=Cancel, onAction=close)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]           [250,grow]
+        "First name:"     txtFirstName
+        "Last name:"      txtLastName
+        "Email:"          txtEmail
+        "Birth date:"     txtBirthDate
+        >btnOk+*=1,btnCancel=1                [grow,bottom]
+bind:
+    - txtFirstName.text: this.customer.firstName
+    - txtLastName.text: this.customer.lastName
+    - txtEmail.text: this.customer.email
+    - txtBirthDate.text: this.customer.birthDate
+validate:
+    - txtFirstName.text: {label: First name, mandatory: true}
+    - txtLastName.text: {label: Last name, mandatory: true, maxLength: 50}
+    - txtEmail.text: {label: Email, email: true}
+    - txtBirthDate.text: {label: Birth date, dateFormat: dd/MM/yyyy}

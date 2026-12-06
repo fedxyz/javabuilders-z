@@ -4,6 +4,7 @@
 package org.javabuilders;
 
 import java.beans.PropertyChangeSupport;
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -708,6 +709,20 @@ public class BuilderConfig {
 	 */
 	public PrefixControlDefinition getPrefix(String prefix) {
 		return prefixes.get(prefix);
+	}
+
+	/**
+	 * @return All the control prefixes (e.g. "txt" for JTextField), read-only
+	 */
+	public Map<String,PrefixControlDefinition> getPrefixes() {
+		return Collections.unmodifiableMap(prefixes);
+	}
+
+	/**
+	 * @return All the type aliases usable in YAML files (e.g. "JButton"), read-only
+	 */
+	public Map<String,Class<?>> getTypeAliases() {
+		return Collections.unmodifiableMap(typeAliases);
 	}
 
 	/**
