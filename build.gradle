@@ -6,6 +6,6 @@ subprojects {
   project.version = '2.0.0-SNAPSHOT'
 
   ext {
-    slf4jVersion = '1.7.10'
+    slf4jVersion = '2.0.20'
   }
 }
