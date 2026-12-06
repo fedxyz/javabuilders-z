@@ -63,6 +63,21 @@ public class MigLayoutHandler extends AbstractMigLayoutHandler {
 	/* (non-Javadoc)
 	 * @see org.javabuilders.layout.mig.AbstractMigLayoutHandler#applyControlConstraints(org.javabuilders.BuildResult, org.javabuilders.Node, org.javabuilders.Node, java.util.Map)
 	 */
+	/**
+	 * A label created from a string literal in the layout becomes the label of the component at its right
+	 * (JLabel.setLabelFor): used by screen readers and as the field name in validation messages
+	 */
+	@Override
+	protected void linkLabel(Object label, Object component) {
+		if (label instanceof javax.swing.JLabel && component instanceof Component
+				&& !(component instanceof javax.swing.JLabel)) {
+			javax.swing.JLabel jlabel = (javax.swing.JLabel) label;
+			if (jlabel.getLabelFor() == null) {
+				jlabel.setLabelFor((Component) component);
+			}
+		}
+	}
+
 	@Override
 	protected void applyControlConstraints(BuildProcess process, Node node, Node components, Map<String, String> layoutConstraints) throws BuildException {
 		Container parentContainer = (Container)node.getParent().getParent().getMainObject();

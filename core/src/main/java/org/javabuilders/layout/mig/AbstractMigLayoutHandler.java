@@ -104,16 +104,26 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 			
 			//each cell's/control's constraint			
 			StringBuilder builder = new StringBuilder();
+			//cells with a single component, to link a string literal label to the component at its right
+			java.util.Map<LayoutCell, Object> singleComponents = new java.util.LinkedHashMap<LayoutCell, Object>();
+			java.util.Set<LayoutCell> stringLiteralCells = new java.util.HashSet<LayoutCell>();
 			for(LayoutCell cell : lo.getCells()) {
 				boolean firstControl = true;
 				
 				for(ControlConstraint co : cell.getControls()) {
 					
+					//a string literal gets a generated name when its label is created: remember it before
+					if (co.getControlName().startsWith("\"")) {
+						stringLiteralCells.add(cell);
+					}
 					//Object component = SwingBuilderUtils.getComponent(components,String.valueOf(co.getControlName()));
 					Object component = getNamedComponentOrCreateOne(process, components, co);
 					if (component == null) {
 						throw new BuildException("MigLayout unable to find control named \"{0}\" in layout:\n{1}", 
 								co.getControlName(), visualLayout);
+					}
+					if (cell.getControls().size() == 1) {
+						singleComponents.put(cell, component);
 					}
 					
 					builder.setLength(0);
@@ -182,6 +192,23 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 					}
 					
 					layoutConstraints.put(co.getControlName(), builder.toString());					
+				}
+			}
+
+			//a label created from a string literal ("Code:") is the label of the component in the next cell of its row
+			for (java.util.Map.Entry<LayoutCell, Object> entry : singleComponents.entrySet()) {
+				LayoutCell cell = entry.getKey();
+				if (stringLiteralCells.contains(cell)) {
+					LayoutCell next = null;
+					for (LayoutCell other : singleComponents.keySet()) {
+						if (other.getRowIndex() == cell.getRowIndex() && other.getColumnIndex() > cell.getColumnIndex()
+								&& (next == null || other.getColumnIndex() < next.getColumnIndex())) {
+							next = other;
+						}
+					}
+					if (next != null) {
+						linkLabel(entry.getValue(), singleComponents.get(next));
+					}
 				}
 			}
 		}
@@ -273,6 +300,15 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 	 * @param data.getName()
 	 * @return
 	 */
+	/**
+	 * Called for each label created from a string literal in the layout, with the component in the next cell
+	 * of the same row: the toolkit-specific handler can link them (e.g. JLabel.setLabelFor in Swing)
+	 * @param label The label created from the string literal
+	 * @param component The component at its right
+	 */
+	protected void linkLabel(Object label, Object component) {
+	}
+
 	private Object getNamedComponentOrCreateOne(BuildProcess process, Node components, ControlConstraint co) {
 		
 		String name = co.getControlName();
