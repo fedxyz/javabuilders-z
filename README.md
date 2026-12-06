@@ -24,4 +24,37 @@ The project's artifacts are published on [![](https://jitpack.io/v/fedxyz/javabu
 
 ```
 
+Requires **Java 21** or later.
+
+## Using a local build (without jitpack)
+
+Publish the jars (with sources) to the local Maven repository `~/.m2`:
+
+```
+./gradlew publishToMavenLocal
+```
+
+They are published with the same coordinates as on jitpack, with the version set in `build.gradle`
+(e.g. `2.0.0-SNAPSHOT`). In the application, add `mavenLocal()` before the other repositories and
+use that version:
+
+```
+    repositories {
+      mavenLocal()
+      ...
+      maven { url 'https://jitpack.io' }
+    }
+
+    dependencies {
+      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.0.0-SNAPSHOT'
+    }
+```
+
+To build the library you need a JDK 21 (used by the Gradle toolchain); Gradle itself needs Java 17 or later to start.
+
+## Tests
+
+Most Swing tests need a display. The `swing-samples` test builds the samples frame without showing it,
+renders every tab and saves a screenshot of each one in `swing/swing-samples/build/samples-screenshots`.
+
 You can read the [Original README](Original_README.md).
