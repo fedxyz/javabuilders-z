@@ -90,12 +90,14 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 			boolean isMandatory = (getValidator(validator.getProperty().getName(),
 					validator.getProperty().getPropertyExpression(),MandatoryValidator.class) != null);
 			
-			//do not run the validatons if value is empty and mandatory validation is not activated
+			//an empty value is checked only by the mandatory validator (if any): the other checks
+			//(length, format, ...) make no sense on an empty value and would add more messages
 			if (isMandatory || !isEmptyValue) {
 				for(IValidator routine : getValidators()) {
 					if (routine instanceof IPropertyValidator) {
 						IPropertyValidator pRoutine = (IPropertyValidator) routine;
-						if (pRoutine.getProperty().equals(validator.getProperty())) {
+						if (pRoutine.getProperty().equals(validator.getProperty())
+								&& (!isEmptyValue || routine instanceof MandatoryValidator)) {
 							pRoutine.validate(value, list);
 						}
 					} 
