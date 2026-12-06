@@ -360,9 +360,9 @@ public class PropertyValidations {
 		} else {
 			String[] parts = getLocale().split("-");
 			if (parts.length == 1) {
-				return new Locale(parts[0]);
+				return Locale.of(parts[0]);
 			} else {
-				return new Locale(parts[0],parts[1]);
+				return Locale.of(parts[0], parts[1]);
 			}
 		}
 	}
