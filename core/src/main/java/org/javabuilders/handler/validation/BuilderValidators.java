@@ -5,6 +5,9 @@ import java.util.List;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
+import org.javabuilders.NamedObjectProperty;
+import org.javabuilders.handler.validation.validator.ComparisonValidator;
+import org.javabuilders.handler.validation.validator.ComparisonValidator.Operator;
 import org.javabuilders.handler.validation.validator.DateFormatValidator;
 import org.javabuilders.handler.validation.validator.EmailAddressValidator;
 import org.javabuilders.handler.validation.validator.MandatoryValidator;
@@ -14,6 +17,7 @@ import org.javabuilders.handler.validation.validator.MinLengthValidator;
 import org.javabuilders.handler.validation.validator.MinValueValidator;
 import org.javabuilders.handler.validation.validator.RegexValidator;
 import org.javabuilders.handler.validation.validator.TypeValidator;
+import org.javabuilders.util.BuilderUtils;
 import org.javabuilders.util.PropertyUtils;
 
 
@@ -355,12 +359,50 @@ public class BuilderValidators extends LinkedList<PropertyValidations> {
 							getMaxValueMessage(),result,validator.getMaxValue());
 					validators.add(v);
 				}
+
+				addComparisonValidator(validator, parsedLabel, Operator.GREATER_THAN, validator.getGreaterThan(), validationMessageHandler);
+				addComparisonValidator(validator, parsedLabel, Operator.GREATER_OR_EQUAL, validator.getGreaterOrEqual(), validationMessageHandler);
+				addComparisonValidator(validator, parsedLabel, Operator.LESS_THAN, validator.getLessThan(), validationMessageHandler);
+				addComparisonValidator(validator, parsedLabel, Operator.LESS_OR_EQUAL, validator.getLessOrEqual(), validationMessageHandler);
 	
 			}
 			
 			//create validators only one
 			validatorsCreated = true;
 		}
+	}
+
+	// creates a validator comparing the property with another one, if requested (e.g. greaterOrEqual: dateFrom.date)
+	private void addComparisonValidator(PropertyValidations validator, String parsedLabel, Operator operator,
+			String otherExpression, IValidationMessageHandler validationMessageHandler) {
+		if (otherExpression == null || otherExpression.trim().length() == 0) {
+			return;
+		}
+		NamedObjectProperty other = BuilderUtils.getParsedProperty(otherExpression.trim());
+		if (result.get(other.getName()) == null) {
+			throw new BuildException("Validator {0} on \"{1}\": \"{2}\" is not a named object",
+					operator.getKey(), validator.getProperty(), other.getName());
+		}
+
+		// label and date format of the other property, from its own validations if it has any
+		String otherLabel = null;
+		String otherDateFormat = null;
+		for (PropertyValidations candidate : this) {
+			if (candidate.getProperty().equals(other)) {
+				if (otherLabel == null && candidate.getLabel() != null && candidate.getLabel().length() > 0) {
+					otherLabel = result.getResource(candidate.getLabel());
+				}
+				if (otherDateFormat == null) {
+					otherDateFormat = candidate.getDateFormat();
+				}
+			}
+		}
+		if (otherLabel == null) {
+			otherLabel = validationMessageHandler.getNamedObjectLabel(result.get(other.getName()));
+		}
+
+		validators.add(new ComparisonValidator(validator.getProperty(), parsedLabel, operator.getMessageKey(), result,
+				operator, other, otherLabel, validator.getDateFormat(), otherDateFormat, validator.getLocaleInstance()));
 	}
 
 	/**

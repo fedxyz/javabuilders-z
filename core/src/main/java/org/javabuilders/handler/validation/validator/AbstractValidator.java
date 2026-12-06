@@ -105,6 +105,13 @@ public abstract class AbstractValidator implements IValidator, IPropertyValidato
 	 * @param value Object value
 	 * @return String value
 	 */
+	/**
+	 * @return the build result the validator belongs to
+	 */
+	protected BuildResult getResult() {
+		return result;
+	}
+
 	protected String getStringValue(Object value) {
 		return (value instanceof String) ? (String)value : String.valueOf(value);
 	}

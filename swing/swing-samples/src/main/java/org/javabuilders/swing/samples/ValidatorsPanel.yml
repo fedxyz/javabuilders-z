@@ -16,10 +16,12 @@ JPanel:
             - JTextField(name=byte, hAlign=right)
             - JTextField(name=double, hAlign=right)
             - JTextField(name=float, hAlign=right)
+            - JTextField(name=dateFrom)
+            - JTextField(name=dateTo)
             - MigLayout: |
                 [pref,right]                                     [200:min,grow]  [pref]
                 "Mandatory (*):"                                 mandatory       validate1+1+2=1
-                "Date (yyyy/mm/dd):"                             date            validate2=1
+                "Date (yyyy/MM/dd):"                             date            validate2=1
                 "Email:"                                         email           
                 "Min/Max Length (5-10):"                         minmax
                 "Regex (numbers and letters):"                   regex
@@ -31,6 +33,8 @@ JPanel:
                 "Byte:"                                          byte
                 "Double:"                                        double
                 "Float:"                                         float
+                "From (dd/MM/yyyy):"                             dateFrom
+                "To (dd/MM/yyyy, not before From):"              dateTo
         - JScrollPane(name=scroll1): JTextArea(name=source,editable=false, font=Monospaced)
     - MigLayout: |
         [grow]
@@ -39,7 +43,7 @@ bind:
     - source.text: this.yaml
 validate:
     - mandatory.text: {label: Mandatory Field, mandatory: true}
-    - date.text: {label: Date Field, dateFormat: "yyyy/mm/dd"}
+    - date.text: {label: Date Field, dateFormat: "yyyy/MM/dd"}
     - email.text: {label: E-Mail, email: true}
     - minmax.text: {label: Min/Max Length, minLength: 5, maxLength: 10}
     - regex.text: {label: Regex, regex: "[a-zA-Z0-9]+"}
@@ -51,3 +55,5 @@ validate:
     - byte.text: {label: Byte, type: byte}
     - double.text: {label: Double, type: double}
     - float.text: {label: Float, type: float}
+    - dateFrom.text: {label: From, dateFormat: "dd/MM/yyyy"}
+    - dateTo.text: {label: To, dateFormat: "dd/MM/yyyy", greaterOrEqual: dateFrom.text}
