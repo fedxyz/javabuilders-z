@@ -1,0 +1,152 @@
+# Getting started
+
+javabuilders-z builds Swing user interfaces from YAML files. Each window or panel is made of two files
+with the same name in the same package:
+
+- `CustomerDialog.yml`: what the GUI contains: components, their properties, layout, data binding,
+  validation, and which Java methods the events call. No code.
+- `CustomerDialog.java`: the controller: a class (usually extending the Swing class it builds) with the
+  event methods and the logic. All the code is here.
+
+```
+src/main/java/com/example/CustomerDialog.java
+src/main/resources/com/example/CustomerDialog.yml    (or next to the .java file, if the build copies it)
+```
+
+## Dependency
+
+Requires Java 21 or later.
+
+```groovy
+repositories {
+    maven { url 'https://jitpack.io' }
+}
+dependencies {
+    implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:<version>'
+}
+```
+
+See the [README](../README.md) to use a local build instead of jitpack.
+
+## A first panel
+
+`HelloPanel.yml`:
+
+<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
+```yaml
+JPanel:
+    - JTextField(name=txtName, columns=20)
+    - JButton(name=btnGreet, text=Greet, onAction=greet)
+    - JLabel(name=lblGreeting)
+    - MigLayout: |
+        [pref]     [grow]
+        "Name:"    txtName
+        btnGreet   lblGreeting
+```
+
+`HelloPanel.java`:
+
+<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
+```java
+package org.javabuilders.swing.docs.examples;
+
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+
+import org.javabuilders.swing.SwingJavaBuilder;
+
+public class HelloPanel extends JPanel {
+
+	// set by the build: same name as in the YAML file
+	private JTextField txtName;
+	private JLabel lblGreeting;
+
+	public HelloPanel() {
+		SwingJavaBuilder.build(this);
+	}
+
+	// called by onAction=greet
+	private void greet() {
+		lblGreeting.setText("Hello, " + txtName.getText());
+	}
+}
+```
+
+What happens in `SwingJavaBuilder.build(this)`:
+
+1. The library reads `HelloPanel.yml` from the same package as the class.
+2. The root entry `JPanel` is the object passed to `build()` (`this`), because its class is a `JPanel`.
+   Every other entry creates a new component: `JTextField(name=txtName, columns=20)` calls
+   `new JTextField()`, `setName("txtName")` and `setColumns(20)`.
+3. Each component with a `name` is assigned to the field of the controller with the same name and a
+   compatible type, even if private: here `txtName` and `lblGreeting`.
+4. `onAction=greet` adds an action listener that calls the private method `greet()`.
+5. The `MigLayout` entry lays out the components, by name. `"Name:"` creates a `JLabel`.
+   See [Layout](layout.md).
+
+The build checks everything at once: an unknown type, a property without a setter, an event method that
+does not exist or a layout that refers to an unknown name are a `BuildException` at build time, not when
+the user clicks. See [Errors](errors.md).
+
+## Rules worth knowing from the start
+
+- **Names connect everything.** The `name` of a component is used by the fields of the controller, the
+  layout, the `bind:` and `validate:` sections and the events. Keep it identical everywhere.
+- **Fields are set only if the name and the type match.** A field with the same name but an
+  incompatible type stays `null`, without errors.
+- **Build in the constructor.** Fields that the YAML needs (e.g. a bean bound in `bind:`) must be set
+  before calling `build()`; fields set by the build can be used right after it.
+- **The YAML file must be on the classpath** next to the compiled class. With Gradle or Maven put it in
+  `src/main/resources` with the same package path, or add `src/main/java` to the resources.
+- **Event methods can be private** and can have no parameters. See [Events](events.md).
+
+## The BuildResult
+
+`build()` returns a `BuildResult`, which you usually keep in a field:
+
+```java
+private final BuildResult result;
+
+public CustomerDialog(Frame owner, Customer customer) {
+    super(owner);
+    this.customer = customer;
+    result = SwingJavaBuilder.build(this);
+}
+```
+
+- `result.get("txtName")`: any named object (also those without a field).
+- `result.validate()`: runs the validations of the `validate:` section and shows the errors.
+  `result.getValidationMessages()` returns them without showing anything. See [Validation](validation.md).
+- `result.getBindingContext()`: the Beans Binding `BindingGroup` of the `bind:` section.
+
+## Other ways to find the YAML file
+
+- **Inner classes**: for `public static class Customers.EditPanel`, the file is `Customers.EditPanel.yml`.
+- **`@BuildFile`** on the class chooses the file: a path relative to the package
+  (`@BuildFile("Common.yml")`) or absolute in the classpath (`@BuildFile("/com/example/Common.yml")`).
+  Useful to share one YAML file between several classes.
+- **From a string**: `SwingJavaBuilder.build(this, yamlText)` builds from YAML text instead of a file.
+
+## Testing
+
+A GUI built this way is easy to test: constructing it builds it, and every error in the YAML file
+fails the build. A unit test that only creates the object already checks names, types, properties,
+events and layout:
+
+```java
+@Test
+public void customerDialogBuilds() {
+    new CustomerDialog(null, new Customer());
+}
+```
+
+Windows (`JFrame`, `JDialog`) need a display (on a server, e.g. `xvfb-run`); panels don't, unless they
+contain windows.
+
+## Next
+
+- [YAML syntax](yaml.md): the compact `Type(property=value)` form and its limits.
+- [Layout](layout.md): the MigLayout text layout.
+- [Components](components.md): frames, dialogs, menus, tables, borders, colors, fonts, icons.
+- [Complete examples](examples/README.md).

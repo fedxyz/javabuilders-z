@@ -1,0 +1,8 @@
+JPanel:
+    - JTextField(name=txtName, columns=20)
+    - JButton(name=btnGreet, text=Greet, onAction=greet)
+    - JLabel(name=lblGreeting)
+    - MigLayout: |
+        [pref]     [grow]
+        "Name:"    txtName
+        btnGreet   lblGreeting

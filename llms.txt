@@ -1,0 +1,34 @@
+# javabuilders-z
+
+> A Java library (Java 21+) that builds Swing user interfaces from YAML files. Each window or panel is a
+> YAML file (components, layout, data binding, validation, event wiring) plus a Java controller class with
+> the same name that calls SwingJavaBuilder.build(this) and contains the event methods.
+
+The documentation is written to let an agent produce correct GUIs: every example is compiled and tested
+with the library, and the reference is generated from its configuration. Read the cheat sheet first, then
+the page for the task. All pages in one file: [llms-full.txt](llms-full.txt).
+
+## Docs
+
+- [Getting started](docs/getting-started.md): how a GUI is built, a first panel, naming rules, BuildResult, testing
+- [Cheat sheet](docs/cheatsheet.md): all the syntax on one page
+- [YAML syntax](docs/yaml.md): compact Type(prop=value) form, special characters (colon, comma, parentheses), full form, ${name} references
+- [Layout](docs/layout.md): MigLayout text layout (columns are character positions), alignment, span, size groups, labels and controls created by the layout, CardLayout, FlowLayout
+- [Components](docs/components.md): JFrame/JDialog, containers, tabs, menus, actions, toolbars, tables and columns, property value formats, custom components
+- [Events](docs/events.md): onAction and other events, event method signatures, method lists stopped by false, $validate and $confirm, mnemonics and shortcuts
+- [Data binding](docs/binding.md): bind: section, read/readWrite, update on typing or focus lost, JList/JComboBox models, BeanAdapterProvider for third-party components
+- [Validation](docs/validation.md): validate: section, all keys, comparing two fields, messages, custom validators
+- [Internationalization](docs/i18n.md): resource bundles, localizable properties, missing keys
+- [Background tasks](docs/background-tasks.md): @DoInBackground, progress dialog, cancel, threading rules
+- [Extending](docs/extending.md): addType, components with constructor arguments (existing field, factory), custom properties, processors, build listeners
+- [Errors](docs/errors.md): build error messages with causes and fixes, silent mistakes
+
+## Examples
+
+- [Customer dialog](docs/examples/customer-dialog.md): modal form with binding, validation, OK/Cancel
+- [Orders panel](docs/examples/orders-panel.md): table with TableModel, selection, background loading, service in the constructor
+- [Main frame](docs/examples/main-frame.md): actions, menu, toolbar, tabs, status bar, resource bundle
+
+## Optional
+
+- [Reference](docs/reference.md): generated list of types, custom properties, events, value formats, control prefixes, commands, resource keys
