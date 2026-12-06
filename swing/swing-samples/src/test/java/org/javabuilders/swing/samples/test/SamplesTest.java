@@ -1,19 +1,138 @@
 package org.javabuilders.swing.samples.test;
 
+import static org.junit.Assert.*;
+
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import javax.imageio.ImageIO;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
+
 import org.javabuilders.swing.samples.SwingSamplesFrame;
+import org.junit.After;
+import org.junit.Assume;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+/**
+ * Builds the samples frame, lays out and paints every tab, and fails on any exception,
+ * including exceptions thrown later on the event dispatch thread.
+ * <p>
+ * The frame is made displayable with pack() but never shown, so no window appears on screen.
+ * Needs a display (not headless): skipped otherwise.
+ * Each tab is saved as an image in build/samples-screenshots, to compare layouts by eye
+ * (e.g. after a MigLayout upgrade).
+ */
 public class SamplesTest {
+
+	private static final int WIDTH = 1280;
+	private static final int HEIGHT = 900;
+	private static final File SCREENSHOTS = new File("build/samples-screenshots");
+
+	private final List<Throwable> edtErrors = Collections.synchronizedList(new ArrayList<>());
+	private Thread.UncaughtExceptionHandler previousHandler;
+	private SwingSamplesFrame frame;
 
 	@BeforeClass
 	public static void init() {
 		SwingSamplesFrame.init();
 	}
-	
+
+	@Before
+	public void catchEdtErrors() {
+		previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler((thread, error) -> edtErrors.add(error));
+	}
+
+	@After
+	public void cleanUp() throws Exception {
+		if (frame != null) {
+			SwingUtilities.invokeAndWait(frame::dispose);
+		}
+		Thread.setDefaultUncaughtExceptionHandler(previousHandler);
+	}
+
 	@Test
 	public void testSamples() throws Exception {
-		new SwingSamplesFrame();
+		Assume.assumeFalse("Needs a display", GraphicsEnvironment.isHeadless());
+
+		SCREENSHOTS.mkdirs();
+		List<String> tabTitles = new ArrayList<>();
+
+		SwingUtilities.invokeAndWait(() -> {
+			try {
+				frame = new SwingSamplesFrame();
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
+			}
+			frame.pack();
+			frame.setSize(WIDTH, HEIGHT);
+			frame.validate();
+
+			JTabbedPane tabs = findTabbedPane(frame.getContentPane());
+			assertNotNull("JTabbedPane 'tabs' not found", tabs);
+
+			for (int i = 0; i < tabs.getTabCount(); i++) {
+				tabs.setSelectedIndex(i);
+				frame.validate();
+				tabTitles.add(tabs.getTitleAt(i));
+				save(frame, String.format("%02d-%s.png", i + 1, fileName(tabs.getTitleAt(i))));
+			}
+		});
+
+		// let the EDT run whatever the tab changes and painting queued
+		SwingUtilities.invokeAndWait(() -> {});
+
+		assertTrue("No tabs found", tabTitles.size() > 0);
+		if (!edtErrors.isEmpty()) {
+			AssertionError failure = new AssertionError(edtErrors.size() + " exception(s) on the event dispatch thread");
+			edtErrors.forEach(failure::addSuppressed);
+			throw failure;
+		}
+		System.out.println("Rendered " + tabTitles.size() + " tabs: " + tabTitles);
 	}
-	
+
+	private static JTabbedPane findTabbedPane(Container container) {
+		for (Component child : container.getComponents()) {
+			if (child instanceof JTabbedPane) {
+				return (JTabbedPane) child;
+			}
+			if (child instanceof Container) {
+				JTabbedPane found = findTabbedPane((Container) child);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static void save(SwingSamplesFrame frame, String name) {
+		BufferedImage image = new BufferedImage(frame.getRootPane().getWidth(), frame.getRootPane().getHeight(),
+				BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			frame.getRootPane().paint(g);
+		} finally {
+			g.dispose();
+		}
+		try {
+			ImageIO.write(image, "png", new File(SCREENSHOTS, name));
+		} catch (Exception ex) {
+			throw new RuntimeException("Cannot save " + name, ex);
+		}
+	}
+
+	private static String fileName(String title) {
+		return title.replaceAll("[^A-Za-z0-9]+", "_");
+	}
 }
