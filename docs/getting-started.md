@@ -93,8 +93,9 @@ the user clicks. See [Errors](errors.md).
 
 - **Names connect everything.** The `name` of a component is used by the fields of the controller, the
   layout, the `bind:` and `validate:` sections and the events. Keep it identical everywhere.
-- **Fields are set only if the name and the type match.** A field with the same name but an
-  incompatible type stays `null`, without errors.
+- **A field with the name of a component must be able to hold it**: the same type or a supertype
+  (`JComponent`, `JTextComponent`...). An incompatible type is an error when building. A field whose
+  name differs from the YAML stays `null`.
 - **Build in the constructor.** Fields that the YAML needs (e.g. a bean bound in `bind:`) must be set
   before calling `build()`; fields set by the build can be used right after it.
 - **The YAML file must be on the classpath** next to the compiled class. With Gradle or Maven put it in

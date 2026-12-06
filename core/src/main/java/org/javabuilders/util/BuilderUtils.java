@@ -509,6 +509,9 @@ public class BuilderUtils {
 		
 		if (caller != null) {
 
+			//fields with the name of a component but an incompatible type: reported all together
+			List<String> incompatible = new ArrayList<String>();
+
 			for (String name : result.getBuildResult().keySet()) {
 
 				for (Field field : fields) {
@@ -538,9 +541,11 @@ public class BuilderUtils {
 									}
 									continue;
 								} else {
-									if (logger.isInfoEnabled()) {
-										logger.info("Failed to set value for caller's variable: " + name + ". Incompatible types.");
-									}
+									//the field would stay null and fail later, far from the cause (e.g. a
+									//NullPointerException when the user clicks a button)
+									incompatible.add(MessageFormat.format("field \"{0}\" of {1} is a {2}, but \"{3}\" in the YAML file is a {4}",
+											field.getName(), field.getDeclaringClass().getSimpleName(), field.getType().getName(),
+											name, namedObject.getClass().getName()));
 								}
 							} else {
 								// instance can be pre-existing
@@ -559,6 +564,12 @@ public class BuilderUtils {
 						}
 					}
 				}
+			}
+			if (!incompatible.isEmpty()) {
+				throw new BuildException("{0}", "The type of a field does not match the component with its name:\n  "
+						+ String.join("\n  ", incompatible)
+						+ "\n  Declare the right type in the YAML file (e.g. MyComboBox(name=cmbState)), change the type "
+						+ "of the field, or rename one of the two");
 			}
 		}
 	}

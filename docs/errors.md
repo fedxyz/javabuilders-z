@@ -23,6 +23,7 @@ created, with one of the messages below. Build every window in a unit test to ca
 | `Binding source path expression does not refer to a known named object: customer.name` | the source of a binding does not start with a named object | start with `this.` (the controller) or a component name: `this.customer.name` |
 | `Binding target propertyName does not refer to a known named object` | the target of a binding is not a named component | use `componentName.property` |
 | `validate: no field name for [txtCode.text]` | a validation without `label`, and the component has no tooltip and no linked label | add `label: ...`, or a string literal at its left in the layout; see [Validation](validation.md#rules) |
+| `The type of a field does not match the component with its name: field "cmbState" of OrderPanel is a javax.swing.JTextField, but "cmbState" in the YAML file is a javax.swing.JComboBox` | a controller field (also in a base class) has the name of a component but a type that cannot hold it | change the field type (a supertype such as `JComponent` is fine), declare the right type in the YAML (`MyCombo(name=cmbState)` for a field of a subclass), or rename one of the two |
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |
@@ -35,8 +36,7 @@ created, with one of the messages below. Build every window in a unit test to ca
 
 These don't fail the build: check them in tests or by looking at the window.
 
-- **A field with the right name but an incompatible type stays `null`.** E.g. `private JLabel txtName;` for
-  a `JTextField(name=txtName)`. Same for a field whose name differs from the YAML.
+- **A field whose name differs from the YAML** stays `null`: the names must be identical.
 - **Misaligned columns in a `MigLayout` text layout** create extra columns and shift the cells. See
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
