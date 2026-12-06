@@ -9,6 +9,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.ArrayList;
@@ -251,7 +252,7 @@ public class Builder {
 		//read in string manually so that we can pre-validate it for invalid characters
 		StringBuilder bld = new StringBuilder();
 		try {
-			BufferedReader rdr = new BufferedReader(new InputStreamReader(input));
+			BufferedReader rdr = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
 			String line = rdr.readLine();
 			while( line != null) {
 				bld.append(line).append("\n");
