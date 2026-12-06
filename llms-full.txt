@@ -360,9 +360,13 @@ The compact form is parsed before YAML, so some characters need care. Checked ru
 | `: ` (colon and space) | not possible in the compact form | see below |
 | ` #` (space and hash) | not possible in the compact form | see below |
 
-Without double quotes, parentheses in a value become brackets (`text=Total (EUR)` shows `Total [EUR]`):
-`(a, b)` is the old syntax for a list. With ` #` inside double quotes there is no error, but YAML takes the
-rest of the line as a comment and **the component is silently not created**.
+These mistakes are errors when building, with the line and what to write instead:
+
+- `: ` or ` #` inside the parentheses, even in double quotes (YAML reads the line before the compact form is
+  expanded: `: ` would start a map value, ` #` a comment);
+- parentheses in a value without double quotes (`text=Total (EUR)`), including the old list syntax
+  `(a, b)`: write `text="Total (EUR)"`, and `[a, b]` for lists;
+- a comma in a value without double quotes (`text=Rossi, Mario`).
 
 For texts with `: ` or ` #` (e.g. labels like `Name:`), use one of these:
 
@@ -1497,9 +1501,11 @@ created, with one of the messages below. Build every window in a unit test to ca
 | Message (start) | Cause | Fix |
 |---|---|---|
 | `Found a tab in line N` | a tab character | indent with spaces only |
-| `Unmatched number of left and right parentheses in line N` | `JButton(name=b, text=x` without `)`, or ` #` inside the parentheses (YAML comment) | close the parenthesis; see [special characters](yaml.md#special-characters-in-values) |
+| `Unmatched number of left and right parentheses in line N` | `JButton(name=b, text=x` without `)` | close the parenthesis |
+| `Line N: " #" is not allowed inside the parentheses of the compact form` | ` #` in a value, also in double quotes (YAML comment) | use a resource key, a string literal in the layout or the full form; see [special characters](yaml.md#special-characters-in-values) |
 | `X is not a recognized alias` | unknown type `X`, or a space before `(` (`JButton (name=b)`) | register the class with `addType`, add a field of that type with that name, fix the spelling or remove the space |
-| `content.JLabel(name=l, text=Name : unable to set value` | `: ` (colon and space) inside the compact form | use a resource key, a string literal in the layout or the full form; see [special characters](yaml.md#special-characters-in-values) |
+| `Line N: ": " (colon and space) is not allowed inside the parentheses of the compact form` | `: ` in a value, also in double quotes | use a resource key, a string literal in the layout or the full form; see [special characters](yaml.md#special-characters-in-values) |
+| `Parentheses in the value of "text" are not allowed` | parentheses in a value without double quotes, or the old list syntax `(a, b)` | `text="Total (EUR)"`; lists: `[a, b]` |
 | `Key/value ... from virtual constructor ... not in valid format` | an unquoted comma in a value (`text=a, b`) | `text="a, b"` |
 | `JButton.colour : unable to set value ... Unable to find setter method ... The known property names for JButton are: ...` | unknown property | use a name from the list; additions are in the [reference](reference.md) |
 | `Unable to process property JPanel.background : "x" is not a valid color name` | a value in the wrong format | see [property values](components.md#property-values) |
@@ -1526,10 +1532,6 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
-- **Parentheses in a compact value without double quotes become brackets**: `text=Total (EUR)` shows
-  `Total [EUR]`. Write `text="Total (EUR)"`.
-- **` #` inside double quotes in a compact value** (`text="Items # 5"`): YAML takes the rest of the line as a
-  comment and the component is not created at all.
 - **A validation without `label`** produces messages without the field name (`"null" is a required field.`).
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
