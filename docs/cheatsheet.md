@@ -11,7 +11,7 @@ classpath). Inner class: `Outer.Inner.yml`. Other file: `@BuildFile("Other.yml")
 JDialog(name=dialog, title=Customer, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
     - JTextField(name=txtName)                        # child components, in order
     - JButton(name=btnOk, text=OK, onAction=[$validate, save, close])
-    - MigLayout: |                                    # layout: last child by convention
+    - MigLayout: |                                    # layout: always the last child
         [right]       [250,grow]
         "Name:"       txtName
         >btnOk+*

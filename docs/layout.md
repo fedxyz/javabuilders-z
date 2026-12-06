@@ -1,8 +1,10 @@
 # Layout
 
-The layout of a container is one of its children, by convention the last one. The main one is `MigLayout` with a
-text "drawing" of the grid; `CardLayout` and `FlowLayout` are also supported. A container without a
-layout entry keeps its default Swing layout (e.g. `FlowLayout` for `JPanel`).
+The layout of a container is one of its children, and it **must be the last one**: components declared after
+it are not laid out (with `FlowLayout` they are not even added to the container; `MigLayout` tries to create
+them from their names, see below). The main layout is `MigLayout` with a text "drawing" of the grid;
+`CardLayout` and `FlowLayout` are also supported. A container without a layout entry keeps its default Swing
+layout (e.g. `FlowLayout` for `JPanel`).
 
 ## MigLayout text layout
 
@@ -84,6 +86,17 @@ to give the cell the free space of the container:
     [pref]       [grow]
     "Search:"    txtSearch
     scroll+*                 [grow]
+```
+
+### Absolute positions
+
+MigLayout can also place components at fixed coordinates (in pixels, from the top left corner of the container),
+with its `pos` constraint in the `{...}` line. Useful for diagrams or synoptic panels:
+
+```yaml
+- MigLayout: |
+    btnPump  btnValve
+    {btnPump: pos 100 50, btnValve: pos 200 120}
 ```
 
 ## Components created by the layout

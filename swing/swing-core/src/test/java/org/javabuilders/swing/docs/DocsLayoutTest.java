@@ -255,4 +255,43 @@ class DocsLayoutTest {
 		BuildResult r = build("JPanel(name=root):\n    - JButton(name=b)\n");
 		assertThat(((JPanel) r.get("root")).getLayout()).isInstanceOf(FlowLayout.class);
 	}
+
+	private void pump() {}
+	private void valve() {}
+
+	@Test
+	void absolutePositions() {
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        btnPump  btnValve
+			        {btnPump: pos 100 50, btnValve: pos 200 120}
+			""");
+		JPanel root = (JPanel) r.get("root");
+		root.setSize(400, 300);
+		root.doLayout();
+		assertThat(((Component) r.get("btnPump")).getLocation()).isEqualTo(new java.awt.Point(100, 50));
+		assertThat(((Component) r.get("btnValve")).getLocation()).isEqualTo(new java.awt.Point(200, 120));
+	}
+
+	@Test
+	void layoutMustBeTheLastChild() {
+		// FlowLayout first: the button is not added to the panel
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - FlowLayout(alignment=right)
+			    - JButton(name=btnFirst, text=First)
+			""");
+		assertThat(((JPanel) r.get("root")).getComponentCount()).isZero();
+
+		// MigLayout first: it creates btnA from its name (prefix btn) and looks for the method a()
+		assertThatExceptionOfType(org.javabuilders.BuildException.class)
+			.isThrownBy(() -> build("""
+				JPanel(name=root):
+				    - MigLayout: |
+				        btnA
+				    - JButton(name=btnA, text=A)
+				"""))
+			.withMessage("Unable to find method to call for name \"a\"");
+	}
 }
