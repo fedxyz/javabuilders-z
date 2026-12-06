@@ -47,7 +47,8 @@ legacy management application with about 200 GUIs, which is modernized together 
 ## Documentation
 
 - `docs/` (Markdown, English) is the documentation for users and agents; `llms.txt` is its index;
-  `llms-full.txt` is generated.
+  `llms-full.txt` is generated. `docs/legacy/` is the outdated documentation of the original project
+  (PDF, reStructuredText sources, original README), kept for reference only: don't use or update it.
 - **Every statement in the docs is backed by a test** in `swing/swing-core/src/test/java/org/javabuilders/swing/docs/`
   (`Docs*Test`). Change the docs and the tests together.
 - Complete examples are real sources in `.../swing/docs/examples/` (Java) and the same package in

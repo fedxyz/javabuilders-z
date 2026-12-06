@@ -21,7 +21,8 @@ subprojects {
  * ./gradlew checkDocs  fails if they are out of date or a relative link is broken (part of 'build')
  */
 def docsFiles = {
-    fileTree(rootDir) { include 'docs/**/*.md', 'AGENTS.md', 'README.md' }.files.sort { it.path }
+    // docs/legacy is the outdated documentation of the original project: not checked
+    fileTree(rootDir) { include 'docs/**/*.md', 'AGENTS.md', 'README.md'; exclude 'docs/legacy/**' }.files.sort { it.path }
 }
 def docsIncludePattern = java.util.regex.Pattern.compile('(?ms)^<!-- include: (\\S+) -->\\n```(\\w*)\\n(.*?)^```$')
 
