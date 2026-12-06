@@ -175,7 +175,7 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 					if (lo.getAdditionalControlConstraints().containsKey(co.getControlName())) {
 						String constraints = lo.getAdditionalControlConstraints().get(co.getControlName());
 						//could point to a global String
-						if (constraints.matches(BuilderConfig.GLOBAL_VARIABLE_REGEX)) {
+						if (BuilderConfig.GLOBAL_VARIABLE_PATTERN.matcher(constraints).matches()) {
 							constraints = (String) config.getGlobalVariable(constraints, String.class);
 						}
 						builder.append(", ").append(constraints);

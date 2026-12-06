@@ -37,13 +37,17 @@ public class MinValueValidator  extends AbstractValidator {
 
 		try {
 			minValueDouble = Double.parseDouble(minValue.toString());
-		} catch (Exception ex) {}
+		} catch (Exception ex) {
+			// not this number type: try the next one, the check below reports invalid values
+		}
 		
 		try {
 			if (minValueDouble == null) {
 				minValueLong = Long.parseLong(minValue.toString());
 			}
-		} catch (Exception ex) {}
+		} catch (Exception ex) {
+			// not this number type: try the next one, the check below reports invalid values
+		}
 		
 		if (minValueDouble == null && minValueLong == null) {
 			throw new BuildException("{0} is not a valid Long or Double comparison value",minValue);

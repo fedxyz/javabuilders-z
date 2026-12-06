@@ -9,6 +9,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.ArrayList;
@@ -105,6 +106,7 @@ public class Builder {
 	 * Prefix for named objects($), e.g. "$$saveButton"
 	 */
 	public final static String NAMED_OBJECT_REGEX = "\\$\\{[a-zA-Z0-9]+\\}";
+	private final static Pattern NAMED_OBJECT_PATTERN = Pattern.compile(NAMED_OBJECT_REGEX);
 	private final static int NAMED_OBJECT_PREFIX_LENGTH = 2;
 	private final static int NAMED_OBJECT_SUFFIX_LENGTH = 1;
 	
@@ -251,7 +253,7 @@ public class Builder {
 		//read in string manually so that we can pre-validate it for invalid characters
 		StringBuilder bld = new StringBuilder();
 		try {
-			BufferedReader rdr = new BufferedReader(new InputStreamReader(input));
+			BufferedReader rdr = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
 			String line = rdr.readLine();
 			while( line != null) {
 				bld.append(line).append("\n");
@@ -781,7 +783,7 @@ public class Builder {
 			//does this property point to a named object?
 			if (parent.getProperty(currentKey) instanceof String) {
 				String sValue =parent.getStringProperty(currentKey); 
-				if (sValue.matches(Builder.NAMED_OBJECT_REGEX)) {
+				if (NAMED_OBJECT_PATTERN.matcher(sValue).matches()) {
 					NamedObjectPropertyValue nopValue = new NamedObjectPropertyValue(parent.getMainObject(),currentKey,
 							sValue.substring(NAMED_OBJECT_PREFIX_LENGTH,sValue.length() - NAMED_OBJECT_SUFFIX_LENGTH));
 					process.getPropertiesAsNamedObjects().add(nopValue);
@@ -793,7 +795,7 @@ public class Builder {
 			//does this property point to a global variable?
 			if (parent.getProperty(currentKey) instanceof String) {
 				String sValue =parent.getStringProperty(currentKey); 
-				if (sValue.matches(BuilderConfig.GLOBAL_VARIABLE_REGEX)) {
+				if (BuilderConfig.GLOBAL_VARIABLE_PATTERN.matcher(sValue).matches()) {
 					GlobalVariablePropertyHandler.getInstance().handle(config, process, parent, currentKey);
 					return;
 				}

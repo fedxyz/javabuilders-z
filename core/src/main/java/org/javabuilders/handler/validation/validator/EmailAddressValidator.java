@@ -18,8 +18,9 @@ import org.javabuilders.handler.validation.ValidationMessageList;
  */
 public class EmailAddressValidator extends AbstractValidator {
 
-	private static String REGEX = "[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?";
+	private static final String REGEX = "[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?";
 	
+	private static final Pattern PATTERN = Pattern.compile(REGEX);
 	/**
 	 * @param property
 	 * @param label
@@ -37,7 +38,7 @@ public class EmailAddressValidator extends AbstractValidator {
 	public void validate(Object value, ValidationMessageList list) {
 		String sValue = getStringValue(value);
 		if (StringUtils.isNotEmpty(sValue)) {
-			if (!Pattern.matches(REGEX, sValue)) {
+			if (!PATTERN.matcher(sValue).matches()) {
 				list.add(new ValidationMessage(getProperty(),
 						getMessage(getLabel())));
 			}

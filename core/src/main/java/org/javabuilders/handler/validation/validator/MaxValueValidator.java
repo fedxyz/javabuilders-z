@@ -36,13 +36,17 @@ public class MaxValueValidator extends AbstractValidator {
 		
 		try {
 			maxValueDouble = Double.parseDouble(maxValue.toString());
-		} catch (Exception ex) {}
+		} catch (Exception ex) {
+			// not this number type: try the next one, the check below reports invalid values
+		}
 		
 		try {
 			if (maxValueDouble == null) {
 				maxValueLong = Long.parseLong(maxValue.toString());
 			}
-		} catch (Exception ex) {}
+		} catch (Exception ex) {
+			// not this number type: try the next one, the check below reports invalid values
+		}
 		
 		if (maxValueDouble == null && maxValueLong == null) {
 			throw new BuildException("{0} is not a valid Long or Double comparison value",maxValue);

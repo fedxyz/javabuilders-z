@@ -288,7 +288,12 @@ public class BuildResult extends HashMap<String, Object> {
 				
 				resource = defaultBundle.getString(key);
 				
-			} catch (Exception ex) {}
+			} catch (MissingResourceException ex) {
+				// normal case: the text is not a resource key, the fallback below applies
+			} catch (Exception ex) {
+				// unexpected (e.g. null key): ignored as before, the fallback below applies
+				logger.debug("Unable to read resource {} from the default bundle", key, ex);
+			}
 		}
 
 		

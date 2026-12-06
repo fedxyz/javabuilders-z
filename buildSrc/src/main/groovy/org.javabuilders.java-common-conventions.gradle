@@ -37,4 +37,8 @@ tasks.withType(Test).configureEach {
     // without a fixed locale they fail on machines with another default locale (e.g. Italian).
     systemProperty 'user.language', 'en'
     systemProperty 'user.country', 'US'
+
+    // A default charset other than UTF-8 (as on Windows with -Dfile.encoding=COMPAT):
+    // the library must not depend on it, e.g. .yml files are always read as UTF-8
+    systemProperty 'file.encoding', 'ISO-8859-1'
 }
