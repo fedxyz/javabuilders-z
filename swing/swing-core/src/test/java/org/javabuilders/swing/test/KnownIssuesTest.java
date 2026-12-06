@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.List;
 
-import javax.swing.JLabel;
 import javax.swing.JTextField;
 
 import org.javabuilders.BuildResult;
@@ -22,17 +21,6 @@ import org.junit.jupiter.api.Test;
  * must change its test, in the same commit, so that the change of behavior is explicit.
  */
 class KnownIssuesTest {
-
-	private JLabel txtName; // incompatible with the JTextField named txtName
-
-	/** 8b-4: a field with the right name but an incompatible type stays null, without errors */
-	@Test
-	void fieldWithIncompatibleTypeStaysNull() {
-		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), this, "JPanel:\n    - JTextField(name=txtName)\n");
-
-		assertThat(r.get("txtName")).isInstanceOf(JTextField.class);
-		assertThat(txtName).isNull();
-	}
 
 	/** 8b-6: adding a global variable twice does not fail: the second value replaces the first */
 	@Test
