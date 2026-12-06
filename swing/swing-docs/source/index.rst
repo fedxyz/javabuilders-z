@@ -15,6 +15,5 @@ Swing JavaBuilder - Maximum productivity with minimum code
     common-docs/core
     swing
     layout
-    plugins
     common-docs/extending
 

@@ -21,7 +21,6 @@ import org.javabuilders.BuildResult;
 import org.javabuilders.event.BuildAdapter;
 import org.javabuilders.event.BuildEvent;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.javabuilders.swing.plugin.glazedlists.SwingGlazedListsConfig;
 import org.javabuilders.util.BuilderUtils;
 
 @SuppressWarnings({ "unused", "serial" })
@@ -34,7 +33,6 @@ public class SwingSamplesFrame extends JFrame {
 			FlatIntelliJLaf.setup();
     		
     		//register global resource bundle
-    		SwingGlazedListsConfig.init();
     		SwingJavaBuilder.getConfig().addResourceBundle("org.javabuilders.swing.samples.SwingSamplesResources");
     		
     		//prototypes
@@ -78,10 +76,8 @@ public class SwingSamplesFrame extends JFrame {
 	private FormattedInputPanel formattedInputPanel;
 	private ListBindingPanel listPanel;
 	private JTextArea eventsLog;
-	private GlazedListsSamplePanel glazedListsPanel;
 	private JDesktopPanePanel desktopPanePanel;
 	private AlignmentAndSizesPanel alignmentSizesPanel;
-	private GlazedListsEditablePanel glazedListsEditablePanel;
 	
 	//usually the last variable in the list of instance variables...
 	private BuildResult result;
