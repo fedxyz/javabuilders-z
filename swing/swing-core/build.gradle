@@ -26,3 +26,17 @@ publishing {
 testlogger {
     theme = 'mocha'
 }
+
+// Documentation: docs/reference.md is generated from the Swing configuration
+// (DocsReferenceTest fails if it is out of date)
+tasks.register('generateDocsReference', JavaExec) {
+    description = 'Generates docs/reference.md from the Swing builder configuration'
+    group = 'documentation'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.javabuilders.swing.docs.ReferenceGenerator'
+    args = [rootProject.file('docs/reference.md').absolutePath]
+}
+
+tasks.named('check') {
+    dependsOn rootProject.tasks.named('checkDocs')
+}
