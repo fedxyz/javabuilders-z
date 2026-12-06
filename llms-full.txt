@@ -2050,7 +2050,6 @@ Use the alias as the type name, e.g. `JButton(name=save)`. Register other classe
 | `DefaultComboBoxModel` | `javax.swing.DefaultComboBoxModel` |
 | `Dialog` | `java.awt.Dialog` |
 | `FlowLayout` | `java.awt.FlowLayout` |
-| `Focus` | `org.javabuilders.swing.handler.type.Focus` |
 | `Frame` | `java.awt.Frame` |
 | `JBSeparator` | `org.javabuilders.swing.controls.JBSeparator` |
 | `JButton` | `javax.swing.JButton` |
