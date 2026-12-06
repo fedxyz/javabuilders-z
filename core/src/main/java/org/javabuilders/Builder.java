@@ -605,6 +605,11 @@ public class Builder {
 			//root entry in the file
 			current = typeHandler.useExistingInstance(config, process, parent, currentKey, data, process.getCaller());
 			
+		} else if (getInstanceFactory(config, currentType) != null) {
+			//new, created by a factory registered for this exact type
+			Object instance = createWithFactory(config, process, parent, currentKey, data, currentType);
+			current = typeHandler.useExistingInstance(config, process, parent, currentKey, data, instance);
+
 		} else {
 			//new
 			current = typeHandler.createNewInstance(config, process, parent, currentKey, data);
@@ -1012,5 +1017,31 @@ public class Builder {
 	}
 	
 	
+
+	// instance factory registered for this exact type (not inherited), or null
+	private static IInstanceFactory<?> getInstanceFactory(BuilderConfig config, Class<?> type) {
+		TypeDefinition def = config.getTypeDefinition(type);
+		return def == null ? null : def.getInstanceFactory();
+	}
+
+	private static Object createWithFactory(BuilderConfig config, BuildProcess process, Node parent, String key,
+			Map<String, Object> data, Class<?> type) {
+		Object instance;
+		try {
+			instance = getInstanceFactory(config, type).create(new InstanceFactoryContext(process, parent, key, data));
+		} catch (BuildException ex) {
+			throw ex;
+		} catch (RuntimeException ex) {
+			throw new BuildException(ex, "Instance factory for {0} failed: {1}", key, ex.getMessage());
+		}
+		if (instance == null) {
+			throw new BuildException("Instance factory for {0} returned null", key);
+		}
+		if (!type.isInstance(instance)) {
+			throw new BuildException("Instance factory for {0} returned a {1}, not a {2}", key,
+					instance.getClass().getName(), type.getName());
+		}
+		return instance;
+	}
 }
 

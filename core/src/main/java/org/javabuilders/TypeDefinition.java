@@ -606,6 +606,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	private ITypeHandlerAfterCreationProcessor afterCreationProcessor;
 	private ITypeAsValueHandler<? extends Object> typeAsValueHandler;
 	private ITypeHandler typeHandler;
+	private IInstanceFactory<?> instanceFactory;
 	private Map<String,String> propertyAliases = new HashMap<String, String>();
 	private Map<String,Map<String, ? extends Object>> mappedProperties = new HashMap<String, Map<String,? extends Object>>();
 	private Map<String,Object> customProperties = new HashMap<String,Object>();
@@ -1082,6 +1083,27 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 */
 	public ITypeHandler getTypeHandler() {
 		return this.typeHandler;
+	}
+
+	/**
+	 * Creates the instances of this exact type with a factory instead of the no-argument constructor,
+	 * e.g. for components whose constructor needs arguments. See {@link IInstanceFactory}.
+	 * @param factory Instance factory
+	 * @return This
+	 */
+	public TypeDefinition factory(IInstanceFactory<?> factory) {
+		if (factory == null) {
+			throw new NullPointerException("factory cannot be null");
+		}
+		this.instanceFactory = factory;
+		return this;
+	}
+
+	/**
+	 * @return The instance factory of this exact type, or null
+	 */
+	public IInstanceFactory<?> getInstanceFactory() {
+		return instanceFactory;
 	}
 	
 
