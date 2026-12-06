@@ -132,18 +132,17 @@ public class SwingJavaBuilderUtils {
 			def.setAcceleratorText(parts[1]);
 		}
 		
-		//handle potential mnemonic
+		//handle potential mnemonic: a '&' followed by a valid letter or digit, e.g. "&Save".
+		//Any other '&' (e.g. "Save & Close") is plain text
+		def.setText(text);
 		int index = text.indexOf(MNEMONIC);
 		if (index >= 0 && index < (text.length() - 1)) {
-			//embedded mnemonic
 			String mnemonicLetter = String.valueOf(text.charAt(index + 1)).toLowerCase();
 			if (mnemonics.containsKey(mnemonicLetter)) {
-				text = text.replace(MNEMONIC, "");
-				def.setText(text);
+				//remove only the '&' that marks the mnemonic
+				def.setText(text.substring(0, index) + text.substring(index + 1));
 				def.setMnemonic(mnemonics.get(mnemonicLetter));
-			} 
-		} else {
-			def.setText(text);
+			}
 		}
 		
 		return def;
