@@ -4,6 +4,7 @@
 package org.javabuilders;
 
 import java.beans.PropertyChangeSupport;
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,6 +14,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -51,6 +54,9 @@ public class BuilderConfig {
 	public static final String SOURCE = "javabuilders.dev.src";
 	public final static String CUSTOM_COMMAND_REGEX = "\\$[a-zA-Z0-9]+"; //e.g. "$validate"
 	public final static String GLOBAL_VARIABLE_REGEX = "\\$\\$\\{[a-zA-Z0-9]+\\}"; //e.g. "$${dateFormat}"
+	/** {@link #GLOBAL_VARIABLE_REGEX}, compiled once */
+	public final static Pattern GLOBAL_VARIABLE_PATTERN = Pattern.compile(GLOBAL_VARIABLE_REGEX);
+	private final static Pattern CUSTOM_COMMAND_PATTERN = Pattern.compile(CUSTOM_COMMAND_REGEX);
 	
 	public static String PROPERY_STRING_LITERAL_CONTROL_PREFIX = "StringLiteralControl.Prefix";
 	public static String PROPERY_STRING_LITERAL_CONTROL_SUFFIX = "StringLiteralControl.Suffix";
@@ -76,37 +82,37 @@ public class BuilderConfig {
 		BuilderConfig.devSourceFolder = devSourceFolder;
 	}
 	
-	private Map<Class<?>,Map<String,IPropertyHandler>>  propertyHandlers = new HashMap<Class<?>,Map<String,IPropertyHandler>>();
+	private Map<Class<?>,Map<String,IPropertyHandler>>  propertyHandlers = new HashMap<>();
 	
 	protected Map<Class<?>,Map<String,IPropertyHandler>> getPropertyHandlers() {
 		return propertyHandlers;
 	}
-	private Map<Class<?>,TypeDefinition> typeDefinitions = new HashMap<Class<?>, TypeDefinition>();
-	private Map<String,Class<?>> typeAliases = new HashMap<String, Class<?>>();
+	private Map<Class<?>,TypeDefinition> typeDefinitions = new HashMap<>();
+	private Map<String,Class<?>> typeAliases = new HashMap<>();
 	
 	private boolean markInvalidResourceBundleKeys = false;
 
 	//internal cache used to avoid re-creating the hierarchy of type definitions with every request
 	//loaded lazily, upon demand
-	private Map<Class<?>,Set<TypeDefinition>> typeDefinitionsForClassCache = new HashMap<Class<?>, Set<TypeDefinition>>();
+	private Map<Class<?>,Set<TypeDefinition>> typeDefinitionsForClassCache = new HashMap<>();
 	
 	private IBackgroundProcessingHandler backgroundProcessingHandler = null;
 	private IValidationMessageHandler validationMessageHandler = null;
 	
-	private Map<String,ICustomCommand<? extends Object>> customCommands = new HashMap<String, ICustomCommand<? extends Object>>();
+	private Map<String,ICustomCommand<? extends Object>> customCommands = new HashMap<>();
 	
-	private Set<BuildListener> buildListeners = new LinkedHashSet<BuildListener>();
-	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<BackgroundEventListener>();
+	private Set<BuildListener> buildListeners = new LinkedHashSet<>();
+	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<>();
 	
-	private Map<String,Object> customProperties = new HashMap<String, Object>();
+	private Map<String,Object> customProperties = new HashMap<>();
 	
-	private Map<String,Object> globals = new HashMap<String, Object>();
+	private Map<String,Object> globals = new HashMap<>();
 	
 	private String namePropertyName = Builder.NAME;
 	
-	private Map<String,PrefixControlDefinition> prefixes = new HashMap<String, PrefixControlDefinition>();
-	private Map<String,String> prototypes = new HashMap<String, String>();
-	private Set<ResourceBundle> bundles = new LinkedHashSet<ResourceBundle>();
+	private Map<String,PrefixControlDefinition> prefixes = new HashMap<>();
+	private Map<String,String> prototypes = new HashMap<>();
+	private Set<ResourceBundle> bundles = new LinkedHashSet<>();
 
 	private String yamlExtension = ".yml";
 	
@@ -134,11 +140,7 @@ public class BuilderConfig {
 		forType(Integer[].class).valueHandler(IntegerArrayAsValueHandler.getInstance());
 		
 		//default custom commands
-		addCustomCommand(Builder.VALIDATE_CUSTOM_COMMAND, new ICustomCommand<Boolean>() {
-			public Boolean process(BuildResult result, Object source) {
-				return result.validate();
-			}
-		});
+		addCustomCommand(Builder.VALIDATE_CUSTOM_COMMAND, (result, source) -> result.validate());
 	}
 	
 	/**
@@ -256,7 +258,7 @@ public class BuilderConfig {
 	 * @return
 	 */
 	public BuilderConfig removeType(Class<?> classType) {
-		List<String> keys = new ArrayList<String>();
+		List<String> keys = new ArrayList<>();
 		for(String alias: typeAliases.keySet()) {
 			Class<?> type = typeAliases.get(alias);
 			if (type == classType) {
@@ -302,10 +304,10 @@ public class BuilderConfig {
 			defs = typeDefinitionsForClassCache.get(classType);
 		} else {
 			//first request - lazy creation
-			defs = new TreeSet<TypeDefinition>(new TypeDefinitionClassHierarchyComparator());
+			defs = new TreeSet<>(new TypeDefinitionClassHierarchyComparator());
 			
 			//classes
-			Set<Class<?>> interfaces = new HashSet<Class<?>>();
+			Set<Class<?>> interfaces = new HashSet<>();
 			Class<?> superClass = classType;
 			while (superClass != null) {
 				
@@ -461,7 +463,7 @@ public class BuilderConfig {
 		BuilderUtils.validateNotNullAndNotEmpty("globalName", globalName);
 		BuilderUtils.validateNotNullAndNotEmpty("command", command);
 		
-		if (globalName.matches(CUSTOM_COMMAND_REGEX)) {
+		if (CUSTOM_COMMAND_PATTERN.matcher(globalName).matches()) {
 
 			if (customCommands.containsKey(globalName)) {
 				throw new BuildException("A custom command with the global name " + globalName + " is already defined"); 
@@ -507,11 +509,26 @@ public class BuilderConfig {
 	}
 	
 	/**
-	 * Add a global resource bundle
+	 * Add a global resource bundle. If the class loader of the library does not find it, the context class
+	 * loader of the thread is tried (e.g. an application loaded by a tool, as the YAML validator does)
 	 * @param resourceBundleName Bundle name
 	 */
 	public void addResourceBundle(String resourceBundleName) {
-		getResourceBundles().add(ResourceBundle.getBundle(resourceBundleName));
+		ResourceBundle bundle;
+		try {
+			bundle = ResourceBundle.getBundle(resourceBundleName);
+		} catch (MissingResourceException ex) {
+			ClassLoader context = Thread.currentThread().getContextClassLoader();
+			if (context == null || context == BuilderConfig.class.getClassLoader()) {
+				throw ex;
+			}
+			try {
+				bundle = ResourceBundle.getBundle(resourceBundleName, Locale.getDefault(), context);
+			} catch (MissingResourceException again) {
+				throw ex;
+			}
+		}
+		getResourceBundles().add(bundle);
 	}
 
 	/**
@@ -600,9 +617,9 @@ public class BuilderConfig {
 		BuilderUtils.validateNotNullAndNotEmpty("name", name);
 		BuilderUtils.validateNotNullAndNotEmpty("value", value);
 		
-		if (name.matches(GLOBAL_VARIABLE_REGEX)) {
+		if (GLOBAL_VARIABLE_PATTERN.matcher(name).matches()) {
 
-			if (globals.containsKey(globals)) {
+			if (globals.containsKey(name)) {
 				throw new BuildException("A global variable {0} already exists", name); 
 			} else {
 				globals.put(name, value);
@@ -640,6 +657,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated Use forType(Class<?>).typeHandler() instead
 	 */
+	@Deprecated
 	public BuilderConfig addTypeHandler(ITypeHandler typeHandler) {
 		forType(typeHandler.getApplicableClass()).typeHandler(typeHandler);
 		return this;
@@ -648,6 +666,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated Use TypeDefinition.getTypeHandler(BuilderConfig, Class) instead
 	 */
+	@Deprecated
 	public ITypeHandler getTypeHandler(Class<?> classType) {
 		return TypeDefinition.getTypeHandler(this, classType);
 	}
@@ -655,6 +674,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated use forType(Class).propertyHandler() instead
 	 */
+	@Deprecated
 	public BuilderConfig addPropertyHandler(Class<?> type, IPropertyHandler handler) {
 		forType(type).propertyHandler(handler);
 		return this;
@@ -663,6 +683,7 @@ public class BuilderConfig {
 	/**
 	 * @deprecated user TypeDefinition.getPropertyHandler(BuilderConfig,Class,String) instead
 	 */
+	@Deprecated
 	public IPropertyHandler getPropertyHandler(Class<?> classType, String key) {
 		return TypeDefinition.getPropertyHandler(this, classType, key);
 	}
@@ -701,6 +722,20 @@ public class BuilderConfig {
 	 */
 	public PrefixControlDefinition getPrefix(String prefix) {
 		return prefixes.get(prefix);
+	}
+
+	/**
+	 * @return All the control prefixes (e.g. "txt" for JTextField), read-only
+	 */
+	public Map<String,PrefixControlDefinition> getPrefixes() {
+		return Collections.unmodifiableMap(prefixes);
+	}
+
+	/**
+	 * @return All the type aliases usable in YAML files (e.g. "JButton"), read-only
+	 */
+	public Map<String,Class<?>> getTypeAliases() {
+		return Collections.unmodifiableMap(typeAliases);
 	}
 
 	/**

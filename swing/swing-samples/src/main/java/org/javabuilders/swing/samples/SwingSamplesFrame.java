@@ -21,21 +21,27 @@ import org.javabuilders.BuildResult;
 import org.javabuilders.event.BuildAdapter;
 import org.javabuilders.event.BuildEvent;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.javabuilders.swing.plugin.glazedlists.SwingGlazedListsConfig;
 import org.javabuilders.util.BuilderUtils;
 
 @SuppressWarnings({ "unused", "serial" })
 public class SwingSamplesFrame extends JFrame {
 	
-	//common init, used by unit tests as well
-	public static void init() {
+	private static boolean initialized = false;
+
+	//common init, used by unit tests as well: runs once (a global variable can be registered only once)
+	public static synchronized void init() {
+		if (initialized) {
+			return;
+		}
+		initialized = true;
     	try {
 
 			FlatIntelliJLaf.setup();
     		
     		//register global resource bundle
-    		SwingGlazedListsConfig.init();
     		SwingJavaBuilder.getConfig().addResourceBundle("org.javabuilders.swing.samples.SwingSamplesResources");
+    		//format of the JFormattedTextField of FormattedInputPanel
+    		SwingJavaBuilder.getConfig().addGlobalVariable("$${date}", new java.text.SimpleDateFormat("dd/MM/yyyy"));
     		
     		//prototypes
     		SwingJavaBuilder.getConfig().prototype("JButton(name=btnEdit, text=Edit, onAction=edit, icon=/org/javabuilders/swing/samples/images/document-open.png)");
@@ -78,10 +84,8 @@ public class SwingSamplesFrame extends JFrame {
 	private FormattedInputPanel formattedInputPanel;
 	private ListBindingPanel listPanel;
 	private JTextArea eventsLog;
-	private GlazedListsSamplePanel glazedListsPanel;
 	private JDesktopPanePanel desktopPanePanel;
 	private AlignmentAndSizesPanel alignmentSizesPanel;
-	private GlazedListsEditablePanel glazedListsEditablePanel;
 	
 	//usually the last variable in the list of instance variables...
 	private BuildResult result;

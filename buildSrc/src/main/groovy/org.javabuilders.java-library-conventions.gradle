@@ -9,3 +9,8 @@ plugins {
     // Apply the java-library plugin for API and implementation separation.
     id 'java-library'
 }
+
+java {
+    // publish the sources jar too, so that IDEs can show the library code from applications using it
+    withSourcesJar()
+}

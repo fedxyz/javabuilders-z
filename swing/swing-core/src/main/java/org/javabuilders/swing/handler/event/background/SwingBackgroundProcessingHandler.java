@@ -58,7 +58,7 @@ public class SwingBackgroundProcessingHandler implements IBackgroundProcessingHa
 		// show progress dialog only if task is blocking
 		final JDialog progressDialog = event.isBlocking() ? new BackgroundDialog(event, result) : null;
 
-		SwingWorker<Object, Object> worker = new SwingWorker<Object, Object>() {
+		SwingWorker<Object, Object> worker = new SwingWorker<>() {
 			@Override
 			protected Object doInBackground() throws Exception {
 				Object value = method.invoke(target, event);
@@ -78,11 +78,14 @@ public class SwingBackgroundProcessingHandler implements IBackgroundProcessingHa
 				}
 
 				// execute outstanding methods
+				Object value;
 				try {
-					callbackWhenFinished.done(get());
+					value = get();
 				} catch (Exception e) {
+					callbackWhenFinished.failed(e);
 					throw new BuildException(e, "Unexpected exception when getting back background method return value");
 				}
+				callbackWhenFinished.done(value);
 			}
 		};
 

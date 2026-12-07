@@ -76,11 +76,9 @@ public class ComponentSizeHandler extends AbstractPropertyHandler implements
 			String size = (String) node.getProperties().get(SIZE);
 			
 			if (PACKED.equals(size)) {
-				if (component instanceof Window) {
-					Window window = (Window)component;
+				if (component instanceof Window window) {
 					window.pack();
-				} else if (component instanceof Frame) {
-					Frame frame = (Frame)component;
+				} else if (component instanceof Frame frame) {
 					frame.pack();
 				} else {
 					throw new BuildException("'size : packed' is only valid for Window/Frame and subclasses");

@@ -50,8 +50,8 @@ public class SwingValidationMessageHandler implements IValidationMessageHandler 
 				
 				if (firstObject == null &&  msg.getProperty() != null) {
 					Object focusable = result.get(msg.getProperty().getName());
-					if (focusable instanceof Component) {
-						firstObject = (Component)focusable;
+					if (focusable instanceof Component component) {
+						firstObject = component;
 					}
 				}
 			}
@@ -83,15 +83,25 @@ public class SwingValidationMessageHandler implements IValidationMessageHandler 
 		
 		
 		
-		if (namedObject instanceof Component) {
-			Component c = (Component)namedObject;
+		if (namedObject instanceof Component c) {
 			
 			AccessibleContext ac = c.getAccessibleContext();
 			if (ac != null) {
+				//the tooltip first, then the label linked to the component (JLabel.labelFor, also set by the
+				//layout for a string literal label at the left of the component)
 				label = ac.getAccessibleDescription();
+				if (label == null || label.trim().length() == 0) {
+					label = ac.getAccessibleName();
+				}
 				//remove the ":" that labels often have
-				if (label != null && label.endsWith(":")) {
-					label = label.substring(0,label.length() - 1);
+				if (label != null) {
+					label = label.trim();
+					if (label.endsWith(":")) {
+						label = label.substring(0,label.length() - 1).trim();
+					}
+					if (label.length() == 0) {
+						label = null;
+					}
 				}
 			}
 		}

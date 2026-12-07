@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -164,7 +165,7 @@ public class BuilderUtils {
 	public static ObjectMethod getCallerEventMethod(BuildProcess result, String methodName, Class<?> mainObjectClass,
 			Class<?>... eventClasses) throws BuildException {
 
-		Set<Method> methods = new HashSet<Method>();
+		Set<Method> methods = new HashSet<>();
 
 		// custom command
 		if (result.getConfig().getCustomCommands().containsKey(methodName)) {
@@ -200,7 +201,7 @@ public class BuilderUtils {
 		// we have a set of methods with the same name..find the appropriate one
 		// to call
 		Method methodToCall = null;
-		TreeMap<Integer, Method> methodsByPreference = new TreeMap<Integer, Method>();
+		TreeMap<Integer, Method> methodsByPreference = new TreeMap<>();
 
 		preferenceSearch: // start the search for compatible methods by
 		// preference
@@ -360,7 +361,7 @@ public class BuilderUtils {
 						// create the list of methods that should be executed
 						// after this background one
 						// completes
-						final Collection<ObjectMethod> outstandingMethods = new ArrayList<ObjectMethod>();
+						final Collection<ObjectMethod> outstandingMethods = new ArrayList<>();
 						boolean next = false;
 						for (ObjectMethod nextMethod : methods) {
 							if (method.equals(nextMethod)) {
@@ -374,45 +375,64 @@ public class BuilderUtils {
 						// when background method is done, execute the remaining
 						// methods
 						// via a recursive call
+						// backgroundTaskEnded is fired once, when the task has really finished: after the
+						// methods that follow it, or when it fails (Issue 69; it used to be fired as soon as a
+						// non-blocking task had started)
+						final java.util.concurrent.atomic.AtomicBoolean endedFired = new java.util.concurrent.atomic.AtomicBoolean();
+						final Runnable fireEnded = new Runnable() {
+							public void run() {
+								if (endedFired.compareAndSet(false, true)) {
+									//local listeners first, then global ones
+									for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
+										l.backgroundTaskEnded(result, event);
+									}
+									for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
+										l.backgroundTaskEnded(result, event);
+									}
+								}
+							}
+						};
+
 						final IBackgroundCallback callback = new IBackgroundCallback() {
 
 							public void done(Object returnValue) {
-								// only continue if task was not cancelled
-								if (event.getCancelStatus().getStatus() <= CancelStatus.NONE.getStatus()
-										&& outstandingMethods != null && outstandingMethods.size() > 0) {
-									BuilderUtils.invokeCallerEventMethods(result, event.getSource(), outstandingMethods, event
-											.getOriginalEvent());
+								try {
+									// only continue if task was not cancelled
+									if (event.getCancelStatus().getStatus() <= CancelStatus.NONE.getStatus()
+											&& outstandingMethods != null && outstandingMethods.size() > 0) {
+										BuilderUtils.invokeCallerEventMethods(result, event.getSource(), outstandingMethods, event
+												.getOriginalEvent());
+									}
+								} finally {
+									fireEnded.run();
 								}
+							}
+
+							public void failed(Throwable error) {
+								fireEnded.run();
 							}
 
 						};
 
 						//implement background event listeners (Issue 69)
-						try {
-							//global listeners
-							for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
-								l.backgroundTaskStarted(result, event);
-							}
-							
-							//local listeners
-							for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
-								l.backgroundTaskStarted(result, event);
-							}
+						//global listeners
+						for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
+							l.backgroundTaskStarted(result, event);
+						}
 
+						//local listeners
+						for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
+							l.backgroundTaskStarted(result, event);
+						}
+
+						try {
 							//do default handling
 							result.getConfig().getBackgroundProcessingHandler().doInBackground(result, result.getCaller(),
 									method.getMethod(), event, callback);
-							
-						} finally {
-							//notify local that task has ended
-							for(BackgroundEventListener l : result.getBackgroundEventListeners()) {
-								l.backgroundTaskEnded(result, event);
-							}
-							
-							//notify global that task has ended
-							for(BackgroundEventListener l : result.getConfig().getBackgroundEventListeners()) {
-								l.backgroundTaskEnded(result, event);
-							}
+						} catch (Exception ex) {
+							//the task could not even start
+							fireEnded.run();
+							throw ex;
 						}
 
 						if (logger.isDebugEnabled()) {
@@ -457,6 +477,9 @@ public class BuilderUtils {
 				}
 
 			} catch (Exception ex) {
+				Throwable cause = ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null
+						? ex.getCause() : ex;
+				org.javabuilders.Diagnostics.eventFailed(result.getCaller(), method.getMethod().getName(), cause);
 				throw new BuildException(ex, "Failed to invoke method: {0}. {1}", method.getMethod().getName(), ex.getMessage());
 			}
 		}
@@ -480,7 +503,7 @@ public class BuilderUtils {
 
 		//get a list of all the fields in the full object hierarchy, so that
 		//setting references on superclass fields is possible too (Issue #51)
-		List<Field> fields = new LinkedList<Field>();
+		List<Field> fields = new LinkedList<>();
 		Class<?> parent = caller.getClass();
 		while (parent != null) {
 			fields.addAll(Arrays.asList(parent.getDeclaredFields()));
@@ -488,6 +511,9 @@ public class BuilderUtils {
 		}
 		
 		if (caller != null) {
+
+			//fields with the name of a component but an incompatible type: reported all together
+			List<String> incompatible = new ArrayList<>();
 
 			for (String name : result.getBuildResult().keySet()) {
 
@@ -518,9 +544,11 @@ public class BuilderUtils {
 									}
 									continue;
 								} else {
-									if (logger.isInfoEnabled()) {
-										logger.info("Failed to set value for caller's variable: " + name + ". Incompatible types.");
-									}
+									//the field would stay null and fail later, far from the cause (e.g. a
+									//NullPointerException when the user clicks a button)
+									incompatible.add(MessageFormat.format("field \"{0}\" of {1} is a {2}, but \"{3}\" in the YAML file is a {4}",
+											field.getName(), field.getDeclaringClass().getSimpleName(), field.getType().getName(),
+											name, namedObject.getClass().getName()));
 								}
 							} else {
 								// instance can be pre-existing
@@ -540,6 +568,12 @@ public class BuilderUtils {
 					}
 				}
 			}
+			if (!incompatible.isEmpty()) {
+				throw new BuildException("{0}", "The type of a field does not match the component with its name:\n  "
+						+ String.join("\n  ", incompatible)
+						+ "\n  Declare the right type in the YAML file (e.g. MyComboBox(name=cmbState)), change the type "
+						+ "of the field, or rename one of the two");
+			}
 		}
 	}
 
@@ -556,7 +590,7 @@ public class BuilderUtils {
 			throw new NullPointerException(String.format("%s cannot be null", name));
 		}
 
-		if (value instanceof String && ((String) value).length() == 0) {
+		if (value instanceof String string && string.length() == 0) {
 			throw new NullPointerException(String.format("%s cannot be empty String", name));
 		}
 	}
@@ -573,7 +607,7 @@ public class BuilderUtils {
 		if (value instanceof List) {
 			return (List<Object>) value;
 		} else {
-			List<Object> list = new ArrayList<Object>();
+			List<Object> list = new ArrayList<>();
 			list.add(value);
 			return list;
 		}
@@ -633,7 +667,7 @@ public class BuilderUtils {
 	 * @throws BuildException
 	 */
 	public static List<NamedObjectProperty> getParsedPropertyExpression(String text) throws BuildException {
-		List<NamedObjectProperty> properties = new ArrayList<NamedObjectProperty>();
+		List<NamedObjectProperty> properties = new ArrayList<>();
 
 		// look for EL expressions in the source path
 		Matcher m = elPattern.matcher(text);
@@ -691,10 +725,20 @@ public class BuilderUtils {
 	 * @return Class (or null if none found)
 	 */
 	public static Class<?> getClassFromCallerFields(Object caller, String className, String objectName) {
-		Class<?> typeClass = null;
-		Map<String, Class<?>> classes = new HashMap<String, Class<?>>();
+		return getClassFromCallerFields(caller.getClass(), className, objectName);
+	}
 
-		Field[] fields = caller.getClass().getDeclaredFields();
+	/**
+	 * @param callerClass The class of the caller
+	 * @param className Simple name of a field type
+	 * @param objectName Optional name of the object, if several fields have that type
+	 * @return the type of the field, or null
+	 */
+	public static Class<?> getClassFromCallerFields(Class<?> callerClass, String className, String objectName) {
+		Class<?> typeClass = null;
+		Map<String, Class<?>> classes = new HashMap<>();
+
+		Field[] fields = callerClass.getDeclaredFields();
 		for (Field field : fields) {
 			if (field.getType().getSimpleName().equals(className)) {
 				classes.put(field.getName(), field.getType());
@@ -728,11 +772,11 @@ public class BuilderUtils {
 		Class<?> typeClass = process.getConfig().getClassType(key);
 		if (typeClass == null) {
 			// try treating the key as if it was a complete class name
-			typeClass = BuilderUtils.getClassFromCallerFields(process.getCaller(), key, instanceName);
+			typeClass = BuilderUtils.getClassFromCallerFields(process.getCallerClass(), key, instanceName);
 		}
 		//if still null, check if the name is in the class hierarchy of the caller
 		if (typeClass == null) {
-			Class<?> parent = process.getCaller().getClass();
+			Class<?> parent = process.getCallerClass();
 			while (parent != null) {
 				if (parent.getSimpleName().equals(key)) {
 					typeClass = parent;
@@ -749,7 +793,7 @@ public class BuilderUtils {
 	 * @return All fields, including protected fields from superclasses
 	 */
 	public static Map<String, Field> getAllFields(Class<? extends Object> typeClass) {
-		Map<String, Field> allFields = new HashMap<String, Field>();
+		Map<String, Field> allFields = new HashMap<>();
 
 		for (Field field : typeClass.getDeclaredFields()) {
 			boolean accessible = field.trySetAccessible();
@@ -806,7 +850,7 @@ public class BuilderUtils {
 	 * @return List of methods
 	 */
 	public static List<Method> getAllMethods(Class<? extends Object> typeClass) {
-		List<Method> allMethods = new ArrayList<Method>();
+		List<Method> allMethods = new ArrayList<>();
 
 		for (Method method : typeClass.getDeclaredMethods()) {
 			boolean accessible = method.trySetAccessible();
@@ -866,8 +910,32 @@ public class BuilderUtils {
 		StringBuilder errors = new StringBuilder();
 		String[] lines = yaml.split("\n");
 		String previousLine = null;
+		int blockIndent = -1; //indentation of the line that started a block scalar ("|" or ">"), -1 if none
 		for(int i = 0; i < lines.length;i++) {
 			String line = lines[i];
+
+			//lines of a block scalar (e.g. a MigLayout text layout) are plain text, not compact form
+			boolean inBlock = false;
+			if (blockIndent >= 0) {
+				if (line.trim().length() == 0 || getFirstNoSpacePosition(line) > blockIndent) {
+					inBlock = true;
+				} else {
+					blockIndent = -1;
+				}
+			}
+			String compactFormError = null;
+			if (!inBlock) {
+				compactFormError = getCompactFormError(line);
+				if (compactFormError != null) {
+					errors.append(MessageFormat.format("Line {0}: ", (i+1))).append(compactFormError).append("\n");
+				}
+				String noComments = getYamlLineWithoutTrailingComments(line).trim();
+				if (noComments.endsWith("|") || noComments.endsWith(">") || noComments.endsWith("|-")
+						|| noComments.endsWith("|+") || noComments.endsWith(">-") || noComments.endsWith(">+")) {
+					blockIndent = getFirstNoSpacePosition(line);
+				}
+			}
+
 			//check for tabs
 			int pos = line.indexOf("\t");
 			if (pos >= 0) {
@@ -895,7 +963,7 @@ public class BuilderUtils {
 					break;
 				}
 			}
-			if (left != right) {
+			if (left != right && compactFormError == null) {
 				errors.append(MessageFormat.format("Unmatched number of left and right parentheses in line {0}: {1}\n", (i+1), line));
 			}
 			if (startingQuotes != endingQuotes) {
@@ -929,10 +997,53 @@ public class BuilderUtils {
 			if (fileName != null) {
 				errors.insert(0, MessageFormat.format("Errors found in file: {0}\n", fileName));
 			}
-			throw new InvalidFormatException(errors.toString());
+			//the message is a MessageFormat pattern: quote what could be read as a placeholder
+			throw new InvalidFormatException(errors.toString().replace("'", "''").replace("{", "'{'").replace("}", "'}'"));
 		}
 	}
 	
+	/**
+	 * Checks the compact form Type(name=value, ...) of a line for characters that cannot be used inside the
+	 * parentheses, even in double quotes, because YAML reads the line before the compact form is expanded:
+	 * ": " would start a YAML map value and " #" a comment (which silently drops the component).
+	 * @return an error message, or null if the line is fine
+	 */
+	private static String getCompactFormError(String line) {
+		int depth = 0;
+		boolean inQuotes = false;
+		for (int i = 0; i < line.length(); i++) {
+			char c = line.charAt(i);
+			if (c == '"') {
+				inQuotes = !inQuotes;
+				continue;
+			}
+			boolean afterSpace = i > 0 && line.charAt(i - 1) == ' ';
+			if (depth == 0 && !inQuotes && c == '#' && (i == 0 || afterSpace)) {
+				return null; //a comment: the rest of the line does not matter
+			}
+			if (!inQuotes) {
+				if (c == '(') {
+					depth++;
+				} else if (c == ')' && depth > 0) {
+					depth--;
+				}
+			}
+			if (depth > 0) {
+				if (c == ':' && i + 1 < line.length() && line.charAt(i + 1) == ' ') {
+					return "\": \" (colon and space) is not allowed inside the parentheses of the compact form, "
+							+ "not even in double quotes: " + line.trim() + "\n  Use a resource key (text=label.name), "
+							+ "a label in the layout (\"Name:\") or the full form (- JLabel: {name: l, text: \"Name: x\"})";
+				}
+				if (c == '#' && afterSpace) {
+					return "\" #\" is not allowed inside the parentheses of the compact form, not even in double quotes "
+							+ "(YAML reads it as the start of a comment): " + line.trim() + "\n  Use a resource key, "
+							+ "a label in the layout or the full form (- JLabel: {name: l, text: \"Items # 5\"})";
+				}
+			}
+		}
+		return null;
+	}
+
 	private static int getFirstNoSpacePosition(String line) {
 		for(int i = 0; i < line.length();i++) {
 			if (line.charAt(i) != ' ') {
@@ -1167,7 +1278,7 @@ public class BuilderUtils {
 		BufferedReader rdr = null;
 		try {
 
-			isr = new InputStreamReader(is);
+			isr = new InputStreamReader(is, StandardCharsets.UTF_8);
 			rdr = new BufferedReader(isr);
 
 			String line = "";
@@ -1215,8 +1326,8 @@ public class BuilderUtils {
     	for(int i = 0; i < arguments.length;i++) {
     		Object argument = arguments[i];
     		String str = null;
-    		if (argument instanceof String) {
-    			str = (String) argument;
+    		if (argument instanceof String string) {
+    			str = string;
 	    	} else if (argument != null) {
 	    		str = String.valueOf(str);
 	    	}
@@ -1281,7 +1392,7 @@ public class BuilderUtils {
 		if (start > 0 && key.endsWith(")")) {
 		
 			String constructorText = key.substring(start + 1, key.length() - 1);
-			List<String> keyValuePairs = new LinkedList<String>();
+			List<String> keyValuePairs = new LinkedList<>();
 	
 			int nestedParentheses = 0;
 			boolean isEmbeddedInString = false;
@@ -1297,13 +1408,9 @@ public class BuilderUtils {
 				if (!isEmbeddedInString) {
 					
 					if (BuilderPreProcessor.listIndicators.containsKey(currentChar)) {
+						//"(" is still tracked here so that its commas do not split the value: the value
+						//is then rejected below with a clear message
 						listEnd = BuilderPreProcessor.listIndicators.get(currentChar);
-						if (listEnd == ')') {
-							//TODO : deprecate after 1.0
-							if (BuilderPreProcessor.logger.isWarnEnabled()) {
-								BuilderPreProcessor.logger.warn("'[]' is the new format for lists, '()' is deprecated and will be removed: %s",constructorText);
-							}
-						}
 						nestedParentheses++;
 					} else if (listEnd != null && currentChar == listEnd) {
 						listEnd = null;
@@ -1331,21 +1438,18 @@ public class BuilderUtils {
 						 temp.setLength(0);
 						 temp.append(pair[1].trim());
 						 
-						 //if the argument is a Java-style collection () replace it wit the equivalent YAML []
-						 //handle embedded values in a String (Issue #14)
+						 //parentheses outside double quotes are an error: they used to be turned into brackets,
+						 //which changed texts silently ("Total (EUR)" became "Total [EUR]") and supported the old
+						 //list syntax (a, b), replaced by [a, b]
 						 boolean isEmbedded = false;
 						 for (int i = 0; i < temp.length();i++) {
 							 char c = temp.charAt(i);
 							 if (c == '"') {
 								 isEmbedded = !isEmbedded;
-							 }
-							 if (!isEmbedded) {
-								 if (c == '(') {
-									 temp.setCharAt(i, '[');
-								 } else if (c == ')') {
-									 temp.setCharAt(i, ']');
-								 }
-								 
+							 } else if (!isEmbedded && (c == '(' || c == ')')) {
+								 throw new BuildException("Parentheses in the value of \"{0}\" are not allowed: {0}={1} in {2}\n"
+										 + "  For a text use double quotes: {0}=\"{3}\". For a list use [a, b] instead of (a, b)",
+										 pair[0], temp, constructorText, temp.toString().replace("\"", ""));
 							 }
 						 }
 						 
@@ -1358,7 +1462,9 @@ public class BuilderUtils {
 						 }
 					 } else  {
 						 //could be an empty constructor, but if not...it's a format error
-						 throw new BuildException("Key/value {0} from virtual constructor {1} not in valid format",keyValuePair,constructorText);
+						 throw new BuildException("Key/value {0} from virtual constructor {1} not in valid format\n"
+								 + "  Every value must be name=value: if a text contains a comma, put it in double quotes (text=\"a, b\")",
+								 keyValuePair,constructorText);
 					 }
 				 }
 			 }

@@ -1,6 +1,7 @@
 package org.javabuilders.swing.samples.external;
 
 import java.awt.CardLayout;
+import java.util.ResourceBundle;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -18,7 +19,7 @@ public class CardLayoutFrame extends JFrame {
 	private JTabbedPane tabs;
 	
 	public CardLayoutFrame() {
-		result = SwingJavaBuilder.build(this);
+		result = SwingJavaBuilder.build(this, ResourceBundle.getBundle(CardLayoutFrame.class.getName()));
 	}
 	
 	private void urlSubmit() {}

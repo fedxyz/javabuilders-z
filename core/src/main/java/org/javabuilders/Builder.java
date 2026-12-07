@@ -9,6 +9,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ import org.javabuilders.annotations.BuildFile;
 import org.javabuilders.event.BuildEvent;
 import org.javabuilders.event.BuildListener;
 import org.javabuilders.exception.InvalidFormatException;
+import org.javabuilders.handler.validation.PropertyValidations;
+import org.javabuilders.handler.validation.IValidationMessageHandler;
 import org.javabuilders.handler.GlobalVariablePropertyHandler;
 import org.javabuilders.handler.IPropertyHandler;
 import org.javabuilders.handler.ITypeAsValueHandler;
@@ -105,6 +108,7 @@ public class Builder {
 	 * Prefix for named objects($), e.g. "$$saveButton"
 	 */
 	public final static String NAMED_OBJECT_REGEX = "\\$\\{[a-zA-Z0-9]+\\}";
+	private final static Pattern NAMED_OBJECT_PATTERN = Pattern.compile(NAMED_OBJECT_REGEX);
 	private final static int NAMED_OBJECT_PREFIX_LENGTH = 2;
 	private final static int NAMED_OBJECT_SUFFIX_LENGTH = 1;
 	
@@ -214,6 +218,32 @@ public class Builder {
 		if (caller == null) {
 			throw new NullPointerException("Caller cannot be null or empty");
 		}
+		return diagnosed(caller, fileName, () -> buildFile(config, caller, fileName, customProperties, resourceBundles));
+	}
+
+	/**
+	 * Runs a build and writes its result to the diagnostics, when they are on (see {@link Diagnostics})
+	 */
+	private static BuildResult diagnosed(Object caller, String fileName, java.util.function.Supplier<BuildResult> build) {
+		boolean newBuild = Diagnostics.enter(caller, fileName);
+		try {
+			BuildResult result = build.get();
+			if (newBuild) {
+				Diagnostics.built();
+			}
+			return result;
+		} catch (RuntimeException | Error ex) {
+			Diagnostics.buildFailed(ex);
+			throw ex;
+		} finally {
+			if (newBuild) {
+				Diagnostics.exit();
+			}
+		}
+	}
+
+	private static BuildResult buildFile(BuilderConfig config,Object caller, String fileName, 
+			Map<String,?> customProperties, ResourceBundle...resourceBundles)  {
 		
 		//handle case when during development time the YAML content is loaded from the IDEs /src folder
 		//instead of the app's /bin folder (allows hot-deploy of YAML without restarting the whole app)
@@ -251,7 +281,7 @@ public class Builder {
 		//read in string manually so that we can pre-validate it for invalid characters
 		StringBuilder bld = new StringBuilder();
 		try {
-			BufferedReader rdr = new BufferedReader(new InputStreamReader(input));
+			BufferedReader rdr = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
 			String line = rdr.readLine();
 			while( line != null) {
 				bld.append(line).append("\n");
@@ -309,6 +339,13 @@ public class Builder {
 		if (caller == null) {
 			throw new NullPointerException("Caller cannot be null or empty");
 		}
+		return diagnosed(caller, fileName, () -> buildString(config, caller, yamlContent, fileName, customProperties,
+				resourceBundles));
+	}
+
+	@SuppressWarnings("unchecked")
+	private static BuildResult buildString(BuilderConfig config,Object caller, String yamlContent, String fileName, 
+			Map<String,?> customProperties, ResourceBundle...resourceBundles)  {
 		
 		BuildProcess process = new BuildProcess(config, caller, resourceBundles);
 		//apply custom properties
@@ -348,7 +385,7 @@ public class Builder {
 				clazz = process.getConfig().getClassType(key);
 				if (clazz != null) {
 					
-					Map<String,Object> map = new HashMap<String, Object>();
+					Map<String,Object> map = new HashMap<>();
 					BuilderUtils.uncompressYaml(yamlContent, map);
 					processDocumentNode(process.getConfig(), process, parent, clazz.getSimpleName(), map);
 					return process.getByName(name.substring(1));
@@ -419,12 +456,12 @@ public class Builder {
 			Map<String,Object> map = (Map<String,Object>)document;
 
 			//system nodes need to be processed after the regular builder nodes
-			Set<String> systemNodes = new LinkedHashSet<String>();
+			Set<String> systemNodes = new LinkedHashSet<>();
 			systemNodes.add(BIND);
 			systemNodes.add(VALIDATE);
 			
 			//control the order in which the keys get executed
-			List<String> priorities = new LinkedList<String>();
+			List<String> priorities = new LinkedList<>();
 			for(String key : map.keySet()) {
 				//make sure the 'system' nodes get executed last
 				if (!systemNodes.contains(key)) {
@@ -449,13 +486,13 @@ public class Builder {
 					processDocumentNode(config,process, null, key,docNode);
 				} else if (docNode instanceof List) {
 					//root nodes that come in as collection automatically get moved to "content"
-					Map<String,Object> content = new HashMap<String,Object>();
+					Map<String,Object> content = new HashMap<>();
 					content.put(Builder.CONTENT, docNode);
 					docNode = content;
 					processDocumentNode(config,process, null, key,docNode);
 				} else if (docNode instanceof String) {
 					//root nodes that come in as string automatically get moved to "value"
-					Map<String,Object> value = new HashMap<String,Object>();
+					Map<String,Object> value = new HashMap<>();
 					value.put(Builder.VALUE, docNode);
 					docNode = value;
 					processDocumentNode(config,process, null, key,docNode);
@@ -478,6 +515,7 @@ public class Builder {
 		
 		//finish up the build
 		BuilderUtils.updateNamedObjectReferencesInCaller(process);
+		checkValidationLabels(process);
 		
 		//fire build ended events
 		listeners = config.getBuildListeners();
@@ -486,6 +524,44 @@ public class Builder {
 		}
 	}
 	
+	/**
+	 * Every entry of the validate: section needs a field name for its messages: its label, or else the one
+	 * the validation message handler finds on the component (in Swing: the tooltip, or the label linked to
+	 * the component, e.g. a string literal label at its left in the layout). Without any, the messages
+	 * would show "null" as the field name.
+	 */
+	private static void checkValidationLabels(BuildProcess process) throws BuildException {
+		BuildResult result = process.getBuildResult();
+		IValidationMessageHandler handler = process.getConfig().getValidationMessageHandler();
+		List<String> unknown = new ArrayList<>();
+		for (PropertyValidations validations : result.getValidators()) {
+			if (result.get(validations.getProperty().getName()) == null) {
+				unknown.add(validations.getProperty().toString());
+			}
+		}
+		if (!unknown.isEmpty()) {
+			throw new BuildException("validate: {0} {1} not the name of a component or named object, so the validation "
+					+ "would never run. Check the spelling", unknown, unknown.size() == 1 ? "is" : "are");
+		}
+		List<String> missing = new ArrayList<>();
+		for (PropertyValidations validations : result.getValidators()) {
+			String label = validations.getLabel();
+			if (label == null || label.trim().length() == 0) {
+				Object namedObject = result.get(validations.getProperty().getName());
+				String fallback = handler == null ? null : handler.getNamedObjectLabel(namedObject);
+				if (fallback == null || fallback.trim().length() == 0) {
+					missing.add(validations.getProperty().toString());
+				}
+			}
+		}
+		if (!missing.isEmpty()) {
+			throw new BuildException("validate: no field name for {0}: the messages would show \"null\".\n"
+					+ "  Add a label (- {1}: '{'label: Code, mandatory: true'}'), "
+					+ "or put a label at its left in the layout (\"Code:\"  name), or give it a toolTipText",
+					missing, missing.get(0));
+		}
+	}
+
 	/**
 	 * Processes a particular document node
 	 * Called either from the Builder or from AutoBuilder
@@ -509,16 +585,12 @@ public class Builder {
 			
 			handleType(config, process, parent, currentKey, data, currentType);
 			
-		} else if (rawDocumentNode instanceof List){
+		} else if (rawDocumentNode instanceof List items){
 			
 			//cannot be root of a document - issue 79
 			if (parent == null) {
 				throw new BuildException("Yaml cannot start with a List as root: {0}",rawDocumentNode);
 			}
-			
-			//collection of objects or values
-			@SuppressWarnings("rawtypes")
-			List items = (List)rawDocumentNode;
 			
 			Class<?> type = BuilderUtils.getClassFromAlias(process, currentKey, null);
 			//create child nodes only for types, not for properties that are lists (e.g. event listeners with multiple events)
@@ -535,11 +607,22 @@ public class Builder {
 				}
 				
 				boolean treatListAsPropertyValue = true;
+				//before building any child: a layout builds the components named in it
+				String layoutKey = null;
+				for(Object item : items) {
+					if (item instanceof Map) {
+						Map<String,Object> itemMap = (Map<String,Object>)item;
+						for(String itemKey : itemMap.keySet()) {
+							layoutKey = checkLayoutIsLast(config, process, parent, layoutKey, itemKey, itemMap.get(itemKey));
+						}
+					}
+				}
 				for(Object item : items) {
 					if (item instanceof Map) {
 						Map<String,Object> itemMap = (Map<String,Object>)item;
 						for(String itemKey : itemMap.keySet()) {
 							Object itemValue = itemMap.get(itemKey);
+							checkChildIsNotAProperty(process, parent, currentKey, itemKey, itemValue);
 							processDocumentNode(config, process, itemsNode, itemKey, itemValue);
 							treatListAsPropertyValue = false;
 						}
@@ -564,8 +647,53 @@ public class Builder {
 		}
 	}
 	
+	/**
+	 * An item of the list of children ("- name: value") must be a component. A simple value whose name is not
+	 * a type is a property written in the wrong place (issue 4): it used to fail with a NullPointerException
+	 * for primitive properties and to be ignored silently for the other ones.
+	 */
+	private static void checkChildIsNotAProperty(BuildProcess process, Node parent, String listKey, String itemKey,
+			Object itemValue) throws BuildException {
+		if (Builder.CONTENT.equals(listKey) && !(itemValue instanceof Map) && !(itemValue instanceof List)
+				&& BuilderUtils.getClassFromAlias(process, itemKey, null) == null) {
+			String parentType = parent.getMainObject() == null ? "parent" : parent.getMainObject().getClass().getSimpleName();
+			throw new BuildException("{0}", "\"- " + itemKey + ": " + itemValue + "\" is in the list of children of the "
+					+ parentType + ", but it is not a component.\n  If \"" + itemKey + "\" is a property, write it on the "
+					+ parentType + ": " + parentType + "(" + itemKey + "=" + itemValue + "), or in the full form without \"-\"");
+		}
+	}
+
+	/**
+	 * The layout must be the last child of a container: a component declared after it is created but not added
+	 * to the container (with MigLayout its name in the layout would create a second component).
+	 * Popup menus, windows and children set with a method of the parent (e.g. the JMenuBar of a JFrame) are
+	 * never added to the layout: they can be anywhere.
+	 * @return the key of the layout, once found
+	 */
+	@SuppressWarnings("unchecked")
+	private static String checkLayoutIsLast(BuilderConfig config, BuildProcess process, Node parent, String layoutKey,
+			String itemKey, Object itemValue) throws BuildException {
+		Class<?> type = BuilderUtils.getClassFromAlias(process, itemKey, null);
+		if (type == null || parent == null || parent.getMainObject() == null) {
+			return layoutKey;
+		}
+		if (java.awt.LayoutManager.class.isAssignableFrom(type)) {
+			return layoutKey == null ? itemKey : layoutKey;
+		}
+		if (layoutKey != null && java.awt.Component.class.isAssignableFrom(type)
+				&& !java.awt.Window.class.isAssignableFrom(type) && !javax.swing.JPopupMenu.class.isAssignableFrom(type)
+				&& TypeDefinition.getTypeAsMethod(config, parent.getMainObject().getClass(), type) == null) {
+			Object name = itemValue instanceof Map ? ((Map<String, Object>) itemValue).get(NAME) : null;
+			throw new BuildException("{0}", itemKey + (name == null ? "" : "(name=" + name + ")") + " is declared after the "
+					+ layoutKey + ": the layout must be the last child of the "
+					+ parent.getMainObject().getClass().getSimpleName() + ", otherwise the component is not added.\n"
+					+ "  Move the " + layoutKey + " to the end of the list");
+		}
+		return layoutKey;
+	}
+
 	public static Object createControlFromCompressedYaml(BuildProcess process, Node parent, String compressedYaml) {
-		Map<String,Object> data = new HashMap<String, Object>();
+		Map<String,Object> data = new HashMap<>();
 		BuilderUtils.uncompressYaml(compressedYaml,data);
 		String key = BuilderUtils.getRealKey(compressedYaml);
 		Class<?> classType = BuilderUtils.getClassFromAlias(process, key, null);
@@ -603,6 +731,11 @@ public class Builder {
 			//root entry in the file
 			current = typeHandler.useExistingInstance(config, process, parent, currentKey, data, process.getCaller());
 			
+		} else if (getInstanceFactory(config, currentType) != null) {
+			//new, created by a factory registered for this exact type
+			Object instance = createWithFactory(config, process, parent, currentKey, data, currentType);
+			current = typeHandler.useExistingInstance(config, process, parent, currentKey, data, instance);
+
 		} else {
 			//new
 			current = typeHandler.createNewInstance(config, process, parent, currentKey, data);
@@ -624,8 +757,7 @@ public class Builder {
 		TypeDefinition def = config.getTypeDefinition(currentType);
 		if (def != null) {
 			ITypeHandlerFinishProcessor finishProcessor = config.getTypeDefinition(currentType).getFinishProcessor();
-			if (finishProcessor != null && finishProcessor instanceof IKeyValueConsumer) {
-				IKeyValueConsumer consumer = (IKeyValueConsumer) finishProcessor;
+			if (finishProcessor != null && finishProcessor instanceof IKeyValueConsumer consumer) {
 				for(String key : consumer.getConsumedKeys()) {
 					current.getConsumedKeys().add(key);
 				}
@@ -660,7 +792,7 @@ public class Builder {
 		}
 		
 		if (!(typeHandler instanceof ITypeChildrenHandler)) {
-			Map<Integer,List<String>> delayedKeysByWeight = new TreeMap<Integer,List<String>>();
+			Map<Integer,List<String>> delayedKeysByWeight = new TreeMap<>();
 
 			//recursively process all the child nodes
 			for(String childKey : data.keySet()) {
@@ -733,8 +865,7 @@ public class Builder {
 		}
 		
 		//we're done handling this type - do all the post processing stuff
-		if (typeHandler instanceof ITypeHandlerFinishProcessor) {
-			ITypeHandlerFinishProcessor postHandler = (ITypeHandlerFinishProcessor)typeHandler;
+		if (typeHandler instanceof ITypeHandlerFinishProcessor postHandler) {
 			postHandler.finish(config, process, current, currentKey, data);
 		}
 		
@@ -768,7 +899,7 @@ public class Builder {
 		
 		List<String> delayedKeys = delayedKeysByWeight.get(delayWeight);
 		if (delayedKeys == null) {
-			delayedKeys = new LinkedList<String>();
+			delayedKeys = new LinkedList<>();
 			delayedKeysByWeight.put(delayWeight, delayedKeys);
 		}
 		delayedKeys.add(key);
@@ -781,7 +912,7 @@ public class Builder {
 			//does this property point to a named object?
 			if (parent.getProperty(currentKey) instanceof String) {
 				String sValue =parent.getStringProperty(currentKey); 
-				if (sValue.matches(Builder.NAMED_OBJECT_REGEX)) {
+				if (NAMED_OBJECT_PATTERN.matcher(sValue).matches()) {
 					NamedObjectPropertyValue nopValue = new NamedObjectPropertyValue(parent.getMainObject(),currentKey,
 							sValue.substring(NAMED_OBJECT_PREFIX_LENGTH,sValue.length() - NAMED_OBJECT_SUFFIX_LENGTH));
 					process.getPropertiesAsNamedObjects().add(nopValue);
@@ -793,7 +924,7 @@ public class Builder {
 			//does this property point to a global variable?
 			if (parent.getProperty(currentKey) instanceof String) {
 				String sValue =parent.getStringProperty(currentKey); 
-				if (sValue.matches(BuilderConfig.GLOBAL_VARIABLE_REGEX)) {
+				if (BuilderConfig.GLOBAL_VARIABLE_PATTERN.matcher(sValue).matches()) {
 					GlobalVariablePropertyHandler.getInstance().handle(config, process, parent, currentKey);
 					return;
 				}
@@ -818,14 +949,13 @@ public class Builder {
 			}
 			
 			//handle properties flagged as lists
-			if (handler instanceof IPropertyList) {
-				IPropertyList propertyList = (IPropertyList)handler;
+			if (handler instanceof IPropertyList propertyList) {
 				for(String consumedKey : handler.getConsumedKeys()) {
 					if (propertyList.isList(consumedKey)) {
 						//once a property has been flagged as a list, handle to make sure the value gets converted into one
 						Object value = parent.getProperties().get(consumedKey);
 						if (value != null && !(value instanceof List)) {
-							List<Object> valueList = new ArrayList<Object>();
+							List<Object> valueList = new ArrayList<>();
 							valueList.add(value);
 							parent.getProperties().put(consumedKey, valueList);
 							
@@ -880,9 +1010,8 @@ public class Builder {
 			Node parent, String currentKey) throws BuildException {
 		
 		//allowed values
-		if (handler instanceof IAllowedValues) {
+		if (handler instanceof IAllowedValues list) {
 			String value = parent.getStringProperty(currentKey);
-			IAllowedValues list = (IAllowedValues)handler;
 			
 			if (!list.getAllowedValues().contains(value)) {
 				//display detailed error message
@@ -891,8 +1020,7 @@ public class Builder {
 		}
 		
 		//valid formats
-		if (handler instanceof IAllowedPropertyFormat) {
-			IAllowedPropertyFormat format = (IAllowedPropertyFormat)handler;
+		if (handler instanceof IAllowedPropertyFormat format) {
 			
 			//check all properties that the handler consumes
 			for(String consumedKey : handler.getConsumedKeys()) {
@@ -907,8 +1035,7 @@ public class Builder {
 		}
 		
 		//valid combinations
-		if (handler instanceof IAllowedPropertyCombinations) {
-			IAllowedPropertyCombinations combination = (IAllowedPropertyCombinations)handler;
+		if (handler instanceof IAllowedPropertyCombinations combination) {
 			
 			if (!combination.getAllowedCombinations().isValid(parent.getProperties().keySet())) {
 				throw new BuildException("Invalid combination of properties. Valid are: " + 
@@ -917,8 +1044,7 @@ public class Builder {
 		}
 		
 		//a list?
-		if (handler instanceof IPropertyList) {
-			IPropertyList listHandler = (IPropertyList)handler;
+		if (handler instanceof IPropertyList listHandler) {
 			
 			//we must match the list of values to the value list definitions
 			//check all properties that the handler consumes
@@ -1010,5 +1136,31 @@ public class Builder {
 	}
 	
 	
+
+	// instance factory registered for this exact type (not inherited), or null
+	private static IInstanceFactory<?> getInstanceFactory(BuilderConfig config, Class<?> type) {
+		TypeDefinition def = config.getTypeDefinition(type);
+		return def == null ? null : def.getInstanceFactory();
+	}
+
+	private static Object createWithFactory(BuilderConfig config, BuildProcess process, Node parent, String key,
+			Map<String, Object> data, Class<?> type) {
+		Object instance;
+		try {
+			instance = getInstanceFactory(config, type).create(new InstanceFactoryContext(process, parent, key, data));
+		} catch (BuildException ex) {
+			throw ex;
+		} catch (RuntimeException ex) {
+			throw new BuildException(ex, "Instance factory for {0} failed: {1}", key, ex.getMessage());
+		}
+		if (instance == null) {
+			throw new BuildException("Instance factory for {0} returned null", key);
+		}
+		if (!type.isInstance(instance)) {
+			throw new BuildException("Instance factory for {0} returned a {1}, not a {2}", key,
+					instance.getClass().getName(), type.getName());
+		}
+		return instance;
+	}
 }
 

@@ -1,8 +1,7 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -31,48 +30,48 @@ import org.jdesktop.swingbinding.JComboBoxBinding;
 import org.jdesktop.swingbinding.JListBinding;
 import org.jdesktop.swingbinding.JTableBinding;
 import org.jdesktop.swingbinding.SwingBindings;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Data binding tests
  */
-public class DataBindingTest {
+class DataBindingTest {
 
 	private List<Book> books = new LinkedList<Book>();
-	
-	@Before
-	public void setup() {
+
+	@BeforeEach
+	void setup() {
 		Book book1 = new Book("Charles Darwin","The Origin of Species",14.99);
 		books.add(book1);
 		Book book2 = new Book("Carl Sagan","Cosmos",8.99);
 		books.add(book2);	
 	}
-	
-	@After
-	public void teardown() {
+
+	@AfterEach
+	void teardown() {
 		books.clear();
 	}
-	
+
 	@Test
-	public void testJComboBoxBeansBinding() {
+	void jComboBoxBeansBinding() {
 		JComboBox box = new JComboBox();
 	
 		@SuppressWarnings("rawtypes")
 		JComboBoxBinding binding = SwingBindings.createJComboBoxBinding(UpdateStrategy.READ_WRITE,
 				books, box);
-		binding.bind();		
-		
-		assertEquals(books.size(),box.getItemCount());
-		assertEquals("Charles Darwin: The Origin of Species", box.getItemAt(0).toString());
-		assertEquals("Carl Sagan: Cosmos", box.getItemAt(1).toString());
+		binding.bind();
+
+		assertThat(box.getItemCount()).isEqualTo(books.size());
+		assertThat(box.getItemAt(0)).hasToString("Charles Darwin: The Origin of Species");
+		assertThat(box.getItemAt(1)).hasToString("Carl Sagan: Cosmos");
 	}
-	
-	
+
+
 	@Test
-	public void testJComboBoxModel() {
+	void jComboBoxModel() {
 
 		BooksPanel panel = new BooksPanel();
 		panel.setBooks(books);
@@ -84,29 +83,29 @@ public class DataBindingTest {
 		}}.build(panel);
 		
 		JComboBox box = (JComboBox) r.get("box");
-		assertNotNull(box);
+		assertThat(box).isNotNull();
 
-		assertEquals(books.size(),panel.getBooks().size());
-		assertEquals(books.size(),box.getItemCount());
-		assertEquals("Charles Darwin: The Origin of Species", box.getItemAt(0).toString());
-		assertEquals("Carl Sagan: Cosmos", box.getItemAt(1).toString());
+		assertThat(panel.getBooks()).hasSize(books.size());
+		assertThat(box.getItemCount()).isEqualTo(books.size());
+		assertThat(box.getItemAt(0)).hasToString("Charles Darwin: The Origin of Species");
+		assertThat(box.getItemAt(1)).hasToString("Carl Sagan: Cosmos");
 	}
-	
+
 	@Test
-	public void testJListBeansBinding() {
+	void jListBeansBinding() {
 		JList list = new JList();
 		
 		JListBinding<Book, ?, ?> binding = SwingBindings.createJListBinding(UpdateStrategy.READ_WRITE, books, list);
 		binding.bind();
-		
-		assertEquals(books.size(),list.getModel().getSize());
-		assertEquals("Charles Darwin: The Origin of Species", list.getModel().getElementAt(0).toString());
-		assertEquals("Carl Sagan: Cosmos", list.getModel().getElementAt(1).toString());
+
+		assertThat(list.getModel().getSize()).isEqualTo(books.size());
+		assertThat(list.getModel().getElementAt(0)).hasToString("Charles Darwin: The Origin of Species");
+		assertThat(list.getModel().getElementAt(1)).hasToString("Carl Sagan: Cosmos");
 
 	}
-	
+
 	@Test
-	public void testJListModel() {
+	void jListModel() {
 
 		BooksPanel panel = new BooksPanel();
 		panel.setBooks(books);
@@ -118,54 +117,55 @@ public class DataBindingTest {
 		}}.build(panel);
 		
 		JList list = (JList) r.get("list");
-		assertNotNull(list);
+		assertThat(list).isNotNull();
 
-		assertEquals(books.size(),panel.getBooks().size());
-		assertEquals(books.size(),list.getModel().getSize());
-		assertEquals("Charles Darwin: The Origin of Species", list.getModel().getElementAt(0).toString());
-		assertEquals("Carl Sagan: Cosmos", list.getModel().getElementAt(1).toString());
+		assertThat(panel.getBooks()).hasSize(books.size());
+		assertThat(list.getModel().getSize()).isEqualTo(books.size());
+		assertThat(list.getModel().getElementAt(0)).hasToString("Charles Darwin: The Origin of Species");
+		assertThat(list.getModel().getElementAt(1)).hasToString("Carl Sagan: Cosmos");
 	}
-	
-	@Test @Ignore
-	public void testJListNestedModel() {
+
+	@Test
+	@Disabled
+	void jListNestedModel() {
 		AuthorsPanel panel = new AuthorsPanel();
 		
 		JList authors = (JList) panel.result.get("authors");
-		assertNotNull(authors);
+		assertThat(authors).isNotNull();
 		JList books = (JList) panel.result.get("books");
-		assertNotNull(books);
+		assertThat(books).isNotNull();
 		JTextField firstName = (JTextField) panel.result.get("firstName");
-		assertNotNull(firstName);
+		assertThat(firstName).isNotNull();
 		JTextField lastName = (JTextField) panel.result.get("lastName");
-		assertNotNull(lastName);
+		assertThat(lastName).isNotNull();
 		JTextField bookTitle = (JTextField) panel.result.get("bookTitle");
-		assertNotNull(bookTitle);
+		assertThat(bookTitle).isNotNull();
 		
 		List<Author> list = panel.getAuthors();
-		assertEquals(list.size(), authors.getModel().getSize());
+		assertThat(authors.getModel().getSize()).isEqualTo(list.size());
 		
 		for(Author author : list) {
 
 			authors.setSelectedValue(author, true);
-			
-			assertEquals(author, authors.getSelectedValue());
-			
-			assertEquals(author.getFirstName(),firstName.getText());
-			assertEquals(author.getLastName(),lastName.getText());
+
+			assertThat(authors.getSelectedValue()).isEqualTo(author);
+
+			assertThat(firstName.getText()).isEqualTo(author.getFirstName());
+			assertThat(lastName.getText()).isEqualTo(author.getLastName());
 			
 			List<Book> authorBooks = author.getBooks();
-			assertEquals(authorBooks.size(), books.getModel().getSize());
+			assertThat(books.getModel().getSize()).isEqualTo(authorBooks.size());
 			
 			for(Book book : authorBooks) {
 				books.setSelectedValue(book,true);
-				assertEquals(book.getTitle(), bookTitle.getText());
+				assertThat(bookTitle.getText()).isEqualTo(book.getTitle());
 			}
 		}
 	}
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testJTableBeansBinding() {
+	void jTableBeansBinding() {
 		BooksPanel panel = new BooksPanel();
 		panel.setBooks(books);
 		
@@ -174,7 +174,7 @@ public class DataBindingTest {
 		}}.build(panel);
 
 		JTable table = (JTable) r.get("table");
-		assertNotNull(table);
+		assertThat(table).isNotNull();
 		TableModel model = table.getModel();
 		
 		//create columns
@@ -188,28 +188,29 @@ public class DataBindingTest {
 		bind.addColumnBinding(1, BeanProperty.create("title")).setColumnClass(String.class).setEditable(true);
 		bind.addColumnBinding(2, BeanProperty.create("price")).setColumnClass(double.class).setEditable(true);
 		bind.bind();
-		
-		assertEquals(books.size(), table.getRowCount());
-		assertEquals(3, table.getColumnCount());
+
+		assertThat(table.getRowCount()).isEqualTo(books.size());
+		assertThat(table.getColumnCount()).isEqualTo(3);
 		
 		//check values
 		for(int i = 0; i < table.getRowCount();i++) {
 			Book book = books.get(i);
-			assertEquals(book.getAuthor(), table.getValueAt(i, 0));
-			assertEquals(book.getTitle(), table.getValueAt(i, 1));
-			assertEquals(book.getPrice(), table.getValueAt(i, 2));
+			assertThat(table.getValueAt(i, 0)).isEqualTo(book.getAuthor());
+			assertThat(table.getValueAt(i, 1)).isEqualTo(book.getTitle());
+			assertThat(table.getValueAt(i, 2)).isEqualTo(book.getPrice());
 		}
-		
+
 		//BB overrides the default model
-		assertFalse(model.equals(table.getModel()));
-		
+		assertThat(table.getModel()).isNotEqualTo(model);
+
 		//BB overrides the table column
-		assertFalse("Author Column".equals(table.getColumnModel().getColumn(0).getHeaderValue()));
+		assertThat(table.getColumnModel().getColumn(0).getHeaderValue()).isNotEqualTo("Author Column");
 		
 	}
-	
-	@Test @Ignore
-	public void testJTableModel() {
+
+	@Test
+	@Disabled
+	void jTableModel() {
 		BooksPanel panel = new BooksPanel();
 		panel.setBooks(books);
 		
@@ -221,10 +222,10 @@ public class DataBindingTest {
 		}}.build(panel);
 		
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testPOJOBinding() throws InterruptedException {
+	void pojoBinding() throws Exception {
 		
 		@SuppressWarnings("rawtypes")
 		IBindingListener listener = null;
@@ -254,39 +255,39 @@ public class DataBindingTest {
 			
 			//test from UI to POJO
 			p.author.setText("Charles Darwin");
-			assertEquals("Charles Darwin", p.getBook().getAuthor());
+			assertThat(p.getBook().getAuthor()).isEqualTo("Charles Darwin");
 			p.title.setText("The Origin of Species");
-			assertEquals("The Origin of Species", p.getBook().getTitle());
+			assertThat(p.getBook().getTitle()).isEqualTo("The Origin of Species");
 			p.price.setText("12.99");
-			assertEquals(12.99, p.getBook().getPrice(),0);
+			assertThat(p.getBook().getPrice()).isCloseTo(12.99, within((double) 0));
 			
 			//test from POJO to UI - need to sleep after each setter to give events time to fire
 			//asynchronously
 			p.getBook().setAuthor("Carl Sagan");
 			Thread.sleep(100);
-			assertEquals("Carl Sagan", p.author.getText());
+			assertThat(p.author.getText()).isEqualTo("Carl Sagan");
 			p.getBook().setTitle("Cosmos");
 			Thread.sleep(100);
-			assertEquals("Cosmos", p.title.getText());
+			assertThat(p.title.getText()).isEqualTo("Cosmos");
 			p.getBook().setPrice(5.99);
 			Thread.sleep(100);
-			assertEquals("5.99", p.price.getText());
+			assertThat(p.price.getText()).isEqualTo("5.99");
 			
 			//change whole book in one shot
 			Book book = new Book("Stanislaw Lem","Przygody pilota Pirxa",9.99);
 			p.setBook(book);
 			Thread.sleep(100);
-			assertEquals("Stanislaw Lem", p.author.getText());
-			assertEquals("Przygody pilota Pirxa", p.title.getText());
-			assertEquals("9.99", p.price.getText());
+			assertThat(p.author.getText()).isEqualTo("Stanislaw Lem");
+			assertThat(p.title.getText()).isEqualTo("Przygody pilota Pirxa");
+			assertThat(p.price.getText()).isEqualTo("9.99");
 
 			//test from UI to POJO with synthetic BBB properties (issue 139)
 			//since ON_FOCUS_LOST was not triggered, value should not have been updated
 			p.author139.setText("Charles Darwin");
-			assertEquals("Stanislaw Lem", p.getBook().getAuthor());
-			
+			assertThat(p.getBook().getAuthor()).isEqualTo("Stanislaw Lem");
+
 			//assert binding listeners were fired
-			assertEquals("Binding listeners were not fired",4,counter.get());
+			assertThat(counter.get()).as("Binding listeners were not fired").isEqualTo(4);
 			
 		} finally {
 			SwingJavaBuilder.getConfig().removeBindingListener(listener);

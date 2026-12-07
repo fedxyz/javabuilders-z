@@ -26,7 +26,7 @@ public class TypeValidator extends AbstractValidator {
 	public static final String DOUBLE="double";
 	public static final String FLOAT = "float";
 	
-	private static List<String> types = new ArrayList<String>();
+	private static List<String> types = new ArrayList<>();
 	
 	private String type = LONG;
 

@@ -28,7 +28,7 @@ public class LayoutCell {
 	private int rowIndex = 0;
 	private Flow flow = Flow.HORIZONTAL;
 	
-	private List<ControlConstraint> controls = new ArrayList<ControlConstraint>();
+	private List<ControlConstraint> controls = new ArrayList<>();
 	
 	/**
 	 * Constructor

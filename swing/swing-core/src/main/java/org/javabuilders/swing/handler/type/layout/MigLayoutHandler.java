@@ -63,6 +63,20 @@ public class MigLayoutHandler extends AbstractMigLayoutHandler {
 	/* (non-Javadoc)
 	 * @see org.javabuilders.layout.mig.AbstractMigLayoutHandler#applyControlConstraints(org.javabuilders.BuildResult, org.javabuilders.Node, org.javabuilders.Node, java.util.Map)
 	 */
+	/**
+	 * A label created from a string literal in the layout becomes the label of the component at its right
+	 * (JLabel.setLabelFor): used by screen readers and as the field name in validation messages
+	 */
+	@Override
+	protected void linkLabel(Object label, Object component) {
+		if (label instanceof javax.swing.JLabel jlabel && component instanceof Component component1
+				&& !(component instanceof javax.swing.JLabel)) {
+			if (jlabel.getLabelFor() == null) {
+				jlabel.setLabelFor(component1);
+			}
+		}
+	}
+
 	@Override
 	protected void applyControlConstraints(BuildProcess process, Node node, Node components, Map<String, String> layoutConstraints) throws BuildException {
 		Container parentContainer = (Container)node.getParent().getParent().getMainObject();
@@ -78,6 +92,28 @@ public class MigLayoutHandler extends AbstractMigLayoutHandler {
 				logger.debug("MigLayout constraints for " + componentName + " : " + componentConstraint);
 			}
 			parentContainer.add(component,componentConstraint);
+		}
+		if (org.javabuilders.Diagnostics.isEnabled()) {
+			warnMissingComponents(process, components, parentContainer);
+		}
+	}
+
+	/**
+	 * Diagnostics: a component declared in the container but not in the layout text is not added (accepted in
+	 * silence: the GUI may be under construction). Popup menus, windows and children set with a method of the
+	 * container (the JMenuBar of a JFrame) are never in the layout.
+	 */
+	private void warnMissingComponents(BuildProcess process, Node components, Container parentContainer) {
+		for (Node child : components.getChildNodes()) {
+			if (child.getMainObject() instanceof Component component && component.getParent() == null
+					&& component != parentContainer && !(component instanceof java.awt.Window)
+					&& !(component instanceof javax.swing.JPopupMenu)
+					&& org.javabuilders.TypeDefinition.getTypeAsMethod(process.getConfig(), parentContainer.getClass(),
+							component.getClass()) == null) {
+				org.javabuilders.Diagnostics.warning(child.getKey()
+						+ (component.getName() == null ? "" : "(name=" + component.getName() + ")")
+						+ " is declared but not in the MigLayout: it is not shown");
+			}
 		}
 	}
 

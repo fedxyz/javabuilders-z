@@ -33,6 +33,17 @@ public class GlobalVariablePropertyHandler extends AbstractPropertyHandler {
 		String name = node.getStringProperty(key);
 		
 		try {
+			// with an overloaded setter, use the one that accepts the value
+			java.lang.reflect.Method setter = PropertyUtils.getSetterFor(main, key, config.getGlobalVariable(name, Object.class));
+			if (setter != null) {
+				Object value = config.getGlobalVariable(name, Object.class);
+				try {
+					setter.invoke(main, value);
+				} catch (java.lang.reflect.InvocationTargetException e) {
+					throw new BuildException(e, "Failed to set {0}.{1} = {2}", main.getClass().getName(), key, value);
+				}
+				return;
+			}
 			Class<?> type = PropertyUtils.getPropertyType(main, key);
 			Object value = config.getGlobalVariable(name, type);
 			PropertyUtils.setProperty(main, key, value);

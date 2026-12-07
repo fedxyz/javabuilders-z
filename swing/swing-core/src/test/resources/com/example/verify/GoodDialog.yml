@@ -1,0 +1,2 @@
+JDialog(name=dialog, title=Dialog, size=packed):
+    - JLabel(name=lblDialog, text=Dialog)

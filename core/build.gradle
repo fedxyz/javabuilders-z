@@ -1,13 +1,13 @@
 plugins {
     id 'org.javabuilders.java-library-conventions'
-    id 'com.adarshr.test-logger' version '3.2.0'
+    id 'com.adarshr.test-logger' version '4.0.0'
     id 'maven-publish'
 }
 
 dependencies {
     api "org.slf4j:slf4j-api:${slf4jVersion}"
-    api "org.yaml:snakeyaml:1.14"
-    api "commons-lang:commons-lang:2.6"
+    api "org.yaml:snakeyaml:2.7"
+    implementation "org.apache.commons:commons-lang3:3.22.0"
 }
 
 publishing {
@@ -21,5 +21,5 @@ publishing {
 }
 
 testlogger {
-    theme 'mocha'
+    theme = 'mocha'
 }

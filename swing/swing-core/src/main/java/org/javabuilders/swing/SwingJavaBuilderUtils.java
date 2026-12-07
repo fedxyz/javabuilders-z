@@ -31,9 +31,9 @@ public class SwingJavaBuilderUtils {
 	public final static String SEPARATOR = "+";
 	private final static String SEPARATOR_ESCAPED = "__";
 	
-	private static Map<String,Integer> mnemonics = new HashMap<String, Integer>();
-	private static Map<String,Integer> actionEvents = new HashMap<String, Integer>();
-	private static List<String> functionKeys = new ArrayList<String>();
+	private static Map<String,Integer> mnemonics = new HashMap<>();
+	private static Map<String,Integer> actionEvents = new HashMap<>();
+	private static List<String> functionKeys = new ArrayList<>();
 	
 	//initialize list of mnemonics
 	private static char[] letters = {'1','2','3','4','5','6','7','8','9','0',
@@ -132,18 +132,17 @@ public class SwingJavaBuilderUtils {
 			def.setAcceleratorText(parts[1]);
 		}
 		
-		//handle potential mnemonic
+		//handle potential mnemonic: a '&' followed by a valid letter or digit, e.g. "&Save".
+		//Any other '&' (e.g. "Save & Close") is plain text
+		def.setText(text);
 		int index = text.indexOf(MNEMONIC);
 		if (index >= 0 && index < (text.length() - 1)) {
-			//embedded mnemonic
 			String mnemonicLetter = String.valueOf(text.charAt(index + 1)).toLowerCase();
 			if (mnemonics.containsKey(mnemonicLetter)) {
-				text = text.replace(MNEMONIC, "");
-				def.setText(text);
+				//remove only the '&' that marks the mnemonic
+				def.setText(text.substring(0, index) + text.substring(index + 1));
 				def.setMnemonic(mnemonics.get(mnemonicLetter));
-			} 
-		} else {
-			def.setText(text);
+			}
 		}
 		
 		return def;
@@ -245,8 +244,7 @@ public class SwingJavaBuilderUtils {
 	public static Component getTopLevelParent(Object component) {
 		Component top = null;
 		
-		if (component instanceof Component) {
-			Component c = (Component)component;
+		if (component instanceof Component c) {
 
 			while (c.getParent() != null) {
 				c = c.getParent();
@@ -268,14 +266,14 @@ public class SwingJavaBuilderUtils {
 		Node parent = current.getParent();
 		while (parent != null) {
 			Object main = parent.getMainObject();
-			if (main instanceof Container) {
-				c = (Container) main;
-			} else if (main instanceof JFrame) {
-				c = ((JFrame)main).getContentPane();
-			} else if (main instanceof JDialog) {
-				c = ((JDialog)main).getContentPane();
-			} else if (main instanceof JWindow) {
-				c = ((JWindow)main).getContentPane();
+			if (main instanceof Container container) {
+				c = container;
+			} else if (main instanceof JFrame frame) {
+				c = frame.getContentPane();
+			} else if (main instanceof JDialog dialog) {
+				c = dialog.getContentPane();
+			} else if (main instanceof JWindow window) {
+				c = window.getContentPane();
 			}
 			
 			if (c != null) {

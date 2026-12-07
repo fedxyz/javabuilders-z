@@ -13,5 +13,12 @@ public interface IBackgroundCallback {
 	 * @param returnValue Returned from the background method
 	 */
 	void done(Object returnValue);
+
+	/**
+	 * Called instead of done() when the background method threw an exception
+	 * @param error The exception
+	 */
+	default void failed(Throwable error) {
+	}
 	
 }

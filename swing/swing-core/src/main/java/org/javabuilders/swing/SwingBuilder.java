@@ -9,4 +9,5 @@ package org.javabuilders.swing;
  * 
  * @deprecated Use SwingJavaBuilder instead
  */
+@Deprecated
 public class SwingBuilder extends SwingJavaBuilder  {}

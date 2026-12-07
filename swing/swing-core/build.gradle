@@ -1,13 +1,16 @@
 plugins {
     id 'org.javabuilders.java-library-conventions'
-    id 'com.adarshr.test-logger' version '3.2.0'
+    id 'org.javabuilders.miglayout-next-test'
+    id 'com.adarshr.test-logger' version '4.0.0'
     id 'maven-publish'
 }
 
 dependencies {
     api project(":core")
 
-    implementation "com.miglayout:miglayout:3.7.1"
+    // 11.4.3, not 11.5.x: 11.5.0-11.5.2 cut components with a visual padding (FlatLaf) inside a panel with a
+    // border (https://github.com/mikaelgrev/miglayout/issues/123). Update when the fix (PR #124) is released.
+    implementation "com.miglayout:miglayout-swing:11.4.3"
     api "it.tidalwave.betterbeansbinding:betterbeansbinding-swingbinding:1.3.0"
 }
 
@@ -23,5 +26,28 @@ publishing {
 }
 
 testlogger {
-    theme 'mocha'
+    theme = 'mocha'
+}
+
+// Documentation: docs/reference.md is generated from the Swing configuration
+// (DocsReferenceTest fails if it is out of date)
+tasks.register('generateDocsReference', JavaExec) {
+    description = 'Generates docs/reference.md from the Swing builder configuration'
+    group = 'documentation'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.javabuilders.swing.docs.ReferenceGenerator'
+    args = [rootProject.file('docs/reference.md').absolutePath]
+}
+
+tasks.named('check') {
+    dependsOn rootProject.tasks.named('checkDocs')
+}
+
+dependencies {
+    // only to check the FlatLaf client property names in the tests: the library does not depend on FlatLaf
+    testImplementation "com.formdev:flatlaf:3.8"
+    // only to check the .svg icons (FlatSVGIcon): the library finds it at runtime
+    testImplementation "com.formdev:flatlaf-extras:3.8"
+    // only to check that the SwingX date picker works with binding and validation
+    testImplementation "org.swinglabs.swingx:swingx-core:1.6.5-1"
 }

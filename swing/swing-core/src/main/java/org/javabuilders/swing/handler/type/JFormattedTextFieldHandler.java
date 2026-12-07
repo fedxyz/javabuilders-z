@@ -27,7 +27,7 @@ public class JFormattedTextFieldHandler extends AbstractTypeHandler{
 	public static final String FORMAT_LOCALE = "locale";
 	public static final String FORMAT_STYLE = "formatStyle";
 	
-	private static final Map<String,Integer> formatStyles = new HashMap<String, Integer>();
+	private static final Map<String,Integer> formatStyles = new HashMap<>();
 
 	public static final String FORMAT_VALUE_DATE = "date";
 	public static final String FORMAT_VALUE_TIME = "time";

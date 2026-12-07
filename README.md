@@ -1,10 +1,10 @@
-# Notice
+# javabuilders-z
 
-This is a fork of the original [Javabuilders](https://github.com/jacek99/javabuilders) project.
+A fork of the original [Javabuilders](https://github.com/jacek99/javabuilders) project, for Swing only: it builds
+Swing GUIs from YAML files.
 
-I am not going to maitain or add new features to it, I just tried to fix the `illegal reflective access`
-problems related to jdk9 module system. It seems to work right now without any warning but I can't say for sure because
-the project use reflection a lot.
+I maintain it for my own projects: it evolves with their needs, with no promise of support or new features
+for other uses. It is published in case it is useful to others. See [CHANGELOG.md](CHANGELOG.md) for the changes.
 
 ## Gradle
 
@@ -20,10 +20,48 @@ The project's artifacts are published on [![](https://jitpack.io/v/fedxyz/javabu
       ...
 
       implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:<last version>'
-
-      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing-glazedlists:<last version>'
     }
 
 ```
 
-You can read the [Original README](Original_README.md).
+Requires **Java 21** or later.
+
+## Documentation
+
+- [Documentation](docs/README.md): getting started, YAML syntax, layout, components, events, binding,
+  validation, internationalization, background tasks, extending, errors, examples.
+- [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt): the same documentation for AI agents.
+- [AGENTS.md](AGENTS.md): working on the library itself.
+
+## Using a local build (without jitpack)
+
+Publish the jars (with sources) to the local Maven repository `~/.m2`:
+
+```
+./gradlew publishToMavenLocal
+```
+
+They are published with the same coordinates as on jitpack, with the version set in `build.gradle`
+(e.g. `2.0.0-SNAPSHOT`). In the application, add `mavenLocal()` before the other repositories and
+use that version:
+
+```
+    repositories {
+      mavenLocal()
+      ...
+      maven { url 'https://jitpack.io' }
+    }
+
+    dependencies {
+      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.0.0-SNAPSHOT'
+    }
+```
+
+To build the library you need a JDK 21 (used by the Gradle toolchain); Gradle itself needs Java 17 or later to start.
+
+## Tests
+
+Most Swing tests need a display. The `swing-samples` test builds the samples frame without showing it,
+renders every tab and saves a screenshot of each one in `swing/swing-samples/build/samples-screenshots`.
+
+The documentation of the original project (outdated) is in [docs/legacy](docs/legacy/README.md).

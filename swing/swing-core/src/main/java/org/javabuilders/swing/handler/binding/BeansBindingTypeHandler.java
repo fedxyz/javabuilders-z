@@ -3,6 +3,8 @@
  */
 package org.javabuilders.swing.handler.binding;
 
+import java.lang.reflect.Modifier;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,6 +23,7 @@ import org.javabuilders.util.BuilderUtils;
 import org.jdesktop.beansbinding.Binding;
 import org.jdesktop.beansbinding.BindingGroup;
 import org.jdesktop.beansbinding.Bindings;
+import org.jdesktop.beansbinding.BeanProperty;
 import org.jdesktop.beansbinding.ELProperty;
 import org.jdesktop.beansbinding.AutoBinding.UpdateStrategy;
 import org.jdesktop.swingbinding.SwingBindings;
@@ -42,7 +45,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 	private final static Logger logger = LoggerFactory.getLogger(BeansBindingTypeHandler.class);
 	private static final BeansBindingTypeHandler singleton = new BeansBindingTypeHandler();
 
-	private Map<String, UpdateStrategy> updateStrategies = new HashMap<String, UpdateStrategy>();
+	private Map<String, UpdateStrategy> updateStrategies = new HashMap<>();
 
 	/**
 	 * @return Singleton
@@ -93,6 +96,11 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 
 			Binding<Object, Object, Object, Object> binding = null;
 
+			checkReadable(source, sourceExpression, "source", targetProperty);
+			if (!MODEL.equals(targetExpression)) {
+				checkReadable(target, targetExpression, "target", targetProperty);
+			}
+
 			if (MODEL.equals(targetExpression)) {
 
 				// request to bind to a mode - need to use special Swing binding
@@ -142,9 +150,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 
 		Binding binding = null;
 
-		if (targetObject instanceof JList) {
-
-			JList list = (JList) targetObject;
+		if (targetObject instanceof JList list) {
 			ELProperty listProperty = getELProperty(sourcePropertyPath);
 			binding = SwingBindings.createJListBinding(strategy, sourceObject, listProperty, list);
 			
@@ -152,9 +158,7 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 			
 			binding.bind();
 
-		} else if (targetObject instanceof JComboBox) {
-
-			JComboBox box = (JComboBox) targetObject;
+		} else if (targetObject instanceof JComboBox box) {
 			ELProperty listProperty = getELProperty(sourcePropertyPath);
 
 			binding = SwingBindings.createJComboBoxBinding(strategy, sourceObject, listProperty, box);
@@ -163,10 +167,10 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 			
 			binding.bind();
 
-		} else if (targetObject instanceof JTable) {
+		} else if (targetObject instanceof JTable table) {
 
 			//the complex one- needs column specific info
-			return createJTableBinding(sourceObject, sourcePropertyPath, (JTable) targetObject, targetPropertyName, strategy, process);
+			return createJTableBinding(sourceObject, sourcePropertyPath, table, targetPropertyName, strategy, process);
 			
 		}
 
@@ -177,10 +181,53 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 	private Binding<Object, Object, Object, Object> createJTableBinding(Object sourceObject, String sourcePropertyPath,
 			JTable targetObject, String targetPropertyName, UpdateStrategy strategy, BuildProcess result) {
 
+		// Not implemented: replacing the table model would also recreate the columns and lose the
+		// TableColumn renderers/editors declared in the YAML. Kept as a no-op for compatibility,
+		// but no longer silent.
+		logger.warn("Binding to JTable.model is not supported and was ignored: {} -> {}.model. "
+				+ "Set a TableModel on the table instead, e.g. declare it in the YAML under the JTable "
+				+ "(JTable(name=table): - MyTableModel(name=model)) or set it from the controller.",
+				sourcePropertyPath, targetObject.getName());
+		org.javabuilders.Diagnostics.warning("Binding to JTable.model is not supported and was ignored: "
+				+ sourcePropertyPath + " -> " + targetObject.getName() + ".model");
 		return null;
 	}
 	
 	
+
+	/**
+	 * A binding whose path cannot be read does nothing, in silence: e.g. a misspelled property, or a class that is
+	 * not public (Beans Binding cannot read it). Checked on the real objects, one property at a time: a null value
+	 * stops the check (the object may be set later). Paths with EL expressions (${...}) are not checked.
+	 */
+	private static void checkReadable(Object object, String path, String role, Object definition) {
+		if (path == null || path.indexOf("${") >= 0) {
+			return;
+		}
+		Object current = object;
+		String read = "";
+		for (String property : path.split("\\.")) {
+			if (current == null) {
+				return;
+			}
+			String readable = property;
+			BeanProperty<Object, Object> beanProperty = BeanProperty.create(readable);
+			if (!beanProperty.isReadable(current)) {
+				Class<?> type = current.getClass();
+				String reason = isPublic(type) ? type.getSimpleName() + " has no readable property \"" + property + "\""
+						: "the class " + type.getName() + " is not public (Beans Binding reads only public classes)";
+				throw new BuildException("bind {0}: the {1} path \"{2}\" cannot be read{3}: {4}. The binding would do nothing",
+						definition, role, path, read.isEmpty() ? "" : " (at " + read + property + ")", reason);
+			}
+			current = beanProperty.getValue(current);
+			read += property + ".";
+		}
+	}
+
+	// only the modifiers of the class itself count (a public class nested in a non-public one is readable)
+	private static boolean isPublic(Class<?> type) {
+		return Modifier.isPublic(type.getModifiers());
+	}
 
 	// standard logic for a property
 	private ELProperty<Object, Object> getELProperty(String path) {

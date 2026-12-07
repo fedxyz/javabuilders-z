@@ -3,6 +3,7 @@
  */
 package org.javabuilders.handler.type;
 
+import java.util.regex.Pattern;
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
 import org.javabuilders.Node;
@@ -23,6 +24,7 @@ public final class ClassAsValueHandler implements ITypeAsValueHandler<Class<?>>
      * CLASS_VALUE_REGEX
      */
     private final static String CLASS_VALUE_REGEX = "^(.)+$";
+    private final static Pattern CLASS_VALUE_PATTERN = Pattern.compile(CLASS_VALUE_REGEX);
 
     /**
      * singleton
@@ -55,7 +57,7 @@ public final class ClassAsValueHandler implements ITypeAsValueHandler<Class<?>>
     public Class<?> getValue(BuildProcess process, Node node, String key, Object inputValue) throws BuildException
     {
         final String classValue = (String) inputValue;
-        if (classValue.matches(CLASS_VALUE_REGEX))
+        if (CLASS_VALUE_PATTERN.matcher(classValue).matches())
         {
             try
             {

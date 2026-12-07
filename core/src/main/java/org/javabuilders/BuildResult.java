@@ -6,7 +6,6 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,18 +36,19 @@ public class BuildResult extends HashMap<String, Object> {
 	private Object caller = null;
 	private ResourceBundle defaultBundle = null;
 	
-	private List<Object> roots = new ArrayList<Object>();
+	private List<Object> roots = new ArrayList<>();
 	private boolean isDirty = false;
 	private BuilderValidators validators = new BuilderValidators(this);
 	private PropertyChangeSupport support = new PropertyChangeSupport(this);
 	private IValidationMessageHandler validationMessageHandler;
 	
-	private Set<ResourceBundle> resourceBundles = new HashSet<ResourceBundle>();
+	//in the order they are passed to build(): the first one with a key wins
+	private Set<ResourceBundle> resourceBundles = new LinkedHashSet<>();
 	private Map<String, Field> allFields = null;
 	
 	private Object bindingContext = null;
 	private Map<String,?> properties = new HashMap<String, Object>();
-	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<BackgroundEventListener>();
+	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<>();
 	
 	//poor man's version of functional programming
 	private IResourceFallback defaultResourceFallback = new IResourceFallback() {
@@ -288,7 +288,12 @@ public class BuildResult extends HashMap<String, Object> {
 				
 				resource = defaultBundle.getString(key);
 				
-			} catch (Exception ex) {}
+			} catch (MissingResourceException ex) {
+				// normal case: the text is not a resource key, the fallback below applies
+			} catch (Exception ex) {
+				// unexpected (e.g. null key): ignored as before, the fallback below applies
+				logger.debug("Unable to read resource {} from the default bundle", key, ex);
+			}
 		}
 
 		
@@ -306,6 +311,7 @@ public class BuildResult extends HashMap<String, Object> {
 	 */
 	public String getInvalidResource(String key) {
 		String resource = config.isMarkInvalidResourceBundleKeys() ? String.format("#%s#",key) : key;
+		Diagnostics.missingKey(key);
 
 		if (logger.isInfoEnabled()) {
 			logger.info("Unable to find value in any resource bundle for key: {}", key);

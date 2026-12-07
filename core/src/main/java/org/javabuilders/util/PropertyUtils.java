@@ -19,8 +19,8 @@ import org.javabuilders.BuildException;
 public class PropertyUtils {
 
 	//cache them for faster lookups
-	private static Map<String,Method> getters = new HashMap<String, Method>();
-	private static Map<String,Method> setters = new HashMap<String, Method>();
+	private static Map<String,Method> getters = new HashMap<>();
+	private static Map<String,Method> setters = new HashMap<>();
 	private static StringBuilder bld = new StringBuilder();
 	
 	/**
@@ -58,7 +58,7 @@ public class PropertyUtils {
 	 * @return Type of the property
 	 */
 	public static Set<String> getPropertyNames(Class<?> clazz) {
-		Set<String> names = new TreeSet<String>();
+		Set<String> names = new TreeSet<>();
 		StringBuilder bld = new StringBuilder();
 		if (clazz != null) {
 			Method[] methods = clazz.getMethods();
@@ -85,7 +85,7 @@ public class PropertyUtils {
 	 * @return Type of the property
 	 */
 	public static Set<String> getPropertyNames(Object instance) {
-		Set<String> names = new TreeSet<String>();
+		Set<String> names = new TreeSet<>();
 		if (instance != null) {
 			names = getPropertyNames(instance.getClass());
 		}
@@ -193,6 +193,29 @@ public class PropertyUtils {
 			}
 		}
 		return setter;
+	}
+
+	/**
+	 * Finds the setter that accepts a value, also when the setter is overloaded (e.g. setFormats(String...) and
+	 * setFormats(DateFormat...)): getMethods() returns them in no particular order.
+	 * @param instance Object instance
+	 * @param propertyName Property name
+	 * @param value The value to set
+	 * @return the setter, or null if none accepts the value
+	 */
+	public static Method getSetterFor(Object instance, String propertyName, Object value) {
+		if (instance == null || value == null) {
+			return null;
+		}
+		String name = getSetterName(propertyName);
+		for (Method m : instance.getClass().getMethods()) {
+			if (m.getName().equals(name) && m.getParameterTypes().length == 1
+					&& org.apache.commons.lang3.ClassUtils.isAssignable(value.getClass(), m.getParameterTypes()[0], true)
+					&& m.trySetAccessible()) {
+				return m;
+			}
+		}
+		return null;
 	}
 
 	//gets list of setter methods

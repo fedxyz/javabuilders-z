@@ -14,14 +14,14 @@ import java.util.Set;
  */
 public abstract class AbstractPropertyHandler implements IPropertyHandler {
 
-	private Set<String> consumedKeys = new HashSet<String>();
+	private Set<String> consumedKeys = new HashSet<>();
 	
 	/**
 	 * Constructor
 	 * @param consumedKeys The list of keys this handler consumes (one handler can consume multiple ones, if required)
 	 */
 	public AbstractPropertyHandler(String... consumedKeys) {
-		this(new HashSet<String>(Arrays.asList(consumedKeys)));
+		this(new HashSet<>(Arrays.asList(consumedKeys)));
 	}
 	
 	/**

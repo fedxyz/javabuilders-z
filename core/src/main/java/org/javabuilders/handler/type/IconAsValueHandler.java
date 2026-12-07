@@ -6,13 +6,13 @@ package org.javabuilders.handler.type;
 import java.net.URL;
 
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
 import org.javabuilders.Node;
 import org.javabuilders.handler.ITypeAsValueHandler;
 import org.javabuilders.util.BuilderUtils;
+import org.javabuilders.util.ImageLoader;
 
 /**
  * Handler for all Icon objects
@@ -53,7 +53,7 @@ public class IconAsValueHandler implements ITypeAsValueHandler<Icon> {
 		String path = (String)inputValue;
 		URL imgURL = BuilderUtils.getResourceURL(process, path);
 	    if (imgURL != null) {
-	        return new ImageIcon(imgURL);
+	        return ImageLoader.loadIcon(imgURL);
 	    } else {
 	    	throw new BuildException("Unable to find Icon defined by path: " + path);
 	    }

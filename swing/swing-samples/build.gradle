@@ -1,11 +1,11 @@
 plugins {
     id 'org.javabuilders.java-application-conventions'
-    id 'com.adarshr.test-logger' version '3.2.0'
+    id 'org.javabuilders.miglayout-next-test'
+    id 'com.adarshr.test-logger' version '4.0.0'
 }
 
 dependencies {
     implementation project(":swing:swing-core")
-    implementation project(":swing:swing-glazedlists")
 
     implementation 'com.formdev:flatlaf:2.0.1'
     implementation 'com.formdev:flatlaf-intellij-themes:2.0.1'
@@ -23,3 +23,15 @@ application {
 
     mainClass = "org.javabuilders.swing.samples.SwingSamplesFrame"
 }
+
+// screenshots of the samples painted at 200%, as on a HiDPI screen (build/samples-screenshots-hidpi)
+tasks.register('testHiDpi', Test) {
+    description = 'Renders the samples at scale 2, as on a HiDPI screen'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter { includeTestsMatching '*.SamplesTest' }
+    systemProperty 'samples.screenshots.dir', 'build/samples-screenshots-hidpi'
+    systemProperty 'samples.screenshots.scale', '2'
+}
+tasks.named('check') { dependsOn 'testHiDpi' }

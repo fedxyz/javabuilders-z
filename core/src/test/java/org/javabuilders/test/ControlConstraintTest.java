@@ -9,9 +9,10 @@ import org.javabuilders.layout.LayoutCell;
 import org.javabuilders.layout.LayoutException;
 import org.javabuilders.layout.Size;
 import org.javabuilders.layout.VAlign;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.javabuilders.layout.ControlConstraint.*;
 
 /**
@@ -20,286 +21,294 @@ import static org.javabuilders.layout.ControlConstraint.*;
  *
  */
 @SuppressWarnings("unused")
-public class ControlConstraintTest {
+class ControlConstraintTest {
 
 	private final String control1="control1";
-	
+
 	@Test
-	public void justName() throws Exception {
+	void justName() throws Exception {
 		ControlConstraint c = new ControlConstraint(control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void rightAligned() throws Exception {
+	void rightAligned() throws Exception {
 		ControlConstraint c = new ControlConstraint(HALIGN_RIGHT + control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.RIGHT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.RIGHT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void centered() throws Exception {
+	void centered() throws Exception {
 		ControlConstraint c = new ControlConstraint(HALIGN_CENTER + control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.CENTER, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.CENTER);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void middle() throws Exception {
+	void middle() throws Exception {
 		ControlConstraint c = new ControlConstraint(VALIGN_MIDDLE + control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.MIDDLE, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.MIDDLE);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void bottom() throws Exception {
+	void bottom() throws Exception {
 		ControlConstraint c = new ControlConstraint(VALIGN_BOTTOM + control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.BOTTOM, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.BOTTOM);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void middleAndCenter() throws Exception {
+	void middleAndCenter() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + HALIGN_CENTER + VALIGN_MIDDLE +  control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.CENTER, c.getHAlign());
-		assertEquals(VAlign.MIDDLE, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.CENTER);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.MIDDLE);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void centerAndMiddle() throws Exception {
+	void centerAndMiddle() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + HALIGN_CENTER + VALIGN_MIDDLE +  control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.CENTER, c.getHAlign());
-		assertEquals(VAlign.MIDDLE, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.CENTER);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.MIDDLE);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void bottomAndCenter() throws Exception {
+	void bottomAndCenter() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + VALIGN_BOTTOM + HALIGN_CENTER +  control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.CENTER, c.getHAlign());
-		assertEquals(VAlign.BOTTOM, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.CENTER);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.BOTTOM);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void centerAndBottom() throws Exception {
+	void centerAndBottom() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + HALIGN_CENTER + VALIGN_BOTTOM +  control1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.CENTER, c.getHAlign());
-		assertEquals(VAlign.BOTTOM, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.CENTER);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.BOTTOM);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
-	
+
+
 	@Test
-	public void nameAndHSpan1() throws Exception {
+	void nameAndHSpan1() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
-	}	
-	
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
+	}
+
 	@Test
-	public void nameAndHSpan2() throws Exception {
+	void nameAndHSpan2() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 2);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(2,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isEqualTo(2);
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void nameAndHSpan1AndVSpan2() throws Exception {
+	void nameAndHSpan1AndVSpan2() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1 + LayoutCell.SPAN_INDICATOR + 2);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(2,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
-	}	
-	
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isEqualTo(2);
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
+	}
+
 	@Test
-	public void nameAndHSpan2AndVSpan2() throws Exception {
+	void nameAndHSpan2AndVSpan2() throws Exception {
 		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 2 + LayoutCell.SPAN_INDICATOR + 2);
 
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(2,c.getHSpan());
-		assertEquals(2,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isEqualTo(2);
+		assertThat(c.getVSpan()).isEqualTo(2);
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void testMinWidth() {
+	void minWidth() {
 		ControlConstraint c = new ControlConstraint("control1<");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.MIN, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.MIN);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void testPrefWidth() {
+	void prefWidth() {
 		ControlConstraint c = new ControlConstraint("control1|");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		
-		assertEquals(Size.PREF, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+
+		assertThat(c.getHSize()).isEqualTo(Size.PREF);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
-	
+
 	@Test
-	public void testMaxWidth() {
+	void maxWidth() {
 		ControlConstraint c = new ControlConstraint("control1>");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		
-		assertEquals(Size.MAX, c.getHSize());
-		assertEquals(Size.DEFAULT, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+
+		assertThat(c.getHSize()).isEqualTo(Size.MAX);
+		assertThat(c.getVSize()).isEqualTo(Size.DEFAULT);
 	}
 
 	@Test
-	public void testMinHeight() {
+	void minHeight() {
 		ControlConstraint c = new ControlConstraint("control1^");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.MIN, c.getVSize());
-	}
-	
-	@Test
-	public void testPrefHeight() {
-		ControlConstraint c = new ControlConstraint("control1-");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.PREF, c.getVSize());
-	}
-	
-	@Test
-	public void testMaxHeight() {
-		ControlConstraint c = new ControlConstraint("control1/");
-		assertEquals(control1,c.getControlName());
-		assertEquals(HAlign.DEFAULT, c.getHAlign());
-		assertEquals(VAlign.DEFAULT, c.getVAlign());
-		assertEquals(1,c.getHSpan());
-		assertEquals(1,c.getVSpan());
-		
-		assertEquals(Size.DEFAULT, c.getHSize());
-		assertEquals(Size.MAX, c.getVSize());
-	}
-	
-	@Test 
-	public void testAllSizeCombination() {
-		ControlConstraint c = new ControlConstraint("control1+2+3=4</");
-		assertEquals(control1,c.getControlName());
-		assertEquals(2,c.getHSpan());
-		assertEquals(3,c.getVSpan());
-		assertEquals(Integer.valueOf(4),c.getSizeGroup());
-		assertEquals(Size.MIN, c.getHSize());
-		assertEquals(Size.MAX, c.getVSize());
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.MIN);
 	}
 
-	
-	@Test(expected=LayoutException.class)
-	public void invalidSpanException() throws Exception {
-		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR);
+	@Test
+	void prefHeight() {
+		ControlConstraint c = new ControlConstraint("control1-");
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.PREF);
 	}
-	
-	@Test(expected=LayoutException.class)
-	public void invalidNumericHSpanException() throws Exception {
-		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + "A");
+
+	@Test
+	void maxHeight() {
+		ControlConstraint c = new ControlConstraint("control1/");
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHAlign()).isEqualTo(HAlign.DEFAULT);
+		assertThat(c.getVAlign()).isEqualTo(VAlign.DEFAULT);
+		assertThat(c.getHSpan()).isOne();
+		assertThat(c.getVSpan()).isOne();
+
+		assertThat(c.getHSize()).isEqualTo(Size.DEFAULT);
+		assertThat(c.getVSize()).isEqualTo(Size.MAX);
 	}
-	
-	@Test(expected=LayoutException.class)
-	public void invalidNumericVSpanException() throws Exception {
-		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1 + LayoutCell.SPAN_INDICATOR + "A");
+
+	@Test
+	void allSizeCombination() {
+		ControlConstraint c = new ControlConstraint("control1+2+3=4</");
+		assertThat(c.getControlName()).isEqualTo(control1);
+		assertThat(c.getHSpan()).isEqualTo(2);
+		assertThat(c.getVSpan()).isEqualTo(3);
+		assertThat(c.getSizeGroup()).isEqualTo(Integer.valueOf(4));
+		assertThat(c.getHSize()).isEqualTo(Size.MIN);
+		assertThat(c.getVSize()).isEqualTo(Size.MAX);
 	}
-	
-	@Test(expected=LayoutException.class)
-	public void invalidNumberOfSpansException() throws Exception {
-		ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1 + LayoutCell.SPAN_INDICATOR + "1" + LayoutCell.SPAN_INDICATOR + 4);
+
+
+	@Test
+	void invalidSpanException() throws Exception {
+		assertThatExceptionOfType(LayoutException.class).isThrownBy(() -> {
+			ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR);
+		});
+	}
+
+	@Test
+	void invalidNumericHSpanException() throws Exception {
+		assertThatExceptionOfType(LayoutException.class).isThrownBy(() -> {
+			ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + "A");
+		});
+	}
+
+	@Test
+	void invalidNumericVSpanException() throws Exception {
+		assertThatExceptionOfType(LayoutException.class).isThrownBy(() -> {
+			ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1 + LayoutCell.SPAN_INDICATOR + "A");
+		});
+	}
+
+	@Test
+	void invalidNumberOfSpansException() throws Exception {
+		assertThatExceptionOfType(LayoutException.class).isThrownBy(() -> {
+			ControlConstraint c = new ControlConstraint("" + control1 + LayoutCell.SPAN_INDICATOR + 1 + LayoutCell.SPAN_INDICATOR + "1" + LayoutCell.SPAN_INDICATOR + 4);
+		});
 	}
 	
 

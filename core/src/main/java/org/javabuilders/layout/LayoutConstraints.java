@@ -25,12 +25,12 @@ public class LayoutConstraints {
 	private final static Logger logger = LoggerFactory.getLogger(LayoutConstraints.class);
 	
 	private String layoutConstraints ="";
-	private List<String> rowConstraints= new ArrayList<String>();
-	private List<String> columnConstraints= new ArrayList<String>();
+	private List<String> rowConstraints= new ArrayList<>();
+	private List<String> columnConstraints= new ArrayList<>();
 
-	private Set<LayoutCell> cells = new LinkedHashSet<LayoutCell>();
-	private Map<Integer,Set<String>> sizeGroups = new HashMap<Integer, Set<String>>();
-	private Map<String,String> additionalControlConstraints = new HashMap<String, String>(); 
+	private Set<LayoutCell> cells = new LinkedHashSet<>();
+	private Map<Integer,Set<String>> sizeGroups = new HashMap<>();
+	private Map<String,String> additionalControlConstraints = new HashMap<>(); 
 	
 	
 	/**
@@ -229,7 +229,7 @@ public class LayoutConstraints {
 		
 		//rearrange all the cell numbers to be properly ordered
 		if (constraints.getCells().size() > 0) {
-			Set<Integer> columns = new TreeSet<Integer>();
+			Set<Integer> columns = new TreeSet<>();
 			for(LayoutCell cell : constraints.getCells()) {
 				columns.add(cell.getColumnIndex());
 			}
@@ -284,7 +284,7 @@ public class LayoutConstraints {
 		constraints.updateSpanForMaxValues(); //run it once again once all the controls have been moved around
 		
 		//remove cells that have no controls in them
-		List<LayoutCell> tobeRemoved = new ArrayList<LayoutCell>();
+		List<LayoutCell> tobeRemoved = new ArrayList<>();
 		for(LayoutCell cell : constraints.getCells()) {
 			if (cell.getControls().size() == 0) {
 				tobeRemoved.add(cell);
@@ -360,7 +360,7 @@ public class LayoutConstraints {
 	}
 	
 	private static void handleColumnConstraintsLine(LayoutConstraints co, String line, String defaultColumnConstraint) {
-		Map<Integer,String> columnConstraints = new TreeMap<Integer, String>();
+		Map<Integer,String> columnConstraints = new TreeMap<>();
 		//find all unique column indexes
 		for(LayoutCell cell : co.getCells()) {
 			//if (!columnConstraints.containsKey(cell.getColumnIndex()) && line.length() > cell.getColumnIndex()) {

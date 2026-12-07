@@ -126,6 +126,8 @@ import org.javabuilders.swing.handler.property.AbstractButtonActionCommandHandle
 import org.javabuilders.swing.handler.property.AbstractButtonTextHandler;
 import org.javabuilders.swing.handler.property.ComponentSizeHandler;
 import org.javabuilders.swing.handler.property.FrameExtendedStateHandler;
+import org.javabuilders.swing.handler.property.FlatLafPropertiesHandler;
+import org.javabuilders.swing.handler.property.WindowIconImageHandler;
 import org.javabuilders.swing.handler.property.JComponentGroupTitleHandler;
 import org.javabuilders.swing.handler.property.JMenuItemAcceleratorHandler;
 import org.javabuilders.swing.handler.property.JTextFieldActionCommandHandler;
@@ -136,8 +138,6 @@ import org.javabuilders.swing.handler.type.ButtonGroupTypeHandler;
 import org.javabuilders.swing.handler.type.ColorAsValueHandler;
 import org.javabuilders.swing.handler.type.ContainerTypeHandler;
 import org.javabuilders.swing.handler.type.DimensionAsValueHandler;
-import org.javabuilders.swing.handler.type.Focus;
-import org.javabuilders.swing.handler.type.FocusFinishProcessor;
 import org.javabuilders.swing.handler.type.JComboBoxFinishProcessor;
 import org.javabuilders.swing.handler.type.JDialogTypeHandler;
 import org.javabuilders.swing.handler.type.JFormattedTextFieldTypeHandler;
@@ -162,10 +162,10 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SwingJavaBuilderConfig.class);
 	
-	private Map<String,Integer> hScrollbars = new HashMap<String, Integer>();
-	private Map<String,Integer> vScrollbars = new HashMap<String, Integer>();
+	private Map<String,Integer> hScrollbars = new HashMap<>();
+	private Map<String,Integer> vScrollbars = new HashMap<>();
 	private Set<IBindingListener<Binding<? extends Object,? extends Object,? extends Object,? extends Object>>> bindingListeners =
-		new LinkedHashSet<IBindingListener<Binding<? extends Object,? extends Object,? extends Object,? extends Object>>>();
+		new LinkedHashSet<>();
 	
 	{
 		hScrollbars.put("always", JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
@@ -195,7 +195,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 				Dialog.class,
 				Frame.class,				
 				Label.class,
-				List.class,
+				java.awt.List.class, // not java.util.List (imported in this file)
 				Panel.class, 
 				Scrollbar.class,
 				ScrollPane.class, 
@@ -258,7 +258,6 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 		//define aliases for Swing layout managers
 		addType(MigLayout.class,CardLayout.class,FlowLayout.class);
 		addType("Action",SwingAction.class);
-		addType(Focus.class);
 		
 		//define metadata about types
 		forType(AbstractButton.class)
@@ -302,7 +301,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 			.typeHandler(TableColumnTypeHandler.getInstance());
 		forType(Window.class).localize(TITLE)
 			.delay(Integer.MAX_VALUE,ComponentSizeHandler.SIZE)
-			.propertyHandler(WindowListenerHandler.getInstance());
+			.propertyHandler(WindowListenerHandler.getInstance(), WindowIconImageHandler.getInstance());
 		forType(JBSeparator.class)
 			.localize(TEXT)
 			.defaultResize(DefaultResize.X_AXIS)
@@ -317,13 +316,13 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 		forType(DefaultComboBoxModel.class)
 			.afterCreationProcessor(new DefaultComboBoxModelHandler());
 		forType(JComponent.class)
-			.localize(TOOL_TIP_TEXT, JComponentGroupTitleHandler.GROUP_TITLE,
+			.localize(TOOL_TIP_TEXT, JComponentGroupTitleHandler.GROUP_TITLE, "placeholderText",
 				JTabbedPaneTypeHandler.TAB_ICON, 
 				JTabbedPaneTypeHandler.TAB_TITLE, 
 				JTabbedPaneTypeHandler.TAB_TOOLTIP)
 			.ignore(JTabbedPaneTypeHandler.TAB_ICON, JTabbedPaneTypeHandler.TAB_TITLE, 
 				JTabbedPaneTypeHandler.TAB_TOOLTIP, JTabbedPaneTypeHandler.TAB_ENABLED)
-			.propertyHandler(JComponentGroupTitleHandler.getInstance());
+			.propertyHandler(JComponentGroupTitleHandler.getInstance(), FlatLafPropertiesHandler.getInstance());
 		forType(JDialog.class)
 			.typeAsMethod(JMenuBar.class, "setJMenuBar")
 			.finishProcessor(JDialogTypeHandler.getInstance())
@@ -441,8 +440,6 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 			.typeHandler(SwingActionHandler.getInstance())
 			.propertyHandler(CommonActionListenerHandler.getInstance(),SwingActionTextHandler.getInstance())
 			.childrenOverride(true).children(0);
-		forType(Focus.class)
-			.finishProcessor(new FocusFinishProcessor());
 		
 		//setStringLiteralControlSuffix("Label"); 
 		setStringLiteralControlPrefix("lbl");
@@ -452,7 +449,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 		//auto-creation of controls
 		PrefixControlDefinition.addReservedPrefix("add"); // to avoid conflict with JPanel.add(JContainer)
 		
-		Map<String,String> buttonDefaults = new HashMap<String, String>();
+		Map<String,String> buttonDefaults = new HashMap<>();
 		buttonDefaults.put("onAction", PrefixControlDefinition.SUFFIX_PASCAL_CASE);
 		buttonDefaults.put("text", PrefixControlDefinition.SUFFIX_LABEL);
 		

@@ -44,7 +44,7 @@ public class JFormattedTextFieldTypeHandler extends AbstractTypeHandler {
 		String formatName = (String)typeDefinition.get(FORMAT);
 		if (formatName != null) {
 			//formats should be global variables to avoid repetition
-			if (formatName.matches(BuilderConfig.GLOBAL_VARIABLE_REGEX)) {
+			if (BuilderConfig.GLOBAL_VARIABLE_PATTERN.matcher(formatName).matches()) {
 				Format format = (Format) config.getGlobalVariable(formatName, Format.class);
 				instance = new JFormattedTextField(format);
 			} else {

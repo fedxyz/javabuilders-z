@@ -1,5 +1,6 @@
 package org.javabuilders;
 
+import java.util.regex.Pattern;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,6 +14,7 @@ import org.javabuilders.util.JBStringUtils;
  * auto-generated via naming conventions, i.e. prefixes
  */
 public class PrefixControlDefinition {
+	private static final Pattern EVENT_NAME_PATTERN = Pattern.compile("on[A-Z]+.*");
 	
 	/**
 	 * Label from suffix, e.g. "btnSaveData" -> "Save Data"
@@ -24,7 +26,7 @@ public class PrefixControlDefinition {
 	 */
 	public static final String SUFFIX_PASCAL_CASE = "${CONTROL_SUFFIX_PASCAL_CASE}";
 	
-	private static Set<String> reservedPrefixes = new HashSet<String>();
+	private static Set<String> reservedPrefixes = new HashSet<>();
 	
 	/**
 	 * Lists a prefix as a reserved keyword, that will make any method names for it
@@ -40,7 +42,7 @@ public class PrefixControlDefinition {
 	}
 	
 	private Class<?> clazz;
-	private Map<String,String> defaults = new HashMap<String, String>();
+	private Map<String,String> defaults = new HashMap<>();
 	
 	/**
 	 * Gets the actual defaults
@@ -63,7 +65,7 @@ public class PrefixControlDefinition {
 					value = value.replace(SUFFIX_PASCAL_CASE, suffixPascal);
 					
 					//special handling for reserved Java keywords on methods
-					if (reservedPrefixes.contains(value) && entry.getKey().matches("on[A-Z]+.*")) {
+					if (reservedPrefixes.contains(value) && EVENT_NAME_PATTERN.matcher(entry.getKey()).matches()) {
 						value = "do" + suffix;
 					}
 					

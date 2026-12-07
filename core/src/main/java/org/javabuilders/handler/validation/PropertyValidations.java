@@ -39,6 +39,10 @@ public class PropertyValidations {
 	private boolean countryCodeTopLevelDomain = false;
 	private String locale = null;
 	private String type = null;
+	private String greaterThan = null;
+	private String greaterOrEqual = null;
+	private String lessThan = null;
+	private String lessOrEqual = null;
 	
 	private String label;
 	
@@ -354,15 +358,64 @@ public class PropertyValidations {
 	/**
 	 * @return The locale instance. if getLocale() is null, returns default Locale
 	 */
+	/**
+	 * @return the property (e.g. "dateFrom.date") this value must be greater than, or null
+	 */
+	public String getGreaterThan() {
+		return greaterThan;
+	}
+	/**
+	 * @param greaterThan the property (e.g. "dateFrom.date") this value must be greater than
+	 */
+	public void setGreaterThan(String greaterThan) {
+		this.greaterThan = greaterThan;
+	}
+	/**
+	 * @return the property (e.g. "dateFrom.date") this value must be greater than or equal to, or null
+	 */
+	public String getGreaterOrEqual() {
+		return greaterOrEqual;
+	}
+	/**
+	 * @param greaterOrEqual the property (e.g. "dateFrom.date") this value must be greater than or equal to
+	 */
+	public void setGreaterOrEqual(String greaterOrEqual) {
+		this.greaterOrEqual = greaterOrEqual;
+	}
+	/**
+	 * @return the property (e.g. "dateTo.date") this value must be less than, or null
+	 */
+	public String getLessThan() {
+		return lessThan;
+	}
+	/**
+	 * @param lessThan the property (e.g. "dateTo.date") this value must be less than
+	 */
+	public void setLessThan(String lessThan) {
+		this.lessThan = lessThan;
+	}
+	/**
+	 * @return the property (e.g. "dateTo.date") this value must be less than or equal to, or null
+	 */
+	public String getLessOrEqual() {
+		return lessOrEqual;
+	}
+	/**
+	 * @param lessOrEqual the property (e.g. "dateTo.date") this value must be less than or equal to
+	 */
+	public void setLessOrEqual(String lessOrEqual) {
+		this.lessOrEqual = lessOrEqual;
+	}
+
 	public Locale getLocaleInstance() {
 		if (getLocale() == null) {
 			return Locale.getDefault();
 		} else {
 			String[] parts = getLocale().split("-");
 			if (parts.length == 1) {
-				return new Locale(parts[0]);
+				return Locale.of(parts[0]);
 			} else {
-				return new Locale(parts[0],parts[1]);
+				return Locale.of(parts[0], parts[1]);
 			}
 		}
 	}

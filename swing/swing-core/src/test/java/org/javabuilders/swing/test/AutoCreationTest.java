@@ -1,6 +1,6 @@
 package org.javabuilders.swing.test;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -21,22 +21,24 @@ import javax.swing.JTree;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.swing.SwingJavaBuilder;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests logic for autocreation of controls based on name
  */
-public class AutoCreationTest {
+class AutoCreationTest {
 
 	@Test
-	public void testPrefixCreation() {
+	void prefixCreation() {
 		
 		String yaml = 
-			"JPanel: \n" +
-			"  - JTextField(name=txtNormal)\n" +
-			"  - MigLayout: |\n" +
-			"      txtNormal txtAuto tglAuto btnAuto cbxAuto rbAuto cmbAuto lstAuto txaAuto tblAuto trAuto \n" +
-			"      sldAuto   prgAuto pwdAuto spnAuto sepAuto ";
+			"""
+			JPanel:\s
+			  - JTextField(name=txtNormal)
+			  - MigLayout: |
+			      txtNormal txtAuto tglAuto btnAuto cbxAuto rbAuto cmbAuto lstAuto txaAuto tblAuto trAuto\s
+			      sldAuto   prgAuto pwdAuto spnAuto sepAuto\s\
+			""";
 		
 		BuildResult r = SwingJavaBuilder.build(this, yaml);
 
@@ -59,13 +61,15 @@ public class AutoCreationTest {
 	}
 
 	@Test
-	public void testEmptyLabelCreation_Issue_121() {
+	void emptyLabelCreationIssue121() {
 		
 		String yaml = 
-			"JPanel: \n" +
-			"  - JTextField(name=txtNormal)\n" +
-			"  - MigLayout: |\n" +
-			"      txtNormal txtAuto tglAuto \"\" \"\"";
+			"""
+			JPanel:\s
+			  - JTextField(name=txtNormal)
+			  - MigLayout: |
+			      txtNormal txtAuto tglAuto "" ""\
+			""";
 		
 		BuildResult r = SwingJavaBuilder.build(this, yaml);
 
@@ -77,17 +81,17 @@ public class AutoCreationTest {
 		
 		//verify text is truly blank
 		JLabel lbl = (JLabel) r.get("lblBlank");
-		assertEquals("",lbl.getText());
+		assertThat(lbl.getText()).isEmpty();
 		
 		lbl = (JLabel) r.get("lblBlank2");
-		assertEquals("",lbl.getText());
+		assertThat(lbl.getText()).isEmpty();
 		
 	}
 
 	
 	private void assertControl(BuildResult r, String name, Class<?> type) {
-		assertNotNull(r.get(name));
-		assertEquals(type,r.get(name).getClass());
+		assertThat(r.get(name)).isNotNull();
+		assertThat(r.get(name).getClass()).isEqualTo(type);
 	}
 	
 	

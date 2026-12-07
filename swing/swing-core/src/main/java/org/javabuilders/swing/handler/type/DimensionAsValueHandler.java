@@ -3,6 +3,7 @@
  */
 package org.javabuilders.swing.handler.type;
 
+import java.util.regex.Pattern;
 import java.awt.Dimension;
 
 import org.javabuilders.BuildException;
@@ -24,6 +25,7 @@ public final class DimensionAsValueHandler implements ITypeAsValueHandler<Dimens
      * DIMENSION_VALUE_REGEX
      */
     private final static String DIMENSION_VALUE_REGEX = "^[0-9]+x{1}[0-9]+$";
+    private final static Pattern DIMENSION_VALUE_PATTERN = Pattern.compile(DIMENSION_VALUE_REGEX);
 
     /**
      * singleton
@@ -50,7 +52,7 @@ public final class DimensionAsValueHandler implements ITypeAsValueHandler<Dimens
     public Dimension getValue(BuildProcess process, Node node, String key, Object inputValue) throws BuildException
     {
         final String dimensionValue = (String) inputValue;
-        if (dimensionValue.matches(DIMENSION_VALUE_REGEX))
+        if (DIMENSION_VALUE_PATTERN.matcher(dimensionValue).matches())
         {
             final String[] widthHeight = dimensionValue.split("x");
             return new Dimension(Integer.valueOf(widthHeight[0]), Integer.valueOf(widthHeight[1]));

@@ -14,7 +14,7 @@ public class ValueDefinition {
 	private boolean isVariableLength = false;
 	private Class<?> type = null;
 	private Object defaultValue = null;
-	private Set<Object> allowedValues = new HashSet<Object>();
+	private Set<Object> allowedValues = new HashSet<>();
 	private String regexPattern = "";
 	private String name;
 	private Class<?>[] relatedTypes = new Class[0];
@@ -117,8 +117,7 @@ public class ValueDefinition {
 			}
 			
 			//check regex
-			if (!valueList.containsKey(value) && getRegexPattern().length() > 0 && value instanceof String) {
-				String stringValue = (String)value;
+			if (!valueList.containsKey(value) && getRegexPattern().length() > 0 && value instanceof String stringValue) {
 				if (!stringValue.matches(getRegexPattern())) {
 					valueList.put(value,null, "Value '%s' failed regex validatoin '%s'",value,getRegexPattern());
 				}

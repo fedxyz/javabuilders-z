@@ -4,6 +4,7 @@
 package org.javabuilders;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -129,7 +130,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return Set of allowed parent types
 	 */
 	public static Set<Class<?>> getAllowedParents(BuilderConfig config, Class<?> classType) {
-		Set<Class<?>> allowed = new HashSet<Class<?>>();
+		Set<Class<?>> allowed = new HashSet<>();
 		
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
@@ -146,7 +147,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return List of required keys
 	 */
 	public static Set<String> getRequiredKeys(BuilderConfig config, Class<?> classType) {
-		Set<String> keys = new HashSet<String>();
+		Set<String> keys = new HashSet<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			keys.addAll(def.getRequiredKeys());
@@ -159,7 +160,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return List of required keys
 	 */
 	public static Set<Class<?>> getRequiredTypes(BuilderConfig config, Class<?> classType) {
-		Set<Class<?>> keys = new HashSet<Class<?>>();
+		Set<Class<?>> keys = new HashSet<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			keys.addAll(def.getRequiredTypes());
@@ -174,7 +175,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return List of defaults
 	 */
 	public static Map<String,Object> getDefaults(BuilderConfig config, Class<?> classType) {
-		Map<String,Object> map = new HashMap<String, Object>();
+		Map<String,Object> map = new HashMap<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			map.putAll(def.getDefaults());
@@ -189,7 +190,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return Set of ignored property names
 	 */
 	public static Set<String> getIgnored(BuilderConfig config, Class<?> classType) {
-		Set<String> ignored = new HashSet<String>();
+		Set<String> ignored = new HashSet<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			ignored.addAll(def.getAllIgnored());
@@ -244,7 +245,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return List of finish processors
 	 */
 	public static List<ITypeHandlerFinishProcessor> getFinishProcessors(BuilderConfig config, Class<?> classType) {
-		List<ITypeHandlerFinishProcessor> list = new LinkedList<ITypeHandlerFinishProcessor>();
+		List<ITypeHandlerFinishProcessor> list = new LinkedList<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			if (def.getFinishProcessor() != null) {
@@ -261,7 +262,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return List of finish processors
 	 */
 	public static List<ITypeHandlerAfterCreationProcessor> getAfterCreationProcessors(BuilderConfig config, Class<?> classType) {
-		List<ITypeHandlerAfterCreationProcessor> list = new LinkedList<ITypeHandlerAfterCreationProcessor>();
+		List<ITypeHandlerAfterCreationProcessor> list = new LinkedList<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs) {
 			if (def.getAfterCreationProcessor() != null) {
@@ -371,7 +372,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 		
 		if (enumClass.isEnum()) {
 			Object[] constants = enumClass.getEnumConstants();
-			final Map<String,Object> values = new HashMap<String, Object>();
+			final Map<String,Object> values = new HashMap<>();
 			final StringBuilder regexBuilder = new StringBuilder();
 			for(Object constant : constants) {
 				//allow both the constant and it's more Java-like version to be used as an alias
@@ -386,7 +387,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 			final String regex = regexBuilder.toString();
 			
 			//create new handler dynamically
-			handler = new ITypeAsValueHandler<Object>() {
+			handler = new ITypeAsValueHandler<>() {
 
 				public String getInputValueSample() {
 					return values.toString();
@@ -556,7 +557,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return Number of children expected
 	 */
 	public static Map<Class<?>,int[]> getChildrenCardinality(BuilderConfig config, Class<?> classType) {
-		Map<Class<?>,int[]> children = new HashMap<Class<?>, int[]>();
+		Map<Class<?>,int[]> children = new HashMap<>();
 		Set<TypeDefinition> defs = config.getTypeDefinitions(classType);
 		for(TypeDefinition def : defs ) {
 			Map<Class<?>,int[]> current = def.getChildrenCardinality();
@@ -592,27 +593,28 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * INSTANCE METHODS
 	 */
 	private Class<?> applicableClass = null;
-	private Set<String> requiredKeys = new HashSet<String>();
-	private Set<Class<?>> requiredTypes = new HashSet<Class<?>>();
-	private Map<Class<?>,Integer> delayedTypes  = new HashMap<Class<?>,Integer>();
-	private Map<String,Integer> delayedProperties = new HashMap<String,Integer>();
-	private Set<String> localizedProperties = new HashSet<String>();
-	private Set<Class<?>> allowedParents = new HashSet<Class<?>>();
-	private Map<String,Object> defaults = new HashMap<String,Object>();
-	private Set<String> ignoredProperties = new HashSet<String>();
+	private Set<String> requiredKeys = new HashSet<>();
+	private Set<Class<?>> requiredTypes = new HashSet<>();
+	private Map<Class<?>,Integer> delayedTypes  = new HashMap<>();
+	private Map<String,Integer> delayedProperties = new HashMap<>();
+	private Set<String> localizedProperties = new HashSet<>();
+	private Set<Class<?>> allowedParents = new HashSet<>();
+	private Map<String,Object> defaults = new HashMap<>();
+	private Set<String> ignoredProperties = new HashSet<>();
 	private DefaultResize defaultResize = DefaultResize.NONE;
-	private Map<Class<?>,Method> typesAsMethods = new HashMap<Class<?>, Method>();
+	private Map<Class<?>,Method> typesAsMethods = new HashMap<>();
 	private ITypeHandlerFinishProcessor finishProcessor;
 	private ITypeHandlerAfterCreationProcessor afterCreationProcessor;
 	private ITypeAsValueHandler<? extends Object> typeAsValueHandler;
 	private ITypeHandler typeHandler;
-	private Map<String,String> propertyAliases = new HashMap<String, String>();
-	private Map<String,Map<String, ? extends Object>> mappedProperties = new HashMap<String, Map<String,? extends Object>>();
-	private Map<String,Object> customProperties = new HashMap<String,Object>();
-	private List<String> propertiesAsList = new ArrayList<String>();
-	private Map<String,Class<?>> propertyConstants = new HashMap<String, Class<?>>();
-	private Map<String,IPropertyHandler> propertyHandlers = new HashMap<String, IPropertyHandler>();
-	private Map<Class<?>,int[]> childrenCardinality = new HashMap<Class<?>, int[]>();
+	private IInstanceFactory<?> instanceFactory;
+	private Map<String,String> propertyAliases = new HashMap<>();
+	private Map<String,Map<String, ? extends Object>> mappedProperties = new HashMap<>();
+	private Map<String,Object> customProperties = new HashMap<>();
+	private List<String> propertiesAsList = new ArrayList<>();
+	private Map<String,Class<?>> propertyConstants = new HashMap<>();
+	private Map<String,IPropertyHandler> propertyHandlers = new HashMap<>();
+	private Map<Class<?>,int[]> childrenCardinality = new HashMap<>();
 	private boolean childrenCardinalityOverride = false;
 	
 	/**
@@ -638,7 +640,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return
 	 */
 	public Set<Class<?>> getRequiredTypes(List<TypeDefinition> defs) {
-		Set<Class<?>> types = new HashSet<Class<?>>();
+		Set<Class<?>> types = new HashSet<>();
 		for(TypeDefinition def : defs) {
 			types.addAll(def.requiredTypes);
 		}
@@ -948,7 +950,7 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @return this
 	 */
 	public TypeDefinition typeAsMethod(Class<?> type, String methodName) {
-		Set<Method> methods = new HashSet<Method>(Arrays.asList(getApplicableClass().getMethods()));
+		Set<Method> methods = new HashSet<>(Arrays.asList(getApplicableClass().getMethods()));
 		methods.addAll(Arrays.asList(getApplicableClass().getDeclaredMethods()));
 		Method target = null;
 		for(Method method : methods) {
@@ -1083,6 +1085,27 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	public ITypeHandler getTypeHandler() {
 		return this.typeHandler;
 	}
+
+	/**
+	 * Creates the instances of this exact type with a factory instead of the no-argument constructor,
+	 * e.g. for components whose constructor needs arguments. See {@link IInstanceFactory}.
+	 * @param factory Instance factory
+	 * @return This
+	 */
+	public TypeDefinition factory(IInstanceFactory<?> factory) {
+		if (factory == null) {
+			throw new NullPointerException("factory cannot be null");
+		}
+		this.instanceFactory = factory;
+		return this;
+	}
+
+	/**
+	 * @return The instance factory of this exact type, or null
+	 */
+	public IInstanceFactory<?> getInstanceFactory() {
+		return instanceFactory;
+	}
 	
 
 	/**
@@ -1200,6 +1223,41 @@ public class TypeDefinition implements IKeyValueConsumer, IApplicable {
 	 * @param property Property name
 	 * @return Property handler if found or null if not
 	 */
+	/**
+	 * @return The localizable properties of this exact type (e.g. "text"), read-only
+	 */
+	public Set<String> getLocalizedProperties() {
+		return Collections.unmodifiableSet(localizedProperties);
+	}
+
+	/**
+	 * @return The custom property handlers of this exact type, by property name, read-only
+	 */
+	public Map<String,IPropertyHandler> getPropertyHandlers() {
+		return Collections.unmodifiableMap(propertyHandlers);
+	}
+
+	/**
+	 * @return The property aliases of this exact type (property name to alias), read-only
+	 */
+	public Map<String,String> getPropertyAliases() {
+		return Collections.unmodifiableMap(propertyAliases);
+	}
+
+	/**
+	 * @return The names of the properties of this exact type that accept a fixed set of values, read-only
+	 */
+	public Set<String> getMappedProperties() {
+		return Collections.unmodifiableSet(mappedProperties.keySet());
+	}
+
+	/**
+	 * @return The properties of this exact type whose values are constants of a class, read-only
+	 */
+	public Map<String,Class<?>> getPropertyConstantsClasses() {
+		return Collections.unmodifiableMap(propertyConstants);
+	}
+
 	public IPropertyHandler getPropertyHandler(String property) {
 		return propertyHandlers.get(property);
 	}

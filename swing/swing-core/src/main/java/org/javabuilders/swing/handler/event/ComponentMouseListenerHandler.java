@@ -3,14 +3,14 @@
  */
 package org.javabuilders.swing.handler.event;
 
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_DOUBLE_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_ENTERED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_EXITED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_PRESSED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_RELEASED;
-import static org.javabuilders.swing.SwingBuilder.ON_MOUSE_RIGHT_CLICKED;
-import static org.javabuilders.swing.SwingBuilder.POPUP_MENU;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_DOUBLE_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_ENTERED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_EXITED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_PRESSED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_RELEASED;
+import static org.javabuilders.swing.SwingJavaBuilder.ON_MOUSE_RIGHT_CLICKED;
+import static org.javabuilders.swing.SwingJavaBuilder.POPUP_MENU;
 
 import java.awt.Component;
 import java.awt.event.MouseEvent;
@@ -139,8 +139,8 @@ public class ComponentMouseListenerHandler extends AbstractPropertyHandler imple
 	private void showPopup(BuildResult result, Component component, MouseEvent e, String popupMenu) {
 		if (popupMenu != null) {
 			Object menu = result.get(popupMenu);
-			if (menu instanceof JPopupMenu) {
-				((JPopupMenu)menu).show(component, e.getX(), e.getY());
+			if (menu instanceof JPopupMenu jPopupMenu) {
+				jPopupMenu.show(component, e.getX(), e.getY());
 			} else {
 				throw new BuildException("Unable to find JPopupMenu corresponding to: {0}",popupMenu);
 			}

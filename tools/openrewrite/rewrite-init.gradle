@@ -1,0 +1,37 @@
+/*
+ * Runs OpenRewrite recipes on the project without adding the plugin to the build.
+ *
+ *   ./gradlew -I tools/openrewrite/rewrite-init.gradle rewriteRun \
+ *       -Precipes=org.openrewrite.staticanalysis.UseDiamondOperator,... [-PincludeTests=true]
+ *       -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+ *
+ * By default only main sources are changed (tests are excluded). Review the diff, run the build and
+ * compare the samples screenshots before committing. rewriteDryRun shows the changes without applying them.
+ *
+ * Versions: the plugin must use a rewrite-bom published on Maven Central (7.41.0 did not, when this was written).
+ */
+initscript {
+    repositories { gradlePluginPortal(); mavenCentral() }
+    dependencies { classpath("org.openrewrite:plugin:7.39.0") }
+}
+rootProject {
+    plugins.apply(org.openrewrite.gradle.RewritePlugin)
+    repositories { mavenCentral() }
+    dependencies {
+        rewrite(platform("org.openrewrite.recipe:rewrite-recipe-bom:3.37.0"))
+        rewrite("org.openrewrite.recipe:rewrite-testing-frameworks")
+        rewrite("org.openrewrite.recipe:rewrite-static-analysis")
+        rewrite("org.openrewrite.recipe:rewrite-migrate-java")
+    }
+    rewrite {
+        def recipes = (project.findProperty('recipes') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
+        if (recipes.isEmpty()) {
+            throw new GradleException("Give the recipes with -Precipes=recipe1,recipe2")
+        }
+        recipes.each { activeRecipe(it) }
+        if (project.findProperty('includeTests') != 'true') {
+            exclusion("**/src/test/**")
+        }
+        exclusion("**/build/**")
+    }
+}

@@ -9,7 +9,6 @@ import java.awt.Window;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowFocusListener;
 import java.awt.event.WindowListener;
-import java.awt.event.WindowStateListener;
 import java.util.List;
 
 import org.javabuilders.BuildException;
@@ -99,11 +98,8 @@ public class WindowListenerHandler extends AbstractPropertyHandler implements IP
 		final Window control = (Window)node.getMainObject();
 
 		if (stateValues != null) {
-			control.addWindowStateListener(new WindowStateListener() {
-				public void windowStateChanged(WindowEvent e) {
-					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), control, stateValues.values(), e);
-				}
-			});
+			control.addWindowStateListener(e ->
+					BuilderUtils.invokeCallerEventMethods(process.getBuildResult(), control, stateValues.values(), e));
 		}
 		
 		//window focus

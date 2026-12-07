@@ -15,14 +15,14 @@ import org.javabuilders.Builder;
  */
 public abstract class AbstractTypeHandler implements ITypeHandler {
 
-	private Set<String> consumedKeys = new HashSet<String>();
+	private Set<String> consumedKeys = new HashSet<>();
 
 	/**
 	 * Constructor
 	 * @param consumedKeys List of consumed keys
 	 */
 	public AbstractTypeHandler(String... consumedKeys) {
-		this(new HashSet<String>(Arrays.asList(consumedKeys)));
+		this(new HashSet<>(Arrays.asList(consumedKeys)));
 	}
 	
 	/**
