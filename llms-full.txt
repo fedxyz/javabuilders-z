@@ -161,6 +161,24 @@ public CustomerDialog(Frame owner, Customer customer) {
   Useful to share one YAML file between several classes.
 - **From a string**: `SwingJavaBuilder.build(this, yamlText)` builds from YAML text instead of a file.
 
+## Development mode: edit the YAML while the application runs
+
+Start the application with the system property `javabuilders.dev.src` pointing to the folder of the `.yml`
+sources:
+
+```
+-Djavabuilders.dev.src=/home/me/project/src/main/resources
+```
+
+Each `.yml` file is then read from that folder (same package path) **every time a window or panel is built**:
+change the file, close and reopen the window, and the new version is used, without restarting the application.
+
+- An absolute path is the simplest. A relative path is resolved from the folder of the compiled classes (with
+  Gradle, `build/classes/java/main`: `../../../../src/main/resources`).
+- The property is read once, at startup.
+- It does not apply to the library's own windows (classes in the `org.javabuilders` packages).
+- Don't use it in production: the files must be in that folder.
+
 ## Testing
 
 A GUI built this way is easy to test: constructing it builds it, and every error in the YAML file
