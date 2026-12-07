@@ -41,7 +41,8 @@ legacy management application with about 200 GUIs, which is modernized together 
 - Most Swing tests need a display (they are skipped or fail when headless; use `xvfb-run` on a server).
 - Tests run with locale `en_US` and default charset ISO-8859-1, to catch dependencies on them.
 - `swing-samples` test: renders every tab of the samples and saves screenshots in
-  `swing/swing-samples/build/samples-screenshots` (and `...-miglayout-next`). Compare them before and after
+  `swing/swing-samples/build/samples-screenshots` (and `...-miglayout-next`, and `...-hidpi` painted at 200% by
+  `testHiDpi`). Compare them before and after
   a change that could affect layouts.
 
 ## Documentation

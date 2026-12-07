@@ -23,3 +23,15 @@ application {
 
     mainClass = "org.javabuilders.swing.samples.SwingSamplesFrame"
 }
+
+// screenshots of the samples painted at 200%, as on a HiDPI screen (build/samples-screenshots-hidpi)
+tasks.register('testHiDpi', Test) {
+    description = 'Renders the samples at scale 2, as on a HiDPI screen'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter { includeTestsMatching '*.SamplesTest' }
+    systemProperty 'samples.screenshots.dir', 'build/samples-screenshots-hidpi'
+    systemProperty 'samples.screenshots.scale', '2'
+}
+tasks.named('check') { dependsOn 'testHiDpi' }
