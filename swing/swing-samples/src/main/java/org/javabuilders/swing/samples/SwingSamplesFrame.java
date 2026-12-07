@@ -26,14 +26,22 @@ import org.javabuilders.util.BuilderUtils;
 @SuppressWarnings({ "unused", "serial" })
 public class SwingSamplesFrame extends JFrame {
 	
-	//common init, used by unit tests as well
-	public static void init() {
+	private static boolean initialized = false;
+
+	//common init, used by unit tests as well: runs once (a global variable can be registered only once)
+	public static synchronized void init() {
+		if (initialized) {
+			return;
+		}
+		initialized = true;
     	try {
 
 			FlatIntelliJLaf.setup();
     		
     		//register global resource bundle
     		SwingJavaBuilder.getConfig().addResourceBundle("org.javabuilders.swing.samples.SwingSamplesResources");
+    		//format of the JFormattedTextField of FormattedInputPanel
+    		SwingJavaBuilder.getConfig().addGlobalVariable("$${date}", new java.text.SimpleDateFormat("dd/MM/yyyy"));
     		
     		//prototypes
     		SwingJavaBuilder.getConfig().prototype("JButton(name=btnEdit, text=Edit, onAction=edit, icon=/org/javabuilders/swing/samples/images/document-open.png)");

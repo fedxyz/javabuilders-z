@@ -1,0 +1,2 @@
+JPanel:
+    - JButton(name=btnSave, text=Save, onAction=save)
