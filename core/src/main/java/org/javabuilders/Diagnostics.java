@@ -24,7 +24,9 @@ import org.slf4j.LoggerFactory;
  * Diagnostics mode: writes to a file every GUI that is built, every build error (also when the application
  * catches it and shows nothing), every exception of an event method and the mistakes the builder accepts in
  * silence (a component missing from the MigLayout, a missing resource key). Meant for a manual test that
- * opens all the GUIs of an application: afterwards, the file lists what went wrong.
+ * opens all the GUIs of an application: afterwards, the file lists what went wrong. At the first build of a file,
+ * the {@link FileCheck} (set by SwingJavaBuilder: the YAML validator) also checks all the files of the
+ * application, also those of the GUIs that the test does not open.
  * <p>
  * Off by default. Turned on, before the first build, by the system property {@value #PROPERTY} or the
  * environment variable {@value #ENVIRONMENT} (the property wins), with the path of the file; or in Java with
@@ -42,7 +44,22 @@ public final class Diagnostics {
 	// a value that looks like a resource key (label.name), not a plain text (Save, Name:)
 	private static final Pattern KEY = Pattern.compile("[A-Za-z0-9_\\-]+(\\.[A-Za-z0-9_\\-]+)+");
 
+	/**
+	 * Checks all the GUI files of the application, once, at the first build of a file
+	 */
+	@FunctionalInterface
+	public interface FileCheck {
+		/**
+		 * @param type the class of the GUI that is being built
+		 * @param fileName its file, relative to the class
+		 * @return true if the files were checked; false to try again at the next build (e.g. a GUI of the library)
+		 */
+		boolean check(Class<?> type, String fileName) throws Exception;
+	}
+
 	private static Path file;
+	private static FileCheck fileCheck;
+	private static boolean checked = false;
 	private static boolean configured = false;
 	private static boolean started = false;
 	private static final Set<String> missingKeys = new HashSet<>();
@@ -67,6 +84,7 @@ public final class Diagnostics {
 		file = path;
 		configured = true;
 		started = false;
+		checked = false;
 		missingKeys.clear();
 		written.clear();
 	}
@@ -91,6 +109,33 @@ public final class Diagnostics {
 	}
 
 	/**
+	 * @param check runs once, at the first build of a file when the diagnostics are on; null for none
+	 */
+	public static synchronized void setFileCheck(FileCheck check) {
+		fileCheck = check;
+	}
+
+	/**
+	 * A problem found by the {@link FileCheck}
+	 * @param where the file, and the place in it
+	 */
+	public static void fileProblem(String where, String message, boolean error) {
+		if (isEnabled()) {
+			write(error ? "YAML ERROR" : "YAML WARNING", where, message, null);
+		}
+	}
+
+	/**
+	 * The end of the {@link FileCheck}
+	 * @param summary what was checked, and how many problems were found
+	 */
+	public static void filesChecked(String summary) {
+		if (isEnabled()) {
+			write("YAML CHECK", summary, null, null);
+		}
+	}
+
+	/**
 	 * Called when a build starts
 	 * @return true if it is a new build (false when build(file) calls buildFromString for the same caller)
 	 */
@@ -100,8 +145,34 @@ public final class Diagnostics {
 		if (top != null && top.caller() == caller) {
 			return false;
 		}
+		if (fileName != null) {
+			checkFiles(caller.getClass(), fileName);
+		}
 		stack.push(new Build(caller, fileName));
 		return true;
+	}
+
+	private static void checkFiles(Class<?> type, String fileName) {
+		FileCheck check;
+		synchronized (Diagnostics.class) {
+			if (checked || fileCheck == null || !isEnabled()) {
+				return;
+			}
+			checked = true;
+			check = fileCheck;
+		}
+		boolean done;
+		try {
+			done = check.check(type, fileName);
+		} catch (Exception | LinkageError ex) {
+			write("YAML CHECK", type.getName() + " (" + fileName + ")", "failed: " + ex, ex);
+			done = true;
+		}
+		if (!done) {
+			synchronized (Diagnostics.class) {
+				checked = false;
+			}
+		}
 	}
 
 	/** Called when a build started by {@link #enter} ends, also with an error */

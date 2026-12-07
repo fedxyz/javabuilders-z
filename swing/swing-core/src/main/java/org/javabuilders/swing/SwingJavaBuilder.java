@@ -9,6 +9,8 @@ import javax.swing.UIManager;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
+import org.javabuilders.Diagnostics;
+import org.javabuilders.swing.verify.YamlValidator;
 import org.javabuilders.util.BuilderUtils;
 import org.javabuilders.util.BuilderUtils.OperatingSystem;
 import org.slf4j.Logger;
@@ -23,6 +25,11 @@ public class SwingJavaBuilder  {
 
 	private static SwingJavaBuilderConfig config = new SwingJavaBuilderConfig();
 	private static final Logger LOG = LoggerFactory.getLogger(SwingJavaBuilder.class);
+
+	static {
+		// with the diagnostics on, the first build of a file also checks all the .yml files of the application
+		Diagnostics.setFileCheck(YamlValidator::checkForDiagnostics);
+	}
 	
 	public final static String VGAP = "vgap";
 	public final static String HGAP = "hgap";

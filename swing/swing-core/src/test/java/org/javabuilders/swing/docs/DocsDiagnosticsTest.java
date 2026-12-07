@@ -8,7 +8,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.List;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 import java.util.ListResourceBundle;
 import java.util.ResourceBundle;
 
@@ -21,6 +25,7 @@ import org.javabuilders.Builder;
 import org.javabuilders.Diagnostics;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.docs.examples.HelloPanel;
+import org.javabuilders.swing.verify.YamlValidator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -176,6 +181,62 @@ public class DocsDiagnosticsTest {
 		build(new Orders(), yaml, new Texts());
 		assertThat(lines()).filteredOn(line -> line.contains("MISSING KEY")).singleElement().asString()
 			.endsWith(" MISSING KEY " + Orders.class.getName() + " (Orders.yml): button.print");
+	}
+
+	@Test
+	void allTheFilesAreCheckedAtTheFirstBuild() throws IOException {
+		new HelloPanel();
+		new HelloPanel();
+		List<String> lines = lines();
+		// the folder of HelloPanel.yml (here the test resources), with a file that has a mistake
+		assertThat(lines).filteredOn(line -> line.contains(" YAML CHECK ")).singleElement().asString()
+			.matches(".* YAML CHECK file:.*/resources/test/: \\d+ files, \\d+ errors, \\d+ warnings");
+		assertThat(lines).anyMatch(line -> line.endsWith(
+				" YAML ERROR com/example/verify/BrokenPanel.yml [JPanel > JButton(btnSave)]: onAction: no method \"save\" in BrokenPanel"));
+		assertThat(lines.indexOf(lines.stream().filter(line -> line.contains(" YAML CHECK ")).findFirst().get()))
+			.as("before the first build").isLessThan(lines.indexOf(lines.stream().filter(line -> line.contains(" OK ")).findFirst().get()));
+	}
+
+	@Test
+	void theFilesInAJarAreChecked() throws Exception {
+		// an application in a jar: HelloPanel and its file, and a file with a mistake
+		Path jar = folder.resolve("app.jar");
+		String dir = HelloPanel.class.getPackageName().replace('.', '/') + "/";
+		try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
+			out.putNextEntry(new JarEntry(dir + "HelloPanel.class"));
+			out.write(HelloPanel.class.getResourceAsStream("HelloPanel.class").readAllBytes());
+			out.putNextEntry(new JarEntry(dir + "HelloPanel.yml"));
+			out.write(HelloPanel.class.getResourceAsStream("HelloPanel.yml").readAllBytes());
+			out.putNextEntry(new JarEntry("com/example/Wrong.yml"));
+			out.write("JPanel:\n    - JButton(name=btnSave, txet=Save)\n".getBytes(StandardCharsets.UTF_8));
+		}
+		try (URLClassLoader app = new URLClassLoader(new URL[] {jar.toUri().toURL()}, ClassLoader.getPlatformClassLoader())) {
+			Class<?> panel = Class.forName(HelloPanel.class.getName(), false, app);
+			assertThat(YamlValidator.checkForDiagnostics(panel, "HelloPanel.yml")).isTrue();
+		}
+		assertThat(lines()).anyMatch(line -> line.contains(" YAML ERROR com/example/Wrong.yml") && line.contains("txet"));
+		assertThat(lines()).anyMatch(line -> line.matches(".* YAML CHECK jar:file:.*app.jar!/: 2 files, 1 errors, 0 warnings"));
+	}
+
+	@Test
+	void withTheDevSourceFolderItsFilesAreChecked() throws Exception {
+		Path source = Files.createDirectories(folder.resolve("src/com/example"));
+		Files.writeString(source.resolve("Wrong.yml"), "JPanel:\n    - JButton(name=btnSave, txet=Save)\n");
+		org.javabuilders.BuilderConfig.setDevSourceFolder(folder.resolve("src").toString());
+		try {
+			assertThat(YamlValidator.checkForDiagnostics(HelloPanel.class, "HelloPanel.yml")).isTrue();
+		} finally {
+			org.javabuilders.BuilderConfig.setDevSourceFolder(null);
+		}
+		assertThat(lines()).anyMatch(line -> line.contains(" YAML ERROR com/example/Wrong.yml"));
+		assertThat(lines()).anyMatch(line -> line.endsWith("/src/: 1 files, 1 errors, 0 warnings"));
+	}
+
+	@Test
+	void theFilesOfTheLibraryDoNotStartTheCheck() throws Exception {
+		assertThat(YamlValidator.checkForDiagnostics(org.javabuilders.swing.handler.event.background.BackgroundDialog.class, "BackgroundDialog.yml"))
+			.as("try again at the next build").isFalse();
+		assertThat(lines()).noneMatch(line -> line.contains(" YAML "));
 	}
 
 	@Test

@@ -2,6 +2,11 @@ package org.javabuilders.swing.verify;
 
 import java.awt.Component;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +28,7 @@ import org.javabuilders.BuildProcess;
 import org.javabuilders.Builder;
 import org.javabuilders.BuilderConfig;
 import org.javabuilders.BuilderPreProcessor;
+import org.javabuilders.Diagnostics;
 import org.javabuilders.IKeyValueConsumer;
 import org.javabuilders.InvalidTypeException;
 import org.javabuilders.NamedObjectProperty;
@@ -129,6 +135,66 @@ public class YamlValidator {
 					validate(yaml, relative, controller)));
 		}
 		return results;
+	}
+
+	/**
+	 * The {@link Diagnostics.FileCheck}: checks all the .yml files where the file of the given GUI is (the folder or
+	 * jar of its class; with {@code -Djavabuilders.dev.src}, the source folder) and writes the problems to the
+	 * diagnostics. The GUIs of the library itself are skipped.
+	 * @return false for a GUI of the library or a file that is not found, to try again at the next build
+	 */
+	public static boolean checkForDiagnostics(Class<?> type, String fileName) throws IOException, URISyntaxException {
+		URI location = codeSource(type);
+		if (location == null || location.equals(codeSource(SwingJavaBuilder.class)) || location.equals(codeSource(Builder.class))) {
+			return false;
+		}
+		String devSource = BuilderConfig.getDevSourceFolder();
+		if (devSource != null) {
+			return check(Path.of(location.resolve(devSource + "/")), type);
+		}
+		URL url = type.getResource(fileName);
+		if (url == null) {
+			return false;
+		}
+		String name = url.toString();
+		int depth = (type.getPackageName().isEmpty() ? 0 : type.getPackageName().split("\\.").length)
+				+ fileName.split("/").length;
+		if (name.startsWith("jar:") && name.contains("!/")) {
+			Path jar = Path.of(new URI(name.substring("jar:".length(), name.indexOf("!/"))));
+			try (FileSystem files = FileSystems.newFileSystem(jar)) {
+				return check(files.getPath("/"), type);
+			}
+		}
+		Path root = Path.of(url.toURI());
+		for (int i = 0; i < depth; i++) {
+			root = root.getParent();
+		}
+		return check(root, type);
+	}
+
+	private static URI codeSource(Class<?> type) throws URISyntaxException {
+		java.security.CodeSource source = type.getProtectionDomain().getCodeSource();
+		return source == null || source.getLocation() == null ? null : source.getLocation().toURI();
+	}
+
+	private static boolean check(Path root, Class<?> type) throws IOException {
+		List<FileResult> results = new YamlValidator().validateFolder(root, type.getClassLoader());
+		int errors = 0;
+		int warnings = 0;
+		for (FileResult result : results) {
+			for (Problem problem : result.problems()) {
+				boolean error = problem.severity() == Severity.ERROR;
+				Diagnostics.fileProblem(result.file() + (problem.where().isEmpty() ? "" : " [" + problem.where() + "]"),
+						problem.message(), error);
+				if (error) {
+					errors++;
+				} else {
+					warnings++;
+				}
+			}
+		}
+		Diagnostics.filesChecked(root.toUri() + ": " + results.size() + " files, " + errors + " errors, " + warnings + " warnings");
+		return true;
 	}
 
 	/**
