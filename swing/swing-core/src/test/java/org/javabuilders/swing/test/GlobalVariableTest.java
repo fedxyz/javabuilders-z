@@ -30,4 +30,38 @@ class GlobalVariableTest {
 			.isThrownBy(() -> SwingJavaBuilder.getConfig().addGlobalVariable("dateFormat", "x"))
 			.withMessageContaining("is not a valid global variable");
 	}
+
+	/** A component with an overloaded setter: getMethods() returns the two in no particular order */
+	public static class OverloadedPanel extends javax.swing.JPanel {
+		private Object value;
+
+		public void setValue(String... texts) {
+			value = texts;
+		}
+
+		public void setValue(java.text.DateFormat... formats) {
+			value = formats;
+		}
+
+		public Object getValue() {
+			return value;
+		}
+	}
+
+	@Test
+	void overloadedSetterUsesTheOneThatAcceptsTheValue() {
+		String[] texts = { "a" };
+		java.text.DateFormat[] formats = { new java.text.SimpleDateFormat("dd/MM/yyyy") };
+		SwingJavaBuilder.getConfig().addGlobalVariable("$${globalVariableTestTexts}", texts);
+		SwingJavaBuilder.getConfig().addGlobalVariable("$${globalVariableTestFormats}", formats);
+		if (!SwingJavaBuilder.getConfig().getTypeAliases().containsKey("OverloadedPanel")) {
+			SwingJavaBuilder.getConfig().addType(OverloadedPanel.class);
+		}
+
+		for (Object[] c : new Object[][] { { "$${globalVariableTestTexts}", texts }, { "$${globalVariableTestFormats}", formats } }) {
+			OverloadedPanel panel = (OverloadedPanel) org.javabuilders.Builder.buildFromString(SwingJavaBuilder.getConfig(),
+					this, "JPanel:\n    - OverloadedPanel(name=p, value=" + c[0] + ")\n").get("p");
+			assertThat(panel.getValue()).isSameAs(c[1]);
+		}
+	}
 }
