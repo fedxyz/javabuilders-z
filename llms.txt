@@ -20,6 +20,7 @@ the page for the task. All pages in one file: [llms-full.txt](llms-full.txt).
 - [Validation](docs/validation.md): validate: section, all keys, comparing two fields, messages, custom validators
 - [Internationalization](docs/i18n.md): resource bundles, localizable properties, missing keys
 - [Background tasks](docs/background-tasks.md): @DoInBackground, progress dialog, cancel, threading rules
+- [HiDPI screens](docs/hidpi.md): Java scale (sun.java2d.uiScale, GDK_SCALE, JAVA_TOOL_OPTIONS) vs FlatLaf scale (flatlaf.uiScale, bigger default font), how they combine with MigLayout 3.7.1 and 11, measured values
 - [Extending](docs/extending.md): addType, components with constructor arguments (existing field, factory), custom properties, processors, build listeners
 - [Errors](docs/errors.md): build error messages with causes and fixes, silent mistakes
 
