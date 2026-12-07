@@ -4,7 +4,6 @@ JPanel:
     - JScrollPane(name=scroll1): JTextArea(name=source, editable=false, font=Monospaced)
     - JButton(name=btnDelete, text=Delete, onAction=[$confirm,delete])
     - JButton(name=okButton, text=OK, onAction=[$validate,save,finishSave])
-    - JButton(name=cancelButton, text=Cancel)
     - MigLayout:  |
         [pref]             [grow]         [right]             [grow]          [pref]
         sepName+*
