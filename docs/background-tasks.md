@@ -1,7 +1,9 @@
 # Background tasks
 
 A method annotated with `@DoInBackground` runs on a background thread (a `SwingWorker`) when an event calls
-it, so the GUI stays responsive. By default a modal dialog shows the progress.
+it, so the GUI stays responsive. By default a modal dialog shows the progress. The dialog belongs to the window
+of the component that started the task (also through a menu): it stays above that window, and a tiling window
+manager such as i3 shows it floating.
 
 ```yaml
 - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
