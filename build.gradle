@@ -3,7 +3,7 @@ subprojects {
   // Same group as the jitpack coordinates of the modules (com.github.User.Repo), so that
   // jars published locally with publishToMavenLocal replace the jitpack ones without other changes.
   project.group = 'com.github.fedxyz.javabuilders-z'
-  project.version = '2.0.0'
+  project.version = '2.1.0-SNAPSHOT'
 
   ext {
     slf4jVersion = '2.0.20'
