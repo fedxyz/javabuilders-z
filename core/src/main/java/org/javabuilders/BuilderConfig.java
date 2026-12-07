@@ -14,6 +14,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -507,11 +509,26 @@ public class BuilderConfig {
 	}
 	
 	/**
-	 * Add a global resource bundle
+	 * Add a global resource bundle. If the class loader of the library does not find it, the context class
+	 * loader of the thread is tried (e.g. an application loaded by a tool, as the YAML validator does)
 	 * @param resourceBundleName Bundle name
 	 */
 	public void addResourceBundle(String resourceBundleName) {
-		getResourceBundles().add(ResourceBundle.getBundle(resourceBundleName));
+		ResourceBundle bundle;
+		try {
+			bundle = ResourceBundle.getBundle(resourceBundleName);
+		} catch (MissingResourceException ex) {
+			ClassLoader context = Thread.currentThread().getContextClassLoader();
+			if (context == null || context == BuilderConfig.class.getClassLoader()) {
+				throw ex;
+			}
+			try {
+				bundle = ResourceBundle.getBundle(resourceBundleName, Locale.getDefault(), context);
+			} catch (MissingResourceException again) {
+				throw ex;
+			}
+		}
+		getResourceBundles().add(bundle);
 	}
 
 	/**

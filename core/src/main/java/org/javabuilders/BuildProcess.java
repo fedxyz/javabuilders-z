@@ -26,6 +26,8 @@ public class BuildProcess {
 	private BuilderConfig config = null;
 	
 	private Object document = null;
+
+	private Class<?> callerClass = null;
 	
 
 	/**
@@ -54,6 +56,22 @@ public class BuildProcess {
 	}
 	
 	
+	/**
+	 * @return The class whose fields and hierarchy define types by name: the class of the caller, unless set
+	 */
+	public Class<?> getCallerClass() {
+		return callerClass != null ? callerClass : getCaller().getClass();
+	}
+
+	/**
+	 * For checks without an instance of the caller (YamlValidator): the class whose fields and hierarchy define
+	 * types by name
+	 * @param callerClass The class of the controller
+	 */
+	public void setCallerClass(Class<?> callerClass) {
+		this.callerClass = callerClass;
+	}
+
 	/**
 	 * Returns an object from the build, as identified by the requested Id.
 	 * Logic to map an object to id is builder-specific.
