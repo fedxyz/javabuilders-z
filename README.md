@@ -1,10 +1,10 @@
-# Notice
+# javabuilders-z
 
-This is a fork of the original [Javabuilders](https://github.com/jacek99/javabuilders) project.
+A fork of the original [Javabuilders](https://github.com/jacek99/javabuilders) project, for Swing only: it builds
+Swing GUIs from YAML files.
 
-I am not going to maitain or add new features to it, I just tried to fix the `illegal reflective access`
-problems related to jdk9 module system. It seems to work right now without any warning but I can't say for sure because
-the project use reflection a lot.
+I maintain it for my own projects: it evolves with their needs, with no promise of support or new features
+for other uses. It is published in case it is useful to others. See [CHANGELOG.md](CHANGELOG.md) for the changes.
 
 ## Gradle
 

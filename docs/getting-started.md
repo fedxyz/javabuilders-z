@@ -241,8 +241,8 @@ the field is unknown: the error ends with `(no controller class: its fields are 
 Some problems appear only when building, e.g. a value that cannot be converted to the type of its property: the
 validator does not replace opening the GUIs.
 
-From the command line, with [JBang](https://www.jbang.dev/) and the library in the local Maven repository
-(`./gradlew publishToMavenLocal`):
+From the command line, with [JBang](https://www.jbang.dev/). The script uses the released library from jitpack;
+to try a local build, publish it (`./gradlew publishToMavenLocal`) and set its version in the `//DEPS` line:
 
 ```
 jbang tools/yaml-validator/ValidateYaml.java \
