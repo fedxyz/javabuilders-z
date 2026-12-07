@@ -40,3 +40,10 @@ tasks.register('generateDocsReference', JavaExec) {
 tasks.named('check') {
     dependsOn rootProject.tasks.named('checkDocs')
 }
+
+dependencies {
+    // only to check the FlatLaf client property names in the tests: the library does not depend on FlatLaf
+    testImplementation "com.formdev:flatlaf:3.8"
+    // only to check that the SwingX date picker works with binding and validation
+    testImplementation "org.swinglabs.swingx:swingx-core:1.6.5-1"
+}

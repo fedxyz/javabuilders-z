@@ -126,6 +126,7 @@ import org.javabuilders.swing.handler.property.AbstractButtonActionCommandHandle
 import org.javabuilders.swing.handler.property.AbstractButtonTextHandler;
 import org.javabuilders.swing.handler.property.ComponentSizeHandler;
 import org.javabuilders.swing.handler.property.FrameExtendedStateHandler;
+import org.javabuilders.swing.handler.property.FlatLafPropertiesHandler;
 import org.javabuilders.swing.handler.property.JComponentGroupTitleHandler;
 import org.javabuilders.swing.handler.property.JMenuItemAcceleratorHandler;
 import org.javabuilders.swing.handler.property.JTextFieldActionCommandHandler;
@@ -314,13 +315,13 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 		forType(DefaultComboBoxModel.class)
 			.afterCreationProcessor(new DefaultComboBoxModelHandler());
 		forType(JComponent.class)
-			.localize(TOOL_TIP_TEXT, JComponentGroupTitleHandler.GROUP_TITLE,
+			.localize(TOOL_TIP_TEXT, JComponentGroupTitleHandler.GROUP_TITLE, "placeholderText",
 				JTabbedPaneTypeHandler.TAB_ICON, 
 				JTabbedPaneTypeHandler.TAB_TITLE, 
 				JTabbedPaneTypeHandler.TAB_TOOLTIP)
 			.ignore(JTabbedPaneTypeHandler.TAB_ICON, JTabbedPaneTypeHandler.TAB_TITLE, 
 				JTabbedPaneTypeHandler.TAB_TOOLTIP, JTabbedPaneTypeHandler.TAB_ENABLED)
-			.propertyHandler(JComponentGroupTitleHandler.getInstance());
+			.propertyHandler(JComponentGroupTitleHandler.getInstance(), FlatLafPropertiesHandler.getInstance());
 		forType(JDialog.class)
 			.typeAsMethod(JMenuBar.class, "setJMenuBar")
 			.finishProcessor(JDialogTypeHandler.getInstance())

@@ -195,6 +195,29 @@ public class PropertyUtils {
 		return setter;
 	}
 
+	/**
+	 * Finds the setter that accepts a value, also when the setter is overloaded (e.g. setFormats(String...) and
+	 * setFormats(DateFormat...)): getMethods() returns them in no particular order.
+	 * @param instance Object instance
+	 * @param propertyName Property name
+	 * @param value The value to set
+	 * @return the setter, or null if none accepts the value
+	 */
+	public static Method getSetterFor(Object instance, String propertyName, Object value) {
+		if (instance == null || value == null) {
+			return null;
+		}
+		String name = getSetterName(propertyName);
+		for (Method m : instance.getClass().getMethods()) {
+			if (m.getName().equals(name) && m.getParameterTypes().length == 1
+					&& org.apache.commons.lang3.ClassUtils.isAssignable(value.getClass(), m.getParameterTypes()[0], true)
+					&& m.trySetAccessible()) {
+				return m;
+			}
+		}
+		return null;
+	}
+
 	//gets list of setter methods
 	private static Method getGetter(Object instance, String methodName) {
 		
