@@ -477,6 +477,9 @@ public class BuilderUtils {
 				}
 
 			} catch (Exception ex) {
+				Throwable cause = ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null
+						? ex.getCause() : ex;
+				org.javabuilders.Diagnostics.eventFailed(result.getCaller(), method.getMethod().getName(), cause);
 				throw new BuildException(ex, "Failed to invoke method: {0}. {1}", method.getMethod().getName(), ex.getMessage());
 			}
 		}
