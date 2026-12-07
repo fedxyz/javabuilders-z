@@ -14,8 +14,9 @@ legacy management application with about 200 GUIs, which is modernized together 
   existing `.yml` files and controllers must keep working unchanged.
 - New features are additions (new keys, classes, methods). A fix that changes visible behavior is a
   decision for the maintainer: ask first.
-- MigLayout stays on 3.7.1 (newer versions change the default gaps); the tests also run with MigLayout
-  11 (`testMigLayoutNext`) to stay ready.
+- MigLayout is 11.4.3, not 11.5.x: 11.5.0-11.5.2 cut components with a visual padding (FlatLaf) in panels with
+  a border (mikaelgrev/miglayout#123). The tests also run with a newer version (`testMigLayoutNext`). The library
+  never changes the MigLayout defaults (e.g. visual padding): that is a choice of the application.
 
 ## Modules
 

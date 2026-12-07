@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Checks docs/hidpi.md: each case runs HiDpiProbe in a new JVM, since the Java scale is read when AWT starts.
- * The test runs with MigLayout 3.7.1 (test) and 11 (testMigLayoutNext).
+ * The library uses MigLayout 11, which follows the FlatLaf scale.
  */
 class DocsHiDpiTest {
 
@@ -27,7 +27,6 @@ class DocsHiDpiTest {
 	}
 
 	private static final boolean LINUX = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("linux");
-	private static final boolean MIGLAYOUT_NEXT = System.getProperty("java.class.path").contains("miglayout-core");
 
 	@BeforeEach
 	void needsDisplay() {
@@ -108,13 +107,8 @@ class DocsHiDpiTest {
 		assertThat(flat.flatLafScale()).isEqualTo(1.5);
 		assertThat(flat.font()).as("bigger fonts").isGreaterThan(normal.font());
 		assertThat(flat.buttonHeight()).as("bigger components painted by FlatLaf").isGreaterThan(normal.buttonHeight());
-		if (MIGLAYOUT_NEXT) {
-			assertThat(flat.field()).as("MigLayout 11 scales the column").isEqualTo(300);
-			assertThat(flat.gap()).isEqualTo(normal.gap() * 3 / 2);
-		} else {
-			assertThat(flat.field()).as("MigLayout 3.7.1 keeps the column").isEqualTo(200);
-			assertThat(flat.gap()).isEqualTo(normal.gap());
-		}
+		assertThat(flat.field()).as("MigLayout scales the column").isEqualTo(300);
+		assertThat(flat.gap()).isEqualTo(normal.gap() * 3 / 2);
 	}
 
 	@Test
@@ -131,12 +125,7 @@ class DocsHiDpiTest {
 
 		assertThat(big.font()).isEqualTo(20);
 		assertThat(big.buttonHeight()).isGreaterThan(normal.buttonHeight());
-		if (MIGLAYOUT_NEXT) {
-			assertThat(big.field()).as("MigLayout 11 widens the column, less than the font").isEqualTo(250);
-			assertThat(big.gap()).isGreaterThan(normal.gap());
-		} else {
-			assertThat(big.field()).as("MigLayout 3.7.1 keeps the column").isEqualTo(200);
-			assertThat(big.gap()).isEqualTo(normal.gap());
-		}
+		assertThat(big.field()).as("MigLayout widens the column, less than the font").isEqualTo(250);
+		assertThat(big.gap()).isGreaterThan(normal.gap());
 	}
 }

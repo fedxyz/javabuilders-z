@@ -174,6 +174,44 @@ The standard MigLayout constraints can also be given as properties:
         - txtName: growx
 ```
 
+## Visual padding
+
+Some look and feels paint a component smaller than its bounds. FlatLaf leaves an invisible border around text
+fields, buttons, combo boxes and similar for the focus ring: `Component.focusWidth`, 2 pixels in the IntelliJ
+themes and 0 in FlatLightLaf. FlatLaf passes this border (the *visual padding*) to MigLayout, which then measures
+insets and gaps from the **visible** edges, so the components are closer than their bounds suggest:
+
+```yaml
+- MigLayout: |
+    txtFirst
+    txtSecond
+```
+
+| FlatIntelliJLaf (field 28 high) | first field at | second field at |
+|---|---|---|
+| visual padding (MigLayout default) | y 4 | y 34 |
+| no visual padding | y 6 | y 40 |
+
+The library keeps the MigLayout default; turning it off is a choice of the application, which lays out by the
+bounds as MigLayout 3.7.1 did (the version used by this library before 2.0):
+
+- in one layout, with the layout constraint `novisualpadding`:
+
+  ```yaml
+  - MigLayout: |
+      [[novisualpadding]]
+      txtFirst
+      txtSecond
+  ```
+
+- in the whole application, before building the GUIs:
+
+  ```java
+  net.miginfocom.swing.SwingComponentWrapper.setVisualPaddingEnabled(false);
+  ```
+
+Without a focus width (FlatLightLaf) there is no visual padding, and turning it off changes nothing.
+
 ## CardLayout
 
 The children listed in the value are the cards, named after the components:

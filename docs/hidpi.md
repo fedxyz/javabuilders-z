@@ -2,7 +2,7 @@
 
 On a screen scaled over 100% (e.g. 150% or 200%) a GUI can be enlarged in two different ways: by **Java** or by
 **FlatLaf**. They are not the same thing, and they combine differently with MigLayout. This page shows what each
-one does; the values are measured by `DocsHiDpiTest` (with FlatLaf and with MigLayout 3.7.1 and 11).
+one does; the values are measured by `DocsHiDpiTest` (with FlatLaf and MigLayout 11).
 
 ## The Java scale
 
@@ -31,9 +31,8 @@ FlatLaf can enlarge the GUI by itself, with `-Dflatlaf.uiScale=1.5` or with a bi
 
 - Java still paints at scale 1: FlatLaf makes the **fonts** and the components it paints bigger (e.g. the
   height of the buttons); fractions like `1.5` work, on Linux too;
-- the sizes written in pixels by the application are **not** enlarged by FlatLaf: with MigLayout 3.7.1 a column
-  `[200]` and the gaps stay as they are, so fixed-width fields look narrow next to the bigger texts.
-  MigLayout 11 enlarges them too (see below);
+- MigLayout follows the FlatLaf scale: a column `[200]` and the gaps grow with it (see below), so fixed-width
+  fields stay in proportion with the bigger texts;
 - set together with the Java scale, the two **multiply** (Java 2 x FlatLaf 1.5 = 3): don't use a FlatLaf scale
   or larger fonts to make up for a HiDPI screen, Java already does it.
 
@@ -41,16 +40,16 @@ FlatLaf can enlarge the GUI by itself, with `-Dflatlaf.uiScale=1.5` or with a bi
 
 A text field in a MigLayout column `[200]`, next to a button (logical pixels):
 
-| Setting | MigLayout 3.7.1 | MigLayout 11 |
-|---|---|---|
-| none | field 200 | field 200 |
-| Java scale 2 (`-Dsun.java2d.uiScale=2`) | field 200 (400 on the screen), everything in proportion | the same |
-| `-Dflatlaf.uiScale=1.5` | field **200**, same gaps; bigger font and button | field **300**, gaps x1.5 |
-| default font 20 instead of 13 | field **200**, same gaps; bigger font and button | field **250**, bigger gaps |
+| Setting | Result |
+|---|---|
+| none | field 200 |
+| Java scale 2 (`-Dsun.java2d.uiScale=2`) | field 200 (400 on the screen), everything in proportion |
+| `-Dflatlaf.uiScale=1.5` | field **300**, gaps x1.5, bigger font and button |
+| default font 20 instead of 13 | field **250**, bigger gaps, bigger font and button |
 
-With the Java scale the MigLayout version makes no difference. MigLayout 11 follows the FlatLaf scale and, less
-than proportionally, the size of the font: this matters for an application with a "large fonts" option.
-The library uses MigLayout 3.7.1, because newer versions change the default gaps of existing layouts.
+MigLayout follows the FlatLaf scale and, less than proportionally, the size of the font: this matters for an
+application with a "large fonts" option. Versions of this library before 2.0 used MigLayout 3.7.1, which kept
+the column at 200 and the gaps unchanged in both cases.
 
 ## Setting the scale without changing the application
 
