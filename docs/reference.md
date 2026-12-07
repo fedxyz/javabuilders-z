@@ -106,6 +106,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 
 `java.awt.Window`
 
+- Custom properties: `iconImage`
 - Events: `onStateChanged`, `onWindowActivated`, `onWindowClosed`, `onWindowClosing`, `onWindowDeactivated`, `onWindowDeiconified`, `onWindowFocus`, `onWindowFocusLost`, `onWindowIconified`, `onWindowOpened`
 - Localizable (value can be a resource key): `title`
 

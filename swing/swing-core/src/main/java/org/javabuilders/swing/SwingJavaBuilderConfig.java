@@ -127,6 +127,7 @@ import org.javabuilders.swing.handler.property.AbstractButtonTextHandler;
 import org.javabuilders.swing.handler.property.ComponentSizeHandler;
 import org.javabuilders.swing.handler.property.FrameExtendedStateHandler;
 import org.javabuilders.swing.handler.property.FlatLafPropertiesHandler;
+import org.javabuilders.swing.handler.property.WindowIconImageHandler;
 import org.javabuilders.swing.handler.property.JComponentGroupTitleHandler;
 import org.javabuilders.swing.handler.property.JMenuItemAcceleratorHandler;
 import org.javabuilders.swing.handler.property.JTextFieldActionCommandHandler;
@@ -300,7 +301,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 			.typeHandler(TableColumnTypeHandler.getInstance());
 		forType(Window.class).localize(TITLE)
 			.delay(Integer.MAX_VALUE,ComponentSizeHandler.SIZE)
-			.propertyHandler(WindowListenerHandler.getInstance());
+			.propertyHandler(WindowListenerHandler.getInstance(), WindowIconImageHandler.getInstance());
 		forType(JBSeparator.class)
 			.localize(TEXT)
 			.defaultResize(DefaultResize.X_AXIS)

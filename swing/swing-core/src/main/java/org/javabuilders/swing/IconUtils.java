@@ -1,11 +1,12 @@
 package org.javabuilders.swing;
 
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildProcess;
 import org.javabuilders.Node;
+import org.javabuilders.util.BuilderUtils;
+import org.javabuilders.util.ImageLoader;
 
 /**
  * General utilities for dealing with Icon objects
@@ -32,9 +33,9 @@ public class IconUtils {
 	 * @return Icon
 	 */
 	public static Icon getIcon(BuildProcess result, String path) throws BuildException {
-		java.net.URL imgURL = result.getCaller().getClass().getResource(path);
+		java.net.URL imgURL = BuilderUtils.getResourceURL(result, path);
 	    if (imgURL != null) {
-	        return new ImageIcon(imgURL);
+	        return ImageLoader.loadIcon(imgURL);
 	    } else {
 	    	throw new BuildException("Unable to find Icon defined by path: " + path);
 	    }

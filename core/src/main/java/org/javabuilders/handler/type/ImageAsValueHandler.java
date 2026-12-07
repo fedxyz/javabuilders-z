@@ -12,6 +12,7 @@ import org.javabuilders.BuildProcess;
 import org.javabuilders.Node;
 import org.javabuilders.handler.ITypeAsValueHandler;
 import org.javabuilders.util.BuilderUtils;
+import org.javabuilders.util.ImageLoader;
 
 /**
  * Handles Image objects in a fashion similar to Icon
@@ -51,6 +52,9 @@ public class ImageAsValueHandler implements ITypeAsValueHandler<Image> {
 		URL imgURL = BuilderUtils.getResourceURL(process, path); 
 	    if (imgURL != null) {
 	    	
+			if (ImageLoader.isSvg(imgURL)) {
+				return ImageLoader.loadSvgImage(imgURL);
+			}
 			Object c = node.getMainObject();
 			if (c instanceof Component comp) {
 				return comp.getToolkit().getImage(imgURL);

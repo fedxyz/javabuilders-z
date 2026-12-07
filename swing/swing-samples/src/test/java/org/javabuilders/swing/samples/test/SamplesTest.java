@@ -38,6 +38,8 @@ class SamplesTest {
 	private static final int WIDTH = 1280;
 	private static final int HEIGHT = 900;
 	private static final File SCREENSHOTS = new File(System.getProperty("samples.screenshots.dir", "build/samples-screenshots"));
+	/** Scale of the screenshots: 2 paints as on a HiDPI screen at 200% (task testHiDpi) */
+	private static final int SCALE = Integer.getInteger("samples.screenshots.scale", 1);
 
 	private final List<Throwable> edtErrors = Collections.synchronizedList(new ArrayList<>());
 	private Thread.UncaughtExceptionHandler previousHandler;
@@ -118,10 +120,13 @@ class SamplesTest {
 	}
 
 	private static void save(SwingSamplesFrame frame, String name) {
-		BufferedImage image = new BufferedImage(frame.getRootPane().getWidth(), frame.getRootPane().getHeight(),
+		BufferedImage image = new BufferedImage(frame.getRootPane().getWidth() * SCALE, frame.getRootPane().getHeight() * SCALE,
 				BufferedImage.TYPE_INT_RGB);
 		Graphics2D g = image.createGraphics();
 		try {
+			if (SCALE != 1) {
+				g.scale(SCALE, SCALE); // the transform Java uses on a HiDPI screen
+			}
 			frame.getRootPane().paint(g);
 		} finally {
 			g.dispose();

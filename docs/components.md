@@ -118,8 +118,33 @@ Values are converted to the type of the property:
 | `Font` | `bold`, `italic`, `14pt`, a family name, combined: `italic bold 14pt Arial` (missing parts keep the current font) |
 | `Dimension` | `200x30` |
 | `Border` | `loweredBevel`, `raisedBevel`, `loweredEtched`, `raisedEtched`, a line width `3`, a color and a width `red 2` |
-| `Icon`, `Image` | a path relative to the package of the controller class (`images/save.png`) or absolute in the classpath (`/com/example/images/save.png`); or a resource key whose value is the path |
+| `Icon`, `Image` | a path relative to the package of the controller class (`images/save.png`) or absolute in the classpath (`/com/example/images/save.png`); or a resource key whose value is the path. `.svg` files and `@2x` images: see [Icons on HiDPI screens](#icons-on-hidpi-screens) |
 | any object | `${name}`: a named object of the file; `$${name}`: a global variable (see [YAML](yaml.md#references-in-values)) |
+
+## Icons on HiDPI screens
+
+On a screen scaled over 100% (e.g. 150% or 200%) Java paints the whole GUI enlarged: texts stay sharp, but
+PNG/GIF icons are enlarged and blurred (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at
+200% in `swing/swing-samples/build/samples-screenshots-hidpi`). Two ways to have sharp icons, in every icon property (`icon`,
+`tabIcon`, `leadingIcon`, `Action` icons...):
+
+- **SVG**: a path ending in `.svg` is drawn with `FlatSVGIcon` of FlatLaf Extras, which must be on the
+  classpath (`com.formdev:flatlaf-extras`, version 2.0 or later; the library finds it at runtime and does not
+  depend on it). The icon has the size of the SVG and is sharp at any scale.
+
+  ```yaml
+  - JButton(name=btnSave, text=Save, icon=images/save.svg)
+  ```
+
+- **`@2x` images**: put `save@2x.png` (twice the size) next to `save.png`; `icon=images/save.png` then paints
+  `save@2x.png` on screens over 100%. The YAML does not change, and without the `@2x` file nothing changes.
+
+Notes:
+
+- An `.svg` without FlatLaf Extras on the classpath, or that cannot be read, is a `BuildException`.
+- A window `iconImage` in `.svg` sets the icon in all the sizes used by the operating system
+  (`Window.setIconImages`); other `Image` properties get the image of the SVG at its size.
+- Disabled icons (grayed) work with SVG and `@2x` images, with FlatLaf and with the Swing look and feels.
 
 ## Custom and third-party components
 

@@ -44,6 +44,8 @@ tasks.named('check') {
 dependencies {
     // only to check the FlatLaf client property names in the tests: the library does not depend on FlatLaf
     testImplementation "com.formdev:flatlaf:3.8"
+    // only to check the .svg icons (FlatSVGIcon): the library finds it at runtime
+    testImplementation "com.formdev:flatlaf-extras:3.8"
     // only to check that the SwingX date picker works with binding and validation
     testImplementation "org.swinglabs.swingx:swingx-core:1.6.5-1"
 }
