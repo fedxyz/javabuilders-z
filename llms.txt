@@ -22,7 +22,7 @@ the page for the task. All pages in one file: [llms-full.txt](llms-full.txt).
 - [Background tasks](docs/background-tasks.md): @DoInBackground, progress dialog, cancel, threading rules
 - [HiDPI screens](docs/hidpi.md): Java scale (sun.java2d.uiScale, GDK_SCALE, JAVA_TOOL_OPTIONS) vs FlatLaf scale (flatlaf.uiScale, bigger default font), how MigLayout follows them, measured values
 - [Extending](docs/extending.md): addType, components with constructor arguments (existing field, factory), custom properties, processors, build listeners
-- [Errors](docs/errors.md): build error messages with causes and fixes, silent mistakes, diagnostics mode (a log of the GUIs built and their errors, for a manual test)
+- [Errors](docs/errors.md): build error messages with causes and fixes, silent mistakes, diagnostics mode (a log of the GUIs built and their errors, for a manual test, plus the YAML validator on all the files)
 
 ## Examples
 

@@ -1891,6 +1891,8 @@ Off by default. The file is appended to, one line per event, then the stack trac
 
 ```
 2026-12-07 10:15:03 START Java 21.0.7
+2026-12-07 10:15:04 YAML ERROR com/example/Wrong.yml [JPanel > JButton(btnSave)]: onAction: no method "save" in Wrong
+2026-12-07 10:15:04 YAML CHECK file:/opt/app/classes/: 212 files, 1 errors, 0 warnings
 2026-12-07 10:15:04 OK com.example.OrdersPanel (OrdersPanel.yml)
 2026-12-07 10:15:09 ERROR com.example.CustomerDialog (CustomerDialog.yml): JButton.txet : unable to set value "Save".
     JButton.txet : unable to set value "Save".
@@ -1908,6 +1910,14 @@ Off by default. The file is appended to, one line per event, then the stack trac
 | `EVENT ERROR` | an event method threw an exception |
 | `WARNING` | a component missing from the `MigLayout` text; a binding to `JTable.model` (ignored) |
 | `MISSING KEY` | with a resource bundle, a value not found in it that looks like a key (words with dots: `button.print`, not `Close`); once per key |
+| `YAML ERROR`, `YAML WARNING` | a problem found by the [YAML validator](getting-started.md#checking-the-yaml-files-without-starting-the-application), in any file of the application (see below) |
+| `YAML CHECK` | the end of the validation: where the files are, how many files and problems |
+
+At the first build of a file, the diagnostics also run the YAML validator on **all** the `.yml` files of the
+application, also those of the GUIs that the test does not open: the folder or the jar where the file of that
+GUI is (with `-Djavabuilders.dev.src`, the source folder), with the configuration the application has set up
+until then (`addType`...) and its classes. It runs once, before that build, and only with the diagnostics on.
+The files of the library (e.g. its progress dialog) do not start it.
 
 
 <!-- ==================== docs/examples/customer-dialog.md ==================== -->
