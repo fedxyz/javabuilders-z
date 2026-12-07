@@ -224,6 +224,44 @@ check a GUI just written, e.g. by an agent):
 java -cp <classpath> org.javabuilders.swing.verify.GuiVerifier --setup com.example.MyApplication.configureBuilder com.example
 ```
 
+### Checking the YAML files without starting the application
+
+When the GUIs can't be built in a test (their constructors need the database or other services), the
+`.yml` files can be checked without building them: `YamlValidator` creates nothing and runs no constructor.
+The controller classes, if available, are only loaded and read with reflection (not even their static
+initializers run). For every file it reports all the problems:
+
+- **errors**, the GUI would not open: the compact form rules, unknown types and properties, properties written
+  as children, names in the MigLayout text that are neither components declared before the layout nor known
+  prefixes, duplicate names, unknown names in `bind:`, unknown keys and missing field names in `validate:`; with
+  the controller class, also missing event methods and fields of the wrong type;
+- **warnings**, accepted in silence but almost always a mistake: components missing from the MigLayout,
+  components declared after the layout, names in `validate:` that are not components.
+
+Some problems appear only when building, e.g. a value that cannot be converted to the type of its property: the
+validator does not replace opening the GUIs.
+
+From the command line, with [JBang](https://www.jbang.dev/) and the library in the local Maven repository
+(`./gradlew publishToMavenLocal`):
+
+```
+jbang tools/yaml-validator/ValidateYaml.java \
+    --classpath "build/classes/java/main:lib/*" \
+    --setup com.example.startup.BuilderSetup.load \
+    src/main/java
+```
+
+- the folders are source or resource folders: `com/example/Order.yml` is checked with the class
+  `com.example.Order` (`Orders.Edit.yml` with the inner class `Orders.Edit`);
+- `--classpath`: the compiled classes and the jars of the application (`:` on Linux/macOS, `;` on Windows;
+  `lib/*` for all the jars of a folder). Without it, event methods and field types are not checked;
+- `--setup`: the method that configures the builder at startup (`addType`, global variables...): a static
+  method, or a method of a class with a constructor without arguments, even private;
+- `--errors`: only the errors. Exit code 1 if there are errors.
+
+In Java: `new YamlValidator().validateFolder(Path.of("src/main/java"), classLoader)` and
+`YamlValidator.report(results)`.
+
 ## Next
 
 - [YAML syntax](yaml.md): the compact `Type(property=value)` form and its limits.

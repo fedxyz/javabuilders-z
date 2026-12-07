@@ -722,10 +722,20 @@ public class BuilderUtils {
 	 * @return Class (or null if none found)
 	 */
 	public static Class<?> getClassFromCallerFields(Object caller, String className, String objectName) {
+		return getClassFromCallerFields(caller.getClass(), className, objectName);
+	}
+
+	/**
+	 * @param callerClass The class of the caller
+	 * @param className Simple name of a field type
+	 * @param objectName Optional name of the object, if several fields have that type
+	 * @return the type of the field, or null
+	 */
+	public static Class<?> getClassFromCallerFields(Class<?> callerClass, String className, String objectName) {
 		Class<?> typeClass = null;
 		Map<String, Class<?>> classes = new HashMap<>();
 
-		Field[] fields = caller.getClass().getDeclaredFields();
+		Field[] fields = callerClass.getDeclaredFields();
 		for (Field field : fields) {
 			if (field.getType().getSimpleName().equals(className)) {
 				classes.put(field.getName(), field.getType());
@@ -759,11 +769,11 @@ public class BuilderUtils {
 		Class<?> typeClass = process.getConfig().getClassType(key);
 		if (typeClass == null) {
 			// try treating the key as if it was a complete class name
-			typeClass = BuilderUtils.getClassFromCallerFields(process.getCaller(), key, instanceName);
+			typeClass = BuilderUtils.getClassFromCallerFields(process.getCallerClass(), key, instanceName);
 		}
 		//if still null, check if the name is in the class hierarchy of the caller
 		if (typeClass == null) {
-			Class<?> parent = process.getCaller().getClass();
+			Class<?> parent = process.getCallerClass();
 			while (parent != null) {
 				if (parent.getSimpleName().equals(key)) {
 					typeClass = parent;
