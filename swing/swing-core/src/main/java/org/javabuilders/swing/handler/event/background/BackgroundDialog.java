@@ -5,12 +5,16 @@ package org.javabuilders.swing.handler.event.background;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Frame;
+import java.awt.Window;
 import java.io.IOException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 
 import org.javabuilders.BuildException;
@@ -42,6 +46,9 @@ public class BackgroundDialog extends JDialog {
 	 * @throws IOException 
 	 */
 	public BackgroundDialog(BackgroundEvent event, BuildResult result) throws IOException, BuildException {
+		// owned by the window of the source: a dialog without owner is a normal window for the window manager
+		// (a tiling one such as i3 tiles it), with an owner it is a dialog above its window
+		super(ownerOf(event == null ? null : event.getSource()));
 		BuilderUtils.validateNotNullAndNotEmpty("event", event);
 		this.event = event;
 		this.result = result;
@@ -49,6 +56,24 @@ public class BackgroundDialog extends JDialog {
 		mainPanel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
 		setLocationRelativeTo((Component) SwingJavaBuilderUtils.getTopLevelParent(event.getSource())); //centers around source window
 		pack();
+	}
+
+	/**
+	 * The window of a component: through the parents, and through the invoker of a popup menu (a menu item of a
+	 * menu or of a popup menu). A window that is not a frame or a dialog (e.g. the heavyweight window of a popup)
+	 * is replaced by its owner.
+	 * @return the window, or null (the dialog then has the shared hidden owner of Swing, as before)
+	 */
+	static Window ownerOf(Object source) {
+		Component c = source instanceof Component component ? component : null;
+		while (c != null && !(c instanceof Window)) {
+			c = c instanceof JPopupMenu popup && popup.getInvoker() != null ? popup.getInvoker() : c.getParent();
+		}
+		Window window = (Window) c;
+		while (window != null && !(window instanceof Frame) && !(window instanceof Dialog)) {
+			window = window.getOwner();
+		}
+		return window;
 	}
 
 	/**
