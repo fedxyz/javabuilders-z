@@ -1,7 +1,7 @@
 /*
- * The library depends on MigLayout 3.7.1: newer versions change the default gaps, so the GUIs
- * would look slightly different (more compact). To be ready for a future upgrade, the tests also
- * run with the latest MigLayout instead of 3.7.1 (task testMigLayoutNext, part of 'check' and 'build').
+ * The library depends on MigLayout 11.4.3 (see swing-core/build.gradle). To see a newer version before
+ * adopting it, the tests also run with it (task testMigLayoutNext, part of 'check' and 'build'); the
+ * screenshots of the samples go to a separate folder, to compare them with the ones of 11.4.3.
  */
 
 plugins {
@@ -19,11 +19,11 @@ dependencies {
 }
 
 def testMigLayoutNext = tasks.register('testMigLayoutNext', Test) {
-    description = "Runs the tests with MigLayout ${migLayoutNextVersion} instead of 3.7.1"
+    description = "Runs the tests with MigLayout ${migLayoutNextVersion} instead of the version of the library"
     group = 'verification'
 
     testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath.filter { !it.name.startsWith('miglayout-3.') } + configurations.migLayoutNext
+    classpath = sourceSets.test.runtimeClasspath.filter { !it.name.startsWith('miglayout-') } + configurations.migLayoutNext
     systemProperty 'samples.screenshots.dir', 'build/samples-screenshots-miglayout-next'
 
     shouldRunAfter tasks.named('test')

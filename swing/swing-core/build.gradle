@@ -8,7 +8,9 @@ plugins {
 dependencies {
     api project(":core")
 
-    implementation "com.miglayout:miglayout:3.7.1"
+    // 11.4.3, not 11.5.x: 11.5.0-11.5.2 cut components with a visual padding (FlatLaf) inside a panel with a
+    // border (https://github.com/mikaelgrev/miglayout/issues/123). Update when the fix (PR #124) is released.
+    implementation "com.miglayout:miglayout-swing:11.4.3"
     api "it.tidalwave.betterbeansbinding:betterbeansbinding-swingbinding:1.3.0"
 }
 
