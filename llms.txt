@@ -10,7 +10,7 @@ the page for the task. All pages in one file: [llms-full.txt](llms-full.txt).
 
 ## Docs
 
-- [Getting started](docs/getting-started.md): how a GUI is built, a first panel, naming rules, BuildResult, testing
+- [Getting started](docs/getting-started.md): how a GUI is built, a first panel, naming rules, BuildResult, testing, GuiVerifier to check every GUI (also from the command line), development mode
 - [Cheat sheet](docs/cheatsheet.md): all the syntax on one page
 - [YAML syntax](docs/yaml.md): compact Type(prop=value) form, special characters (colon, comma, parentheses), full form, ${name} references
 - [Layout](docs/layout.md): MigLayout text layout (columns are character positions), alignment, span, size groups, labels and controls created by the layout, CardLayout, FlowLayout

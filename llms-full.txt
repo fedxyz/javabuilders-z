@@ -195,6 +195,35 @@ public void customerDialogBuilds() {
 Windows (`JFrame`, `JDialog`) need a display (on a server, e.g. `xvfb-run`); panels don't, unless they
 contain windows.
 
+### Checking all the GUIs at once
+
+`GuiVerifier` builds the controller of every `.yml` file of a package (and its subpackages), without showing
+any window, and reports all the problems together:
+
+```java
+@Test
+public void allGuisBuild() {
+    MyApplication.configureBuilder();     // the same configuration as main(): bundles, addType, globals...
+    new GuiVerifier()
+        .factory(OrdersPanel.class, () -> new OrdersPanel(fakeService))   // constructors with arguments
+        .verifyPackage("com.example")
+        .assertNoProblems();              // fails with the list of every GUI that does not build
+}
+```
+
+- The controller of `Order.yml` is the class `Order` of the same package; `Orders.Edit.yml` is the inner class
+  `Orders.Edit`.
+- Controllers without a no-argument constructor and no factory are listed as skipped, as are `.yml` files
+  without a class (e.g. used with `@BuildFile`) and, without a display, windows.
+- The windows created while checking are disposed.
+
+From the command line, with the application on the classpath (exit code 1 if there are problems; useful to
+check a GUI just written, e.g. by an agent):
+
+```
+java -cp <classpath> org.javabuilders.swing.verify.GuiVerifier --setup com.example.MyApplication.configureBuilder com.example
+```
+
 ## Next
 
 - [YAML syntax](yaml.md): the compact `Type(property=value)` form and its limits.
