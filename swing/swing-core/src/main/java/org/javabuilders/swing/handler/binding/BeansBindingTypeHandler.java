@@ -188,6 +188,8 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 				+ "Set a TableModel on the table instead, e.g. declare it in the YAML under the JTable "
 				+ "(JTable(name=table): - MyTableModel(name=model)) or set it from the controller.",
 				sourcePropertyPath, targetObject.getName());
+		org.javabuilders.Diagnostics.warning("Binding to JTable.model is not supported and was ignored: "
+				+ sourcePropertyPath + " -> " + targetObject.getName() + ".model");
 		return null;
 	}
 	

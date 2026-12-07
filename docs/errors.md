@@ -2,7 +2,8 @@
 
 Most mistakes in a YAML file fail the build with a `BuildException` (or a subclass) when the window is
 created, with one of the messages below. Build every window in a unit test to catch them early (see
-[Getting started](getting-started.md#testing)). Some mistakes are silent: they are listed at the end.
+[Getting started](getting-started.md#testing)). Some mistakes are silent: they are listed at the end. To test
+the GUIs by hand, the [diagnostics mode](#diagnostics-mode) writes all the errors to a file.
 
 ## Messages
 
@@ -54,3 +55,37 @@ These don't fail the build: check them in tests or by looking at the window.
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
 - **Binding to `JTable.model`** is ignored (with a warning in the log).
 - **Swing calls in a `@DoInBackground` method** run outside the event dispatch thread.
+
+## Diagnostics mode
+
+To test an application by hand (opening all its GUIs from the menus), turn on the diagnostics: the builder
+writes to a file every GUI it builds and everything that went wrong, also when the application catches the
+error and shows nothing. Set the path of the file, before starting the application, with the environment
+variable `JAVABUILDERS_DIAGNOSTICS` or the option `-Djavabuilders.diagnostics` (the option wins), or in Java
+with `Diagnostics.setFile(path)`:
+
+```
+JAVABUILDERS_DIAGNOSTICS=/tmp/gui-check.log java -jar app.jar
+```
+
+Off by default. The file is appended to, one line per event, then the stack trace (indented) for errors:
+
+```
+2026-12-07 10:15:03 START Java 21.0.7
+2026-12-07 10:15:04 OK com.example.OrdersPanel (OrdersPanel.yml)
+2026-12-07 10:15:09 ERROR com.example.CustomerDialog (CustomerDialog.yml): JButton.txet : unable to set value "Save".
+    JButton.txet : unable to set value "Save".
+    ...
+2026-12-07 10:15:12 EVENT ERROR com.example.OrdersPanel: save: java.lang.IllegalStateException: database not available
+    ...
+2026-12-07 10:15:20 WARNING com.example.MainFrame (MainFrame.yml): JButton(name=btnCancel) is declared but not in the MigLayout: it is not shown
+2026-12-07 10:15:20 MISSING KEY com.example.MainFrame (MainFrame.yml): button.print
+```
+
+| Line | When |
+|---|---|
+| `OK` | a GUI was built: the list shows which GUIs the test opened |
+| `ERROR` | a build failed; an error inside a nested build (a component that builds its own YAML) is written once |
+| `EVENT ERROR` | an event method threw an exception |
+| `WARNING` | a component missing from the `MigLayout` text; a binding to `JTable.model` (ignored) |
+| `MISSING KEY` | with a resource bundle, a value not found in it that looks like a key (words with dots: `button.print`, not `Close`); once per key |

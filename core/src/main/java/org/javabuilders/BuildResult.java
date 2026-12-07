@@ -311,6 +311,7 @@ public class BuildResult extends HashMap<String, Object> {
 	 */
 	public String getInvalidResource(String key) {
 		String resource = config.isMarkInvalidResourceBundleKeys() ? String.format("#%s#",key) : key;
+		Diagnostics.missingKey(key);
 
 		if (logger.isInfoEnabled()) {
 			logger.info("Unable to find value in any resource bundle for key: {}", key);

@@ -218,6 +218,32 @@ public class Builder {
 		if (caller == null) {
 			throw new NullPointerException("Caller cannot be null or empty");
 		}
+		return diagnosed(caller, fileName, () -> buildFile(config, caller, fileName, customProperties, resourceBundles));
+	}
+
+	/**
+	 * Runs a build and writes its result to the diagnostics, when they are on (see {@link Diagnostics})
+	 */
+	private static BuildResult diagnosed(Object caller, String fileName, java.util.function.Supplier<BuildResult> build) {
+		boolean newBuild = Diagnostics.enter(caller, fileName);
+		try {
+			BuildResult result = build.get();
+			if (newBuild) {
+				Diagnostics.built();
+			}
+			return result;
+		} catch (RuntimeException | Error ex) {
+			Diagnostics.buildFailed(ex);
+			throw ex;
+		} finally {
+			if (newBuild) {
+				Diagnostics.exit();
+			}
+		}
+	}
+
+	private static BuildResult buildFile(BuilderConfig config,Object caller, String fileName, 
+			Map<String,?> customProperties, ResourceBundle...resourceBundles)  {
 		
 		//handle case when during development time the YAML content is loaded from the IDEs /src folder
 		//instead of the app's /bin folder (allows hot-deploy of YAML without restarting the whole app)
@@ -313,6 +339,13 @@ public class Builder {
 		if (caller == null) {
 			throw new NullPointerException("Caller cannot be null or empty");
 		}
+		return diagnosed(caller, fileName, () -> buildString(config, caller, yamlContent, fileName, customProperties,
+				resourceBundles));
+	}
+
+	@SuppressWarnings("unchecked")
+	private static BuildResult buildString(BuilderConfig config,Object caller, String yamlContent, String fileName, 
+			Map<String,?> customProperties, ResourceBundle...resourceBundles)  {
 		
 		BuildProcess process = new BuildProcess(config, caller, resourceBundles);
 		//apply custom properties

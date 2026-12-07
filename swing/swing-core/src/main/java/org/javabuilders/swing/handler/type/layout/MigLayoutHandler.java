@@ -93,6 +93,28 @@ public class MigLayoutHandler extends AbstractMigLayoutHandler {
 			}
 			parentContainer.add(component,componentConstraint);
 		}
+		if (org.javabuilders.Diagnostics.isEnabled()) {
+			warnMissingComponents(process, components, parentContainer);
+		}
+	}
+
+	/**
+	 * Diagnostics: a component declared in the container but not in the layout text is not added (accepted in
+	 * silence: the GUI may be under construction). Popup menus, windows and children set with a method of the
+	 * container (the JMenuBar of a JFrame) are never in the layout.
+	 */
+	private void warnMissingComponents(BuildProcess process, Node components, Container parentContainer) {
+		for (Node child : components.getChildNodes()) {
+			if (child.getMainObject() instanceof Component component && component.getParent() == null
+					&& component != parentContainer && !(component instanceof java.awt.Window)
+					&& !(component instanceof javax.swing.JPopupMenu)
+					&& org.javabuilders.TypeDefinition.getTypeAsMethod(process.getConfig(), parentContainer.getClass(),
+							component.getClass()) == null) {
+				org.javabuilders.Diagnostics.warning(child.getKey()
+						+ (component.getName() == null ? "" : "(name=" + component.getName() + ")")
+						+ " is declared but not in the MigLayout: it is not shown");
+			}
+		}
 	}
 
 	/* (non-Javadoc)
