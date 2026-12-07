@@ -64,10 +64,23 @@ several comma-separated names (see below), without spaces inside.
 | vertical alignment (before the name) | `^` top, `-` center, `/` bottom | MigLayout `aligny` |
 | span columns | `+2`, or `+*` for the rest of the row | the cell takes 2 columns, or all the remaining ones |
 | span columns and rows | `+2+3`, `+1+*` | 2 columns and 3 rows; 1 column and the remaining rows |
-| size group | `=1` (width and height), `=1x` (width), `=1y` (height) | same size as the others with the same number (`sg`, `sgx`, `sgy`) |
+| size group | `=1` (width and height), `=1x` (width), `=1y` (height) | same minimum, preferred and maximum size as the others with the same number (`sg`, `sgx`, `sgy`); see below |
 | several components in one cell | `btnOk,btnCancel` (alignment and span go on the first) | side by side in the same cell |
 
 Alignments can be combined: `>^btnNew` is right and top.
+
+A size group does not make the final sizes equal: a component that grows, or spans more columns, still takes
+the size of its cells. To have columns of the same width, put a size group on the columns:
+
+```yaml
+- MigLayout: |
+    [right]          [grow,sg a]     [right]       [grow,sg a]
+    "First name:"    txtFirstName    "Last name:"  txtLastName
+    "Notes:"         txaNotes+*                                   [grow]
+```
+
+Without `sg a` the two `[grow]` columns are not guaranteed the same width: when a wide component spans them,
+MigLayout decides how to divide its width among them, and this can change between MigLayout versions.
 
 ### Growing
 
