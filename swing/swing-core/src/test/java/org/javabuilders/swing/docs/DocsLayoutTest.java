@@ -58,6 +58,45 @@ class DocsLayoutTest {
 	}
 
 	@Test
+	void sizeGroupIsNotTheFinalSize() {
+		// same preferred size, but the field that spans the last column is wider
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JButton(name=btnBrowse, text=Browse for a file...)
+			    - MigLayout: |
+			        [grow]         [pref]
+			        txtFirst=1
+			        txtSecond+*=1
+			                       btnBrowse
+			""");
+		JPanel root = (JPanel) r.get("root");
+		root.setSize(root.getPreferredSize().width + 200, root.getPreferredSize().height);
+		root.doLayout();
+		Component first = (Component) r.get("txtFirst"), second = (Component) r.get("txtSecond");
+		assertThat(second.getPreferredSize()).isEqualTo(first.getPreferredSize());
+		assertThat(second.getWidth()).isGreaterThan(first.getWidth() + ((Component) r.get("btnBrowse")).getWidth());
+	}
+
+	@Test
+	void sizeGroupOnColumns() {
+		// the page example: sg a keeps the two [grow] columns equal
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - MigLayout: |
+			        [right]          [grow,sg a]     [right]       [grow,sg a]
+			        "First name:"    txtFirstName    "Last name:"  txtLastName
+			        "Notes:"         txaNotes+*                                   [grow]
+			""");
+		JPanel root = (JPanel) r.get("root");
+		for (int extra : new int[] {0, 300}) {
+			root.setSize(root.getPreferredSize().width + extra, root.getPreferredSize().height);
+			root.doLayout();
+			assertThat(((Component) r.get("txtLastName")).getWidth()).as("extra width " + extra)
+				.isEqualTo(((Component) r.get("txtFirstName")).getWidth());
+		}
+	}
+
+	@Test
 	void pageExample() {
 		BuildResult r = build("""
 			JPanel(name=root):
