@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-07)
 
 A modernization release: Java 21, current dependencies, Swing only. The YAML syntax and the controller API
 are unchanged, but several mistakes that used to be silent are now build errors, and a few behaviors changed.
