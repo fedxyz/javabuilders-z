@@ -140,8 +140,8 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 
 `javax.swing.JComponent`
 
-- Custom properties: `groupTitle`
-- Localizable (value can be a resource key): `groupTitle`, `tabIcon`, `tabTitle`, `tabToolTip`, `toolTipText`
+- Custom properties: `buttonType`, `groupTitle`, `leadingIcon`, `minimumWidth`, `outline`, `placeholderText`, `roundRect`, `selectAllOnFocusPolicy`, `showClearButton`, `style`, `styleClass`, `trailingIcon`
+- Localizable (value can be a resource key): `groupTitle`, `placeholderText`, `tabIcon`, `tabTitle`, `tabToolTip`, `toolTipText`
 
 ### JDialog
 

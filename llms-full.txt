@@ -818,6 +818,65 @@ SwingJavaBuilder.getConfig().addGlobalVariable("$${dateFormat}", new SimpleDateF
 - JFormattedTextField(name=txtDate, format=$${dateFormat})
 ```
 
+## FlatLaf
+
+With the [FlatLaf](https://www.formdev.com/flatlaf/) look and feel, these properties set the FlatLaf client
+properties (`putClientProperty`) of any Swing component. The library does not depend on FlatLaf: with another
+look and feel they are ignored.
+
+| Property | FlatLaf client property | Example |
+|---|---|---|
+| `placeholderText` | `JTextField.placeholderText` | `placeholderText=Search...` (a resource key is translated) |
+| `showClearButton` | `JTextField.showClearButton` | `showClearButton=true` |
+| `leadingIcon`, `trailingIcon` | `JTextField.leadingIcon`, `JTextField.trailingIcon` | `leadingIcon=images/search.png` (as any `Icon`) |
+| `selectAllOnFocusPolicy` | `JTextField.selectAllOnFocusPolicy` | `never`, `once`, `always` |
+| `buttonType` | `JButton.buttonType` | `help`, `square`, `roundRect`, `tab`, `toolBarButton`, `borderless` |
+| `outline` | `JComponent.outline` | `error`, `warning`, `success` |
+| `minimumWidth` | `JComponent.minimumWidth` | `minimumWidth=120` |
+| `roundRect` | `JComponent.roundRect` | `roundRect=true` |
+| `style` | `FlatLaf.style` | `style=arc:8;borderWidth:2` |
+| `styleClass` | `FlatLaf.styleClass` | `styleClass=large` |
+
+```yaml
+- JTextField(name=txtSearch, placeholderText=placeholder.search, showClearButton=true, leadingIcon=images/search.png)
+- JButton(name=btnHelp, buttonType=help)
+- JTextField: {name: txtCode, style: "arc: 8; borderWidth: 2"}
+```
+
+- In the compact form `": "` is not allowed inside the parentheses: write the style without spaces
+  (`arc:8;borderWidth:2`, which FlatLaf accepts) or use the full form.
+- A component with a real JavaBean property of the same name (e.g. its own `setStyle`) keeps using its setter.
+
+## Date picker (SwingX JXDatePicker)
+
+`JXDatePicker` of [SwingX](https://github.com/ebourg/swingx) (`org.swinglabs.swingx:swingx-core`) works as any
+third-party component: register it once, and bind and validate its `date` property.
+
+```java
+SwingJavaBuilder.getConfig().addType(JXDatePicker.class);
+SwingJavaBuilder.getConfig().addGlobalVariable("$${pickerFormats}",
+        new DateFormat[] { new SimpleDateFormat("dd/MM/yyyy") });
+```
+
+```yaml
+JPanel:
+    - JXDatePicker(name=dateFrom, formats=$${pickerFormats})
+    - JXDatePicker(name=dateTo, formats=$${pickerFormats})
+    - MigLayout: |
+        "From"  dateFrom
+        "To"    dateTo
+bind:
+    - dateFrom.date: this.period.from
+    - dateTo.date: this.period.to
+validate:
+    - dateFrom.date: {label: From, mandatory: true}
+    - dateTo.date: {label: To, greaterOrEqual: dateFrom.date}
+```
+
+- `formats` needs a `DateFormat[]` (a global variable as above, or set in Java): a text like
+  `formats=dd/MM/yyyy` is a `BuildException`. Without it the format depends on the locale.
+- The binding works in both directions; an empty picker has a `null` date, reported by `mandatory`.
+
 
 <!-- ==================== docs/events.md ==================== -->
 
@@ -2237,8 +2296,8 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 
 `javax.swing.JComponent`
 
-- Custom properties: `groupTitle`
-- Localizable (value can be a resource key): `groupTitle`, `tabIcon`, `tabTitle`, `tabToolTip`, `toolTipText`
+- Custom properties: `buttonType`, `groupTitle`, `leadingIcon`, `minimumWidth`, `outline`, `placeholderText`, `roundRect`, `selectAllOnFocusPolicy`, `showClearButton`, `style`, `styleClass`, `trailingIcon`
+- Localizable (value can be a resource key): `groupTitle`, `placeholderText`, `tabIcon`, `tabTitle`, `tabToolTip`, `toolTipText`
 
 ### JDialog
 
