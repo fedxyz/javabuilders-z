@@ -5,6 +5,6 @@ JPanel:
      - JTextField(name=author139)
 bind:
      - author.text: this.book.author
-     - author139.text: this.book.author_ON_FOCUS_LOST
+     - author139.text_ON_FOCUS_LOST: this.book.author
      - title.text: this.book.title
      - price.text: ${this.book.price}

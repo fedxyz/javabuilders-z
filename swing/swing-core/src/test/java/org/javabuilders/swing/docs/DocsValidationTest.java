@@ -129,6 +129,13 @@ class DocsValidationTest {
 	}
 
 	@Test
+	void unknownNameIsAnError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("    - JTextField(name=txtQty)\n", "    - txtQyt.text: {label: Quantity, mandatory: true}\n"))
+			.withMessage("validate: [txtQyt.text] is not the name of a component or named object, so the validation would never run. Check the spelling");
+	}
+
+	@Test
 	void unknownKeyIsAnError() {
 		assertThatExceptionOfType(BuildException.class)
 			.isThrownBy(() -> build("    - JTextField(name=txtQty)\n", "    - txtQty.text: {label: Quantity, mandatry: true}\n"))

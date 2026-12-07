@@ -1,6 +1,7 @@
 package org.javabuilders.swing.docs;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -11,6 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JTextField;
 
+import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
@@ -200,13 +202,12 @@ public class DocsBindingTest {
 	}
 
 	@Test
-	void controllerThatIsNotPublicSilentlyBindsNothing() {
-		HiddenController hidden = new HiddenController();
-		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), hidden,
-				"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n");
-		assertThat(field(r, "txtName").getText()).isEmpty();
-		field(r, "txtName").setText("Table");
-		assertThat(hidden.getProduct().getName()).isEqualTo("Chair");
+	void controllerThatIsNotPublicIsABuildError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(SwingJavaBuilder.getConfig(), new HiddenController(),
+					"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name\n"))
+			.withMessageContaining("bind txtName.text: the source path \"product.name\" cannot be read")
+			.withMessageContaining("DocsBindingTest$HiddenController is not public");
 	}
 
 	/** A bean class that is not public, in a public controller */
@@ -231,12 +232,43 @@ public class DocsBindingTest {
 	}
 
 	@Test
-	void beanThatIsNotPublicSilentlyBindsNothing() {
-		ControllerWithHiddenBean controller = new ControllerWithHiddenBean();
-		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), controller,
-				"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.bean.name\n");
+	void beanThatIsNotPublicIsABuildError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> Builder.buildFromString(SwingJavaBuilder.getConfig(), new ControllerWithHiddenBean(),
+					"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.bean.name\n"))
+			.withMessageContaining("(at bean.name)")
+			.withMessageContaining("DocsBindingTest$HiddenBean is not public");
+	}
+
+	@Test
+	void misspelledPropertyIsABuildError() {
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.nmae\n"))
+			.withMessageContaining("the source path \"product.nmae\" cannot be read (at product.nmae): Product has no readable property \"nmae\"");
+		assertThatExceptionOfType(BuildException.class)
+			.as("the target too")
+			.isThrownBy(() -> build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.txet: this.product.name\n"))
+			.withMessageContaining("the target path \"txet\" cannot be read: JTextField has no readable property \"txet\"");
+		assertThatExceptionOfType(BuildException.class)
+			.as("_ON_FOCUS_LOST goes on the component, not on the bean")
+			.isThrownBy(() -> build("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.name_ON_FOCUS_LOST\n"))
+			.withMessageContaining("Product has no readable property \"name_ON_FOCUS_LOST\"");
+	}
+
+	/** A controller whose bean is set after the build */
+	public static class LateController {
+		private Product product;
+
+		public Product getProduct() {
+			return product;
+		}
+	}
+
+	@Test
+	void nullBeanIsNotChecked() {
+		// the bean may be set later: the path after a null value is not checked
+		BuildResult r = Builder.buildFromString(SwingJavaBuilder.getConfig(), new LateController(),
+				"JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.product.nmae\n");
 		assertThat(field(r, "txtName").getText()).isEmpty();
-		field(r, "txtName").setText("Table");
-		assertThat(controller.getBean().getName()).isEqualTo("Chair");
 	}
 }

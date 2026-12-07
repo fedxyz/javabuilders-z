@@ -3,6 +3,8 @@
  */
 package org.javabuilders.swing.handler.binding;
 
+import java.lang.reflect.Modifier;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,6 +23,7 @@ import org.javabuilders.util.BuilderUtils;
 import org.jdesktop.beansbinding.Binding;
 import org.jdesktop.beansbinding.BindingGroup;
 import org.jdesktop.beansbinding.Bindings;
+import org.jdesktop.beansbinding.BeanProperty;
 import org.jdesktop.beansbinding.ELProperty;
 import org.jdesktop.beansbinding.AutoBinding.UpdateStrategy;
 import org.jdesktop.swingbinding.SwingBindings;
@@ -92,6 +95,11 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 			String targetExpression = targetProperty.getPropertyExpression();
 
 			Binding<Object, Object, Object, Object> binding = null;
+
+			checkReadable(source, sourceExpression, "source", targetProperty);
+			if (!MODEL.equals(targetExpression)) {
+				checkReadable(target, targetExpression, "target", targetProperty);
+			}
 
 			if (MODEL.equals(targetExpression)) {
 
@@ -184,6 +192,40 @@ public class BeansBindingTypeHandler extends AbstractBuilderBindingsHandler {
 	}
 	
 	
+
+	/**
+	 * A binding whose path cannot be read does nothing, in silence: e.g. a misspelled property, or a class that is
+	 * not public (Beans Binding cannot read it). Checked on the real objects, one property at a time: a null value
+	 * stops the check (the object may be set later). Paths with EL expressions (${...}) are not checked.
+	 */
+	private static void checkReadable(Object object, String path, String role, Object definition) {
+		if (path == null || path.indexOf("${") >= 0) {
+			return;
+		}
+		Object current = object;
+		String read = "";
+		for (String property : path.split("\\.")) {
+			if (current == null) {
+				return;
+			}
+			String readable = property;
+			BeanProperty<Object, Object> beanProperty = BeanProperty.create(readable);
+			if (!beanProperty.isReadable(current)) {
+				Class<?> type = current.getClass();
+				String reason = isPublic(type) ? type.getSimpleName() + " has no readable property \"" + property + "\""
+						: "the class " + type.getName() + " is not public (Beans Binding reads only public classes)";
+				throw new BuildException("bind {0}: the {1} path \"{2}\" cannot be read{3}: {4}. The binding would do nothing",
+						definition, role, path, read.isEmpty() ? "" : " (at " + read + property + ")", reason);
+			}
+			current = beanProperty.getValue(current);
+			read += property + ".";
+		}
+	}
+
+	// only the modifiers of the class itself count (a public class nested in a non-public one is readable)
+	private static boolean isPublic(Class<?> type) {
+		return Modifier.isPublic(type.getModifiers());
+	}
 
 	// standard logic for a property
 	private ELProperty<Object, Object> getELProperty(String path) {

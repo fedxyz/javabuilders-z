@@ -1,8 +1,9 @@
 # Layout
 
-The layout of a container is one of its children, and it **must be the last one**: components declared after
-it are not laid out (with `FlowLayout` they are not even added to the container; `MigLayout` tries to create
-them from their names, see below). The main layout is `MigLayout` with a text "drawing" of the grid;
+The layout of a container is one of its children, and it **must be the last one**: a component declared after
+it fails the build with `JButton(name=btnFirst) is declared after the FlowLayout: the layout must be the last
+child...`, because it would not be added to the container. Popup menus, windows and children set with a method
+of the parent (such as the `JMenuBar` of a `JFrame`) can be anywhere. The main layout is `MigLayout` with a text "drawing" of the grid;
 `CardLayout` and `FlowLayout` are also supported. A container without a layout entry keeps its default Swing
 layout (e.g. `FlowLayout` for `JPanel`).
 

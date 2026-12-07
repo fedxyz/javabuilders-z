@@ -22,6 +22,9 @@ created, with one of the messages below. Build every window in a unit test to ca
 | `Duplicate name "b" specified in YAML file` | two components with the same `name` | rename one |
 | `Binding source path expression does not refer to a known named object: customer.name` | the source of a binding does not start with a named object | start with `this.` (the controller) or a component name: `this.customer.name` |
 | `Binding target propertyName does not refer to a known named object` | the target of a binding is not a named component | use `componentName.property` |
+| `bind txtName.text: the source path "customer.nmae" cannot be read` | a property of the path does not exist (also `_ON_FOCUS_LOST` written on the source instead of the target), or its class is not public | fix the spelling; make the class public; see [Binding](binding.md#what-the-source-needs) |
+| `JButton(name=btnFirst) is declared after the FlowLayout: the layout must be the last child` | a component after the layout | move the layout to the end of the list |
+| `validate: [txtQyt.text] is not the name of a component or named object` | a misspelled name in `validate:` | fix the name |
 | `validate: no field name for [txtCode.text]` | a validation without `label`, and the component has no tooltip and no linked label | add `label: ...`, or a string literal at its left in the layout; see [Validation](validation.md#rules) |
 | `The type of a field does not match the component with its name: field "cmbState" of OrderPanel is a javax.swing.JTextField, but "cmbState" in the YAML file is a javax.swing.JComboBox` | a controller field (also in a base class) has the name of a component but a type that cannot hold it | change the field type (a supertype such as `JComponent` is fine), declare the right type in the YAML (`MyCombo(name=cmbState)` for a field of a subclass), or rename one of the two |
 | `"- number: 1" is in the list of children of the OrderPanel, but it is not a component` | a property written as a child (`- name: value`) | write it on the parent: `JPanel(number=1)`, or in the full form without `-`; see [YAML](yaml.md) |
@@ -42,8 +45,11 @@ These don't fail the build: check them in tests or by looking at the window.
   [Columns are positions in the text](layout.md#columns-are-positions-in-the-text).
 - **A missing resource key** is shown as the key itself. Use `setMarkInvalidResourceBundleKeys(true)` while
   developing. See [Internationalization](i18n.md#missing-keys).
-- **Binding from a controller (or bean) class that is not public** does nothing: the fields stay empty and
-  the bean is not updated. Make the classes public.
+- **Binding through a bean that is `null` when building**: the rest of the path is checked only when the
+  bean is set.
+- **A component declared but missing from the `MigLayout` text** is not shown. The
+  [YAML validator](getting-started.md#checking-the-yaml-files-without-starting-the-application) reports it
+  as a warning.
 - **Binding to a bean without property change events**: the GUI writes to the bean, but changes made in
   Java are not shown. See [Binding](binding.md#what-the-source-needs).
 - **Binding to `JTable.model`** is ignored (with a warning in the log).
