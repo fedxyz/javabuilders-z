@@ -18,6 +18,7 @@ Start with [Getting started](getting-started.md), then keep the [cheat sheet](ch
 | [Validation](validation.md) | the `validate:` section, all the keys, comparing fields, messages, custom validators |
 | [Internationalization](i18n.md) | resource bundles, localizable properties, missing keys |
 | [Background tasks](background-tasks.md) | `@DoInBackground`, progress, cancel, threads |
+| [HiDPI screens](hidpi.md) | the Java scale and the FlatLaf scale, how to set them, MigLayout 3.7.1 and 11, sharp icons |
 | [Extending](extending.md) | new types, constructor arguments and factories, new properties, processors, listeners |
 | [Errors](errors.md) | error messages and their fixes, silent mistakes |
 | [Reference](reference.md) | generated: all types, properties, events, value formats, prefixes, resource keys |
