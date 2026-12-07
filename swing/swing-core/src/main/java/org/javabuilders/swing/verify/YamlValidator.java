@@ -468,7 +468,14 @@ public class YamlValidator {
 
 		private void property(String where, Class<?> type, String key, Object value) {
 			if (TypeDefinition.getPropertyHandler(config, type, key) instanceof DefaultPropertyHandler) {
-				if (!PropertyUtils.getPropertyNames(type).contains(key)) {
+				Set<String> properties = PropertyUtils.getPropertyNames(type);
+				String lower = key.isEmpty() ? key : Character.toLowerCase(key.charAt(0)) + key.substring(1);
+				if (!properties.contains(key) && !lower.equals(key) && properties.contains(lower)) {
+					// the builder calls the setter anyway (set + capitalized name), but the handlers of the
+					// property are skipped (e.g. text is not translated with the resource bundle)
+					warning(where, "Property \"" + key + "\" of " + type.getSimpleName() + ": write \"" + lower
+							+ "\"; with the capital letter it is set as is, without its handler (e.g. translation)");
+				} else if (!properties.contains(key)) {
 					error(where, "Unknown property \"" + key + "\" of " + type.getSimpleName());
 				}
 				return;
@@ -515,13 +522,13 @@ public class YamlValidator {
 							: String.valueOf(expression);
 					for (NamedObjectProperty property : BuilderUtils.getParsedPropertyExpression(source)) {
 						if (!isNamed(property.getName())) {
-							error("bind > " + target, "Binding source path expression does not refer to a known named object: " + property);
+							error("bind > " + target, "Binding source path expression does not refer to a known named object: " + property + unknownFieldHint());
 						}
 					}
 					thisPath(target, source);
 					List<NamedObjectProperty> targets = BuilderUtils.getParsedPropertyExpression(target);
 					if (targets.size() == 1 && !isNamed(targets.get(0).getName())) {
-						error("bind > " + target, "Binding target propertyName does not refer to a known named object: " + targets.get(0));
+						error("bind > " + target, "Binding target propertyName does not refer to a known named object: " + targets.get(0) + unknownFieldHint());
 					}
 				}
 			}
@@ -577,8 +584,13 @@ public class YamlValidator {
 			return declaredPublic(type.getSuperclass(), method);
 		}
 
+		/**
+		 * A name of the file, "this", or a field of the controller: the builder finds a field too (BuildResult.get),
+		 * if its value is not null at build time, which only the builder can check
+		 */
 		private boolean isNamed(String name) {
-			return Builder.THIS.equals(name) || names.containsKey(name);
+			return Builder.THIS.equals(name) || names.containsKey(name)
+					|| (controller != null && BuilderUtils.getAllFields(controller).containsKey(name));
 		}
 
 		@SuppressWarnings("unchecked")
@@ -605,7 +617,7 @@ public class YamlValidator {
 					}
 					if (!isNamed(name)) {
 						error(where, "\"" + name + "\" is not the name of a component or named object: the validation "
-								+ "would never run");
+								+ "would never run" + unknownFieldHint());
 					} else if (rules.get("label") == null && !labelled.contains(name) && !hasLabelFor(name)) {
 						error(where, "no field name for the messages: add a label (" + entry.getKey()
 								+ ": {label: Code, ...}), or put a label at its left in the layout (\"Code:\"  " + name
@@ -636,6 +648,11 @@ public class YamlValidator {
 							+ entry.getValue().getSimpleName());
 				}
 			}
+		}
+
+		/** A name can be a field of the controller: without the class it is unknown (e.g. an orphan file) */
+		private String unknownFieldHint() {
+			return controller == null ? " (no controller class: its fields are unknown)" : "";
 		}
 
 		private String unknownTypeHint() {

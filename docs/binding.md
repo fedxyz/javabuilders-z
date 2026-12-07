@@ -31,7 +31,9 @@ bind:
 - **target** is a named component and one of its properties: `txtFirstName.text`, `chkActive.selected`,
   `lstColors.model`.
 - **source** starts with a named object: `this` (the controller) or any `name` of the file, followed by
-  a property path: `this.customer.firstName` reads `getCustomer().getFirstName()`.
+  a property path: `this.customer.firstName` reads `getCustomer().getFirstName()`. A field of the controller
+  works too, also private, if it is not null at build time: `person.surname` reads the field `person`, then
+  `getSurname()`.
 - The source can also be an expression with `${...}` parts, all on the **same** named object:
   `"${this.customer.firstName} ${this.customer.lastName}"`. Quote it, because of `{`.
 - When built, the target gets the value of the source; `read`/`readWrite` then follow the changes.

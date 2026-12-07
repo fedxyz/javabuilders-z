@@ -230,7 +230,13 @@ initializers run). For every file it reports all the problems:
   unknown keys and missing field names in `validate:`; with the controller class, also missing event methods,
   fields of the wrong type, and bindings from a controller that is not public or has no such property;
 - **warnings**, accepted by the builder: components missing from the MigLayout (e.g. a GUI still being
-  written).
+  written); properties written with a capital letter (`Text=Save`): the builder calls the setter, but skips the
+  handler of the property, so the text is not translated with the resource bundle. Write `text=Save`.
+
+In `bind:` a source can also start with a field of the controller (e.g. a bean set in the constructor
+before the build): with the controller class, the validator accepts it. The builder also needs its value not
+to be null at build time. Without the controller class (e.g. a `.yml` file left after its class was deleted)
+the field is unknown: the error ends with `(no controller class: its fields are unknown)`.
 
 Some problems appear only when building, e.g. a value that cannot be converted to the type of its property: the
 validator does not replace opening the GUIs.
