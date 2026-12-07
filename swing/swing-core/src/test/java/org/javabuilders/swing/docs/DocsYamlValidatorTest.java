@@ -9,10 +9,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ListResourceBundle;
+import java.util.ResourceBundle;
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 
+import org.javabuilders.BuildException;
 import org.javabuilders.Builder;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.javabuilders.swing.verify.GuiVerifier;
@@ -46,6 +50,29 @@ class DocsYamlValidatorTest {
 	/** A controller with a field of the wrong type for the component with its name */
 	public static class WrongField extends JPanel {
 		private JButton txtName;
+	}
+
+	/** A bean for bindings, public with getters and setters */
+	public static class Person {
+		private String surname = "Rossi";
+
+		public String getSurname() {
+			return surname;
+		}
+
+		public void setSurname(String surname) {
+			this.surname = surname;
+		}
+	}
+
+	/** A controller with a field, not a component, set before the build: a named object for bind: */
+	public static class PersonForm extends JPanel {
+		private final Person person = new Person();
+	}
+
+	/** The same field, still null when the build runs */
+	public static class LatePersonForm extends JPanel {
+		private Person person;
 	}
 
 	private final YamlValidator validator = new YamlValidator();
@@ -137,6 +164,52 @@ class DocsYamlValidatorTest {
 	void warnings() throws Exception {
 		warning("JPanel:\n    - JTextField(name=txtName)\n    - JTextField(name=txtOther)\n    - MigLayout: |\n        txtName\n",
 				null, "not in the MigLayout");
+		warning("JPanel:\n    - JButton(name=btnSave, Text=Save)\n", null,
+				"Property \"Text\" of JButton: write \"text\"");
+	}
+
+	@Test
+	void capitalizedPropertyIsSetWithoutItsHandler() {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+		ResourceBundle bundle = new ListResourceBundle() {
+			@Override
+			protected Object[][] getContents() {
+				return new Object[][] { { "save", "Salva" } };
+			}
+		};
+		JPanel lower = new JPanel();
+		Builder.buildFromString(SwingJavaBuilder.getConfig(), lower, "JPanel:\n    - JButton(name=btnSave, text=save)\n", bundle);
+		JPanel upper = new JPanel();
+		Builder.buildFromString(SwingJavaBuilder.getConfig(), upper, "JPanel:\n    - JButton(name=btnSave, Text=save)\n", bundle);
+
+		assertThat(((JButton) lower.getComponent(0)).getText()).isEqualTo("Salva");
+		assertThat(((JButton) upper.getComponent(0)).getText()).as("not translated").isEqualTo("save");
+	}
+
+	@Test
+	void controllerFieldsAreNamedObjects() throws Exception {
+		String yaml = """
+			JPanel:
+			    - JTextField(name=txtSurname)
+			bind:
+			    - txtSurname.text: person.surname
+			""";
+		assertThat(problems(yaml, PersonForm.class)).isEmpty();
+		assertThat(problems(yaml, null)).as("without the controller class the field is unknown")
+			.singleElement().satisfies(p -> assertThat(p.message()).contains("known named object: person.surname")
+				.endsWith("(no controller class: its fields are unknown)"));
+		if (!GraphicsEnvironment.isHeadless()) {
+			PersonForm form = new PersonForm();
+			Builder.buildFromString(SwingJavaBuilder.getConfig(), form, yaml);
+			assertThat(((JTextField) form.getComponent(0)).getText()).isEqualTo("Rossi");
+			assertThat(problems(yaml, LatePersonForm.class)).as("the validator cannot know the value").isEmpty();
+			assertThatExceptionOfType(BuildException.class)
+				.isThrownBy(() -> Builder.buildFromString(SwingJavaBuilder.getConfig(), new LatePersonForm(), yaml))
+				.withMessageContaining("known named object: person.surname");
+			assertThat(problems(yaml.replace("person.surname", "persn.surname"), PersonForm.class)).singleElement()
+				.satisfies(p -> assertThat(p.message()).as("with the controller class, no hint")
+					.endsWith("known named object: persn.surname"));
+		}
 	}
 
 	@Test
