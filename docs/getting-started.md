@@ -225,11 +225,12 @@ The controller classes, if available, are only loaded and read with reflection (
 initializers run). For every file it reports all the problems:
 
 - **errors**, the GUI would not open: the compact form rules, unknown types and properties, properties written
-  as children, names in the MigLayout text that are neither components declared before the layout nor known
-  prefixes, duplicate names, unknown names in `bind:`, unknown keys and missing field names in `validate:`; with
-  the controller class, also missing event methods and fields of the wrong type;
-- **warnings**, accepted in silence but almost always a mistake: components missing from the MigLayout,
-  components declared after the layout, names in `validate:` that are not components.
+  as children, components declared after the layout, names in the MigLayout text that are neither components
+  declared before the layout nor known prefixes, duplicate names, unknown names in `bind:` and `validate:`,
+  unknown keys and missing field names in `validate:`; with the controller class, also missing event methods,
+  fields of the wrong type, and bindings from a controller that is not public or has no such property;
+- **warnings**, accepted by the builder: components missing from the MigLayout (e.g. a GUI still being
+  written).
 
 Some problems appear only when building, e.g. a value that cannot be converted to the type of its property: the
 validator does not replace opening the GUIs.

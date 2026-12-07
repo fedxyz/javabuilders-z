@@ -276,22 +276,32 @@ class DocsLayoutTest {
 
 	@Test
 	void layoutMustBeTheLastChild() {
-		// FlowLayout first: the button is not added to the panel
-		BuildResult r = build("""
-			JPanel(name=root):
-			    - FlowLayout(alignment=right)
-			    - JButton(name=btnFirst, text=First)
-			""");
-		assertThat(((JPanel) r.get("root")).getComponentCount()).isZero();
-
-		// MigLayout first: it creates btnA from its name (prefix btn) and looks for the method a()
-		assertThatExceptionOfType(org.javabuilders.BuildException.class)
+		// a component after the layout would not be added: build error
+		assertThatExceptionOfType(BuildException.class)
+			.isThrownBy(() -> build("""
+				JPanel(name=root):
+				    - FlowLayout(alignment=right)
+				    - JButton(name=btnFirst, text=First)
+				"""))
+			.withMessageContaining("JButton(name=btnFirst) is declared after the FlowLayout: the layout must be the last child of the JPanel")
+			.withMessageContaining("Move the FlowLayout to the end of the list");
+		assertThatExceptionOfType(BuildException.class)
 			.isThrownBy(() -> build("""
 				JPanel(name=root):
 				    - MigLayout: |
 				        btnA
 				    - JButton(name=btnA, text=A)
 				"""))
-			.withMessage("Unable to find method to call for name \"a\"");
+			.withMessageContaining("JButton(name=btnA) is declared after the MigLayout");
+
+		// popup menus are never in the layout: they can be after it
+		BuildResult r = build("""
+			JPanel(name=root):
+			    - JButton(name=btnFirst, text=First)
+			    - FlowLayout()
+			    - JPopupMenu(name=popup):
+			        - JMenuItem(name=mnuCopy, text=Copy)
+			""");
+		assertThat(((JPanel) r.get("root")).getComponentCount()).isEqualTo(1);
 	}
 }

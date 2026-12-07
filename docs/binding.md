@@ -40,8 +40,11 @@ bind:
 
 The properties of the path are read with public getters and written with public setters, so the
 controller needs a **public** getter for the bean (`public Customer getCustomer()`), and **both the
-controller class and the bean class must be public**. If one of them is not, the binding silently does
-nothing: no value in the GUI, no update of the bean, no error.
+controller class and the bean class must be public**. The build checks every path on the real objects and
+fails when a property cannot be read, e.g. `bind txtName.text: the source path "customer.nmae" cannot be read
+(at customer.nmae): Customer has no readable property "nmae"`, or `... the class com.example.Customer is not
+public`: such a binding would do nothing. The check stops at a `null` value (the bean may be set later), and
+paths with `${...}` expressions are not checked.
 
 To see changes made **in Java** after the build (e.g. `customer.setFirstName("Ann")` refreshing the
 field), the bean must fire property change events: a `PropertyChangeSupport`,

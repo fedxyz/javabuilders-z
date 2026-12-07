@@ -36,6 +36,13 @@ class DocsYamlValidatorTest {
 		}
 	}
 
+	/** A controller that is not public: Beans Binding cannot read it */
+	static class HiddenForm extends JPanel {
+		public String getCode() {
+			return "hidden";
+		}
+	}
+
 	/** A controller with a field of the wrong type for the component with its name */
 	public static class WrongField extends JPanel {
 		private JButton txtName;
@@ -115,6 +122,13 @@ class DocsYamlValidatorTest {
 		error("JPanel:\n    - JTextField(name=txtName)\nvalidate:\n    - txtName.text: {mandatory: true}\n", null,
 				"no field name for the messages");
 		error("JPanel:\n    - JButton(name=btnDelete, onAction=delete)\n", Form.class, "onAction: no method \"delete\" in Form");
+		error("JPanel:\n    - FlowLayout()\n    - JTextField(name=txtName)\n", null, "declared after the layout");
+		error("JPanel:\n    - JTextField(name=txtName)\nvalidate:\n    - txtMissing.text: {label: Code, mandatory: true}\n",
+				null, "\"txtMissing\" is not the name of a component or named object");
+		error("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.nmae\n", Form.class,
+				"Form has no readable property \"nmae\"");
+		error("JPanel:\n    - JTextField(name=txtName)\nbind:\n    - txtName.text: this.code\n", HiddenForm.class,
+				"is not public");
 		error("JPanel:\n    - JTextField(name=txtName)\n", WrongField.class,
 				"The field WrongField.txtName is a JButton, but the component with its name is a JTextField");
 	}
@@ -123,9 +137,6 @@ class DocsYamlValidatorTest {
 	void warnings() throws Exception {
 		warning("JPanel:\n    - JTextField(name=txtName)\n    - JTextField(name=txtOther)\n    - MigLayout: |\n        txtName\n",
 				null, "not in the MigLayout");
-		warning("JPanel:\n    - FlowLayout()\n    - JTextField(name=txtName)\n", null, "declared after the layout");
-		warning("JPanel:\n    - JTextField(name=txtName)\nvalidate:\n    - txtMissing.text: {label: Code, mandatory: true}\n",
-				null, "no component named \"txtMissing\": the validation is ignored");
 	}
 
 	@Test

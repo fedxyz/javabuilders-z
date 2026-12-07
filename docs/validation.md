@@ -50,6 +50,8 @@ An unknown key is an error when building (`Unable to set value on object for key
   linked to it (a `JLabel` with `labelFor=${name}`, or a string literal at its left in the layout:
   `"Item code:"   txtCode` gives `Item code`). If there is none, the build fails with
   `validate: no field name for [txtCode.text]`.
+- A name that is not a component or named object (e.g. misspelled) fails the build with
+  `validate: [txtQyt.text] is not the name of a component or named object...`: the validation would never run.
 - The messages are listed in the order of the `validate:` section.
 
 ## Comparing two fields

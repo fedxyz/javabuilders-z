@@ -500,6 +500,16 @@ public class Builder {
 	private static void checkValidationLabels(BuildProcess process) throws BuildException {
 		BuildResult result = process.getBuildResult();
 		IValidationMessageHandler handler = process.getConfig().getValidationMessageHandler();
+		List<String> unknown = new ArrayList<>();
+		for (PropertyValidations validations : result.getValidators()) {
+			if (result.get(validations.getProperty().getName()) == null) {
+				unknown.add(validations.getProperty().toString());
+			}
+		}
+		if (!unknown.isEmpty()) {
+			throw new BuildException("validate: {0} {1} not the name of a component or named object, so the validation "
+					+ "would never run. Check the spelling", unknown, unknown.size() == 1 ? "is" : "are");
+		}
 		List<String> missing = new ArrayList<>();
 		for (PropertyValidations validations : result.getValidators()) {
 			String label = validations.getLabel();
@@ -564,6 +574,16 @@ public class Builder {
 				}
 				
 				boolean treatListAsPropertyValue = true;
+				//before building any child: a layout builds the components named in it
+				String layoutKey = null;
+				for(Object item : items) {
+					if (item instanceof Map) {
+						Map<String,Object> itemMap = (Map<String,Object>)item;
+						for(String itemKey : itemMap.keySet()) {
+							layoutKey = checkLayoutIsLast(config, process, parent, layoutKey, itemKey, itemMap.get(itemKey));
+						}
+					}
+				}
 				for(Object item : items) {
 					if (item instanceof Map) {
 						Map<String,Object> itemMap = (Map<String,Object>)item;
@@ -608,6 +628,35 @@ public class Builder {
 					+ parentType + ", but it is not a component.\n  If \"" + itemKey + "\" is a property, write it on the "
 					+ parentType + ": " + parentType + "(" + itemKey + "=" + itemValue + "), or in the full form without \"-\"");
 		}
+	}
+
+	/**
+	 * The layout must be the last child of a container: a component declared after it is created but not added
+	 * to the container (with MigLayout its name in the layout would create a second component).
+	 * Popup menus, windows and children set with a method of the parent (e.g. the JMenuBar of a JFrame) are
+	 * never added to the layout: they can be anywhere.
+	 * @return the key of the layout, once found
+	 */
+	@SuppressWarnings("unchecked")
+	private static String checkLayoutIsLast(BuilderConfig config, BuildProcess process, Node parent, String layoutKey,
+			String itemKey, Object itemValue) throws BuildException {
+		Class<?> type = BuilderUtils.getClassFromAlias(process, itemKey, null);
+		if (type == null || parent == null || parent.getMainObject() == null) {
+			return layoutKey;
+		}
+		if (java.awt.LayoutManager.class.isAssignableFrom(type)) {
+			return layoutKey == null ? itemKey : layoutKey;
+		}
+		if (layoutKey != null && java.awt.Component.class.isAssignableFrom(type)
+				&& !java.awt.Window.class.isAssignableFrom(type) && !javax.swing.JPopupMenu.class.isAssignableFrom(type)
+				&& TypeDefinition.getTypeAsMethod(config, parent.getMainObject().getClass(), type) == null) {
+			Object name = itemValue instanceof Map ? ((Map<String, Object>) itemValue).get(NAME) : null;
+			throw new BuildException("{0}", itemKey + (name == null ? "" : "(name=" + name + ")") + " is declared after the "
+					+ layoutKey + ": the layout must be the last child of the "
+					+ parent.getMainObject().getClass().getSimpleName() + ", otherwise the component is not added.\n"
+					+ "  Move the " + layoutKey + " to the end of the list");
+		}
+		return layoutKey;
 	}
 
 	public static Object createControlFromCompressedYaml(BuildProcess process, Node parent, String compressedYaml) {

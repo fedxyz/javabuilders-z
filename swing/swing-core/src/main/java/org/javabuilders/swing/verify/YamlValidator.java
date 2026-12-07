@@ -48,11 +48,12 @@ import org.yaml.snakeyaml.Yaml;
  * services). It reports, for every file, all the problems it finds:
  * <ul>
  * <li>errors: what the builder rejects (the GUI would not open): the compact form rules, unknown types and
- * properties, properties written as children, names in the layout that are neither components nor known
- * prefixes, duplicate names, unknown names in {@code bind:}, unknown keys and missing field names in
- * {@code validate:}; with the controller class, also missing event methods and fields of the wrong type;</li>
- * <li>warnings: what the builder accepts in silence but is almost always a mistake: components missing from the
- * layout, components declared after the layout, unknown names in {@code validate:}.</li>
+ * properties, properties written as children, components declared after the layout, names in the layout that are
+ * neither components nor known prefixes, duplicate names, unknown names in {@code bind:} and {@code validate:},
+ * unknown keys and missing field names in {@code validate:}; with the controller class, also missing event
+ * methods, fields of the wrong type, bindings on a controller that is not public or without the property;</li>
+ * <li>warnings: what the builder accepts in silence: components missing from the MigLayout (e.g. a GUI still
+ * being written).</li>
  * </ul>
  * The controller class (if given) is only loaded and read with reflection, never instantiated. Some problems
  * are found only by building, e.g. a value that cannot be converted to the type of its property.
@@ -300,17 +301,17 @@ public class YamlValidator {
 					}
 					if (value instanceof Map) {
 						Object name = ((Map<String, Object>) value).get(Builder.NAME);
-						if (layout != null && Component.class.isAssignableFrom(type)) {
-							warning(where + " > " + key + (name == null ? "" : "(" + name + ")"),
-									"declared after the layout: the layout must be the last child (with MigLayout the name "
-											+ "in the layout would create a second component, with other layouts the component "
-											+ "is not added)");
-						}
-						// a component set with a method of the parent (e.g. the JMenuBar of a JFrame) is not in the layout
+						// a component set with a method of the parent (e.g. the JMenuBar of a JFrame) is not in the layout,
 						// nor are popup menus and windows
-						if (name != null && Component.class.isAssignableFrom(type)
+						boolean inLayout = Component.class.isAssignableFrom(type)
 								&& TypeDefinition.getTypeAsMethod(config, parentType, type) == null
-								&& !javax.swing.JPopupMenu.class.isAssignableFrom(type) && !java.awt.Window.class.isAssignableFrom(type)) {
+								&& !javax.swing.JPopupMenu.class.isAssignableFrom(type) && !java.awt.Window.class.isAssignableFrom(type);
+						if (layout != null && inLayout) {
+							error(where + " > " + key + (name == null ? "" : "(" + name + ")"),
+									"declared after the layout: the layout must be the last child, otherwise the component "
+											+ "is not added. Move the layout to the end of the list");
+						}
+						if (name != null && inLayout) {
 							components.put(String.valueOf(name), type);
 						}
 						node(where + " > " + key, key, (Map<String, Object>) value);
@@ -451,12 +452,63 @@ public class YamlValidator {
 							error("bind > " + target, "Binding source path expression does not refer to a known named object: " + property);
 						}
 					}
+					thisPath(target, source);
 					List<NamedObjectProperty> targets = BuilderUtils.getParsedPropertyExpression(target);
 					if (targets.size() == 1 && !isNamed(targets.get(0).getName())) {
 						error("bind > " + target, "Binding target propertyName does not refer to a known named object: " + targets.get(0));
 					}
 				}
 			}
+		}
+
+		/**
+		 * A source path on the controller (this.customer.name): the controller class must be public and have the
+		 * first property. The rest of the path depends on the objects: the builder checks it.
+		 */
+		private void thisPath(String target, String source) {
+			if (controller == null || source.contains("${") || !source.startsWith(Builder.THIS + ".")) {
+				return;
+			}
+			String first = source.substring(Builder.THIS.length() + 1).split("\\.")[0];
+			try {
+				for (java.beans.PropertyDescriptor property : java.beans.Introspector.getBeanInfo(controller).getPropertyDescriptors()) {
+					if (property.getName().equals(first) && property.getReadMethod() != null) {
+						// Beans Binding reads the getter of a public class or interface (only the modifiers of the
+						// class itself count: a public class nested in a non-public one is fine)
+						if (!declaredPublic(controller, property.getReadMethod())) {
+							error("bind > " + target, "the controller class " + controller.getName()
+									+ " is not public: Beans Binding cannot read " + source);
+						}
+						return;
+					}
+				}
+			} catch (java.beans.IntrospectionException ex) {
+				return;
+			}
+			error("bind > " + target, controller.getSimpleName() + " has no readable property \"" + first
+					+ "\" (a public get" + Character.toUpperCase(first.charAt(0)) + first.substring(1) + "() method): "
+					+ source + " cannot be read");
+		}
+
+		/** A public class or interface of the hierarchy of the type declares the method */
+		private static boolean declaredPublic(Class<?> type, java.lang.reflect.Method method) {
+			if (type == null) {
+				return false;
+			}
+			if (java.lang.reflect.Modifier.isPublic(type.getModifiers())) {
+				try {
+					type.getDeclaredMethod(method.getName(), method.getParameterTypes());
+					return true;
+				} catch (NoSuchMethodException ex) {
+					// look in the super types
+				}
+			}
+			for (Class<?> i : type.getInterfaces()) {
+				if (declaredPublic(i, method)) {
+					return true;
+				}
+			}
+			return declaredPublic(type.getSuperclass(), method);
 		}
 
 		private boolean isNamed(String name) {
@@ -485,8 +537,9 @@ public class YamlValidator {
 							error(where, "Unknown key \"" + key + "\"");
 						}
 					}
-					if (!names.containsKey(name)) {
-						warning(where, "no component named \"" + name + "\": the validation is ignored");
+					if (!isNamed(name)) {
+						error(where, "\"" + name + "\" is not the name of a component or named object: the validation "
+								+ "would never run");
 					} else if (rules.get("label") == null && !labelled.contains(name) && !hasLabelFor(name)) {
 						error(where, "no field name for the messages: add a label (" + entry.getKey()
 								+ ": {label: Code, ...}), or put a label at its left in the layout (\"Code:\"  " + name
