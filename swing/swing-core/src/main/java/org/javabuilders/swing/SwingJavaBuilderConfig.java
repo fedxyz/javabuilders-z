@@ -95,6 +95,7 @@ import net.miginfocom.swing.MigLayout;
 
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
+import org.javabuilders.OnExceptionHandler;
 import org.javabuilders.BuilderConfig;
 import org.javabuilders.ICustomCommand;
 import org.javabuilders.IStringLiteralControlConfig;
@@ -271,7 +272,7 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 			.children(AbstractButton.class,0,Integer.MAX_VALUE);
 		forType(Component.class)
 			.ignore(LAYOUT_DATA)
-			.propertyHandler(ComponentSizeHandler.getInstance(), ComponentFocusListenerHandler.getInstance(),
+			.propertyHandler(OnExceptionHandler.getInstance(), ComponentSizeHandler.getInstance(), ComponentFocusListenerHandler.getInstance(),
 					ComponentKeyListenerHandler.getInstance(), ComponentMouseListenerHandler.getInstance(), 
 		  		    ComponentMouseWheelListenerHandler.getInstance(), ComponentMouseMotionListenerHandler.getInstance());
 		forType(Container.class)
@@ -438,7 +439,8 @@ public class SwingJavaBuilderConfig extends BuilderConfig implements IStringLite
 			.localize(SwingJavaBuilder.TEXT, SwingJavaBuilder.TOOL_TIP_TEXT, SwingActionHandler.LONG_DESCRIPTION)
 			.propertyAlias(SwingActionHandler.LONG_DESCRIPTION, SwingActionHandler.LONG_DESC)
 			.typeHandler(SwingActionHandler.getInstance())
-			.propertyHandler(CommonActionListenerHandler.getInstance(),SwingActionTextHandler.getInstance())
+			.propertyHandler(CommonActionListenerHandler.getInstance(),SwingActionTextHandler.getInstance(),
+					OnExceptionHandler.getInstance())
 			.childrenOverride(true).children(0);
 		
 		//setStringLiteralControlSuffix("Label"); 

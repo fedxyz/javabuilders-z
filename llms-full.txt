@@ -327,6 +327,7 @@ validate:                                             # optional
 | component with constructor arguments | create it in the field before `build()`, or `forType(X.class).factory(ctx -> ...)` |
 | validate in Java | `result.validate()` (shows errors), `result.validate(false)`, `result.getValidationMessages()` |
 | background method | `@DoInBackground private void load(BackgroundEvent e)` + next method in the list for the GUI |
+| catch event exceptions | `onException=saveFailed` + `private void saveFailed(Exception e)` (`switch` on the type inside) |
 
 ## Layout (`MigLayout: |`)
 
@@ -364,6 +365,9 @@ Other layouts: `CardLayout(name=cards): [a, b]`, `FlowLayout(alignment=right)`.
 | windows | `onWindowOpened` `onWindowClosing` `onWindowClosed` ... |
 
 Commands: `$validate` (stop if errors), `$confirm` (stop on No).
+
+`onException=method` (all components and Action): `method(Exception e)` receives every exception of their
+events, like `catch (Exception e)`; an `Error` is rethrown.
 
 ## Binding (`bind:`)
 
@@ -1049,7 +1053,47 @@ A method that does not exist is an error when building (`Unable to find method t
 so a test that builds the GUI checks all the events.
 
 An exception thrown by a method is wrapped in a `BuildException` (`Failed to invoke method: ...`) and
-the methods after it in the list are not called.
+the methods after it in the list are not called. [onException](#exceptions-onexception) can catch it.
+
+## Exceptions: onException
+
+`onException` names the method that receives the exceptions thrown by the event methods of a component,
+like a `catch (Exception e)` block. Without it, the exception is rethrown on the event dispatch thread: the
+user sees nothing, only the console shows the stack trace.
+
+```yaml
+- JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
+```
+
+```java
+private void processFailed(Exception error) {   // instead of showProcessed(), if process() failed
+    log.error("Processing failed", error);
+    String message = switch (error) {           // check the type inside the method
+        case SQLException e -> "Database not available: " + e.getMessage();
+        case IllegalStateException e -> e.getMessage();
+        default -> "Unexpected error: " + error;
+    };
+    JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+}
+```
+
+- **It receives every `Exception`**, not wrapped in a `BuildException`. The method is `m()`,
+  `m(Exception e)` or, with the source, `m(JButton source, Exception e)`. Any other parameter type is an
+  error when building: check the type inside the method, as above.
+- An `Error` (`OutOfMemoryError`, `AssertionError`...) is not an `Exception`: it is rethrown, as without
+  `onException`.
+- It covers every event of the component (`onAction`, `onSelection`, `onFocus`...) and every method of the
+  list. The methods after the failed one are not called.
+- It runs on the event dispatch thread, also for a [background](background-tasks.md) method.
+- The exception is not rethrown, so it no longer reaches the uncaught exception handlers: log it in the
+  method. If the `onException` method itself throws, its exception is rethrown.
+- One method name, not a list. A missing method is an error when building.
+- It covers only that component: other components, even its children, still rethrow. On an `Action`
+  it covers the action wherever it is used (menu, button).
+- An exception while building (e.g. `onChange` of a `JTabbedPane` is fired when its tabs are added) still
+  fails the build.
+- An event fired by code (e.g. `list.setSelectedIndex(...)` inside another event method) is handled on its
+  own: if the list has an `onException`, the calling method continues. Without it, the calling method stops.
 
 ## Several methods
 
@@ -1532,7 +1576,8 @@ private void showOrders() {               // event dispatch thread, after load()
   clicks.
 - If the task is cancelled, the methods after it are not called.
 - An exception in the background method is rethrown on the event dispatch thread and the methods after
-  it are not called: catch and report errors in the method itself if the user must see them.
+  it are not called. To show it to the user, add [onException](events.md#exceptions-onexception) to the
+  component: it is called on the event dispatch thread, then `backgroundTaskEnded`.
 
 ## @DoInBackground attributes
 
@@ -1859,7 +1904,7 @@ the GUIs by hand, the [diagnostics mode](#diagnostics-mode) writes all the error
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |
-| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace |
+| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace; [onException](events.md#exceptions-onexception) can show it to the user |
 
 `InvalidFormatException`, `InvalidPropertyException` and `InvalidTypeException` are subclasses of
 `BuildException`.
@@ -1915,7 +1960,7 @@ Off by default. The file is appended to, one line per event, then the stack trac
 |---|---|
 | `OK` | a GUI was built: the list shows which GUIs the test opened |
 | `ERROR` | a build failed; an error inside a nested build (a component that builds its own YAML) is written once |
-| `EVENT ERROR` | an event method threw an exception |
+| `EVENT ERROR` | an event method threw an exception (also a `@DoInBackground` one, and also when [onException](events.md#exceptions-onexception) catches it) |
 | `WARNING` | a component missing from the `MigLayout` text; a binding to `JTable.model` (ignored) |
 | `MISSING KEY` | with a resource bundle, a value not found in it that looks like a key (words with dots: `button.print`, not `Close`); once per key |
 | `YAML ERROR`, `YAML WARNING` | a problem found by the [YAML validator](getting-started.md#checking-the-yaml-files-without-starting-the-application), in any file of the application (see below) |
@@ -2119,6 +2164,7 @@ if (dialog.isSaved()) {
 # Example: orders panel
 
 A panel with a table of orders, loaded in background from a service, and the details of the selected one.
+A second button processes the orders in background and handles its failure with `onException`.
 
 What to notice:
 
@@ -2129,7 +2175,13 @@ What to notice:
 - `onAction=[load, showOrders]`: `load()` runs in background with a progress dialog and only stores the
   result; `showOrders()` runs afterwards on the event dispatch thread and updates the GUI;
 - `selectionMode=singleSelection` is the constant `ListSelectionModel.SINGLE_SELECTION` in camel case;
-- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`.
+- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`;
+- `onAction=[process, showProcessed], onException=processFailed`: `process()` has no try/catch. If it throws,
+  `showProcessed()` is not called and `processFailed()` receives the exception on the event dispatch thread:
+  it clears the data, which may be half processed, and shows the message. It receives every `Exception`,
+  like a `catch (Exception e)` (see [onException](../events.md#exceptions-onexception));
+- `btnRefresh` has no `onException`: an exception in `load()` is rethrown, as usual;
+- `btnRefresh,btnProcess` in the layout: two components side by side in the same cell.
 
 `OrdersPanel.yml`:
 
@@ -2137,13 +2189,14 @@ What to notice:
 ```yaml
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
+    - JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
     - JScrollPane(name=scroll):
         JTable(name=tblOrders, selectionMode=singleSelection, autoCreateRowSorter=true, onSelection=orderSelected):
             - OrdersTableModel(name=ordersModel)
     - JLabel(name=lblDetail, text=No orders loaded)
     - MigLayout: |
         [grow]
-        btnRefresh
+        btnRefresh,btnProcess
         scroll          [grow]
         lblDetail
 ```
@@ -2157,6 +2210,7 @@ package org.javabuilders.swing.docs.examples;
 import java.util.List;
 
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.event.ListSelectionEvent;
@@ -2197,6 +2251,28 @@ public class OrdersPanel extends JPanel {
 	private void showOrders() {
 		ordersModel.setOrders(loaded);
 		lblDetail.setText(loaded.size() + " orders");
+	}
+
+	// btnProcess: onAction=[process, showProcessed], onException=processFailed
+	// Background thread: no Swing calls, and no try/catch
+	@DoInBackground(progressMessage = "Processing orders...")
+	private void process(BackgroundEvent event) throws Exception {
+		loaded = service.process(loaded);
+	}
+
+	// Event dispatch thread, only if process() succeeded
+	private void showProcessed() {
+		ordersModel.setOrders(loaded);
+		lblDetail.setText(loaded.size() + " orders processed");
+	}
+
+	// Event dispatch thread, if process() or showProcessed() threw an Exception, like a catch (Exception e):
+	// clears the data, which may be half processed
+	private void processFailed(Exception error) {
+		loaded = List.of();
+		ordersModel.setOrders(loaded);
+		lblDetail.setText("Processing failed: press Refresh");
+		JOptionPane.showMessageDialog(this, error.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
 	}
 
 	// tblOrders: onSelection=orderSelected
@@ -2263,7 +2339,7 @@ public class OrdersTableModel extends AbstractTableModel {
 }
 ```
 
-`Order.java` and `OrderService.java`:
+`Order.java` and `OrderService.java` (`process` is a default method, so a lambda is still a service):
 
 <!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
 ```java
@@ -2285,6 +2361,14 @@ import java.util.List;
 public interface OrderService {
 
 	List<Order> findAll();
+
+	/**
+	 * Processes the orders (e.g. a stored procedure) and returns them updated; it may fail. By default there is
+	 * nothing to process.
+	 */
+	default List<Order> process(List<Order> orders) throws Exception {
+		return orders;
+	}
 }
 ```
 
@@ -2495,7 +2579,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `java.awt.Component`
 
 - Custom properties: `height`, `popupMenu`, `size`, `width`
-- Events: `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
+- Events: `onException`, `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
 
 ### Container
 
@@ -2685,7 +2769,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `org.javabuilders.swing.SwingAction`
 
 - Custom properties: `text`
-- Events: `onAction`
+- Events: `onAction`, `onException`
 - Localizable (value can be a resource key): `longDescription`, `text`, `toolTipText`
 - Property aliases: `longDescription` = `longDesc`
 - Children: none

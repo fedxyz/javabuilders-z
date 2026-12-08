@@ -12,6 +12,7 @@ import javax.swing.SwingWorker;
 
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
+import org.javabuilders.OnExceptionHandler;
 import org.javabuilders.event.BackgroundEvent;
 import org.javabuilders.event.IBackgroundCallback;
 import org.javabuilders.event.IBackgroundProcessingHandler;
@@ -82,7 +83,11 @@ public class SwingBackgroundProcessingHandler implements IBackgroundProcessingHa
 				try {
 					value = get();
 				} catch (Exception e) {
+					// calls the onException method of the source, if any, and fires backgroundTaskEnded
 					callbackWhenFinished.failed(e);
+					if (OnExceptionHandler.catches(result, event.getSource(), OnExceptionHandler.unwrap(e))) {
+						return;
+					}
 					throw new BuildException(e, "Unexpected exception when getting back background method return value");
 				}
 				callbackWhenFinished.done(value);

@@ -87,7 +87,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `java.awt.Component`
 
 - Custom properties: `height`, `popupMenu`, `size`, `width`
-- Events: `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
+- Events: `onException`, `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
 
 ### Container
 
@@ -277,7 +277,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `org.javabuilders.swing.SwingAction`
 
 - Custom properties: `text`
-- Events: `onAction`
+- Events: `onAction`, `onException`
 - Localizable (value can be a resource key): `longDescription`, `text`, `toolTipText`
 - Property aliases: `longDescription` = `longDesc`
 - Children: none

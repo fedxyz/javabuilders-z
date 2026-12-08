@@ -40,6 +40,15 @@ class DocsYamlValidatorTest {
 		}
 	}
 
+	/** A controller with an onException method */
+	public static class CatchingForm extends JPanel {
+		private void save() {
+		}
+
+		private void saveFailed(Exception e) {
+		}
+	}
+
 	/** A controller that is not public: Beans Binding cannot read it */
 	static class HiddenForm extends JPanel {
 		public String getCode() {
@@ -134,6 +143,12 @@ class DocsYamlValidatorTest {
 	}
 
 	@Test
+	void onException() {
+		assertThat(problems("JPanel:\n    - JButton(name=btnSave, onAction=save, onException=saveFailed)\n"
+				+ "    - MigLayout: |\n        btnSave\n", CatchingForm.class)).isEmpty();
+	}
+
+	@Test
 	void errors() throws Exception {
 		error("JPanel:\n    - JButton(name=btnSave, text=Save: now)\n", null, "\": \"");
 		error("JPanel:\n    - JBoton(name=btnSave)\n", null, "JBoton");
@@ -149,6 +164,8 @@ class DocsYamlValidatorTest {
 		error("JPanel:\n    - JTextField(name=txtName)\nvalidate:\n    - txtName.text: {mandatory: true}\n", null,
 				"no field name for the messages");
 		error("JPanel:\n    - JButton(name=btnDelete, onAction=delete)\n", Form.class, "onAction: no method \"delete\" in Form");
+		error("JPanel:\n    - JButton(name=btnSave, onAction=save, onException=saveFailed)\n", Form.class,
+				"onException: no method \"saveFailed\" in Form");
 		error("JPanel:\n    - FlowLayout()\n    - JTextField(name=txtName)\n", null, "declared after the layout");
 		error("JPanel:\n    - JTextField(name=txtName)\nvalidate:\n    - txtMissing.text: {label: Code, mandatory: true}\n",
 				null, "\"txtMissing\" is not the name of a component or named object");
