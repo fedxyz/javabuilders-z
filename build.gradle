@@ -8,6 +8,12 @@ subprojects {
   ext {
     slf4jVersion = '2.0.20'
   }
+
+  // Apache License 2.0, section 4: the license and the attribution notices go with every distributed jar
+  tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE')) { into 'META-INF' }
+    from(rootProject.file('NOTICE')) { into 'META-INF' }
+  }
 }
 
 /*
