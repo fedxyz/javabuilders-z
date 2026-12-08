@@ -141,6 +141,25 @@ public class DocsDiagnosticsTest {
 	}
 
 	@Test
+	void eventMethodsCalledOutsideTheEventDispatchThread() throws Exception {
+		BuildResult r = build(new Orders(), "JPanel:\n    - JButton(name=btnSave, text=Save, onAction=save, onException=saveFailed)\n"
+				+ "    - MigLayout: |\n        btnSave\n");
+		JButton button = (JButton) r.get("btnSave");
+		javax.swing.SwingUtilities.invokeAndWait(button::doClick);
+		assertThat(lines()).as("on the event dispatch thread").noneMatch(line -> line.contains(" EVENT THREAD "));
+
+		Thread worker = new Thread(() -> {
+			button.doClick();
+			button.doClick();
+		}, "worker-1");
+		worker.start();
+		worker.join();
+		assertThat(lines()).as("once per class and method").filteredOn(line -> line.contains(" EVENT THREAD "))
+			.singleElement().asString().endsWith(" EVENT THREAD " + Orders.class.getName()
+					+ ": save: called on the thread \"worker-1\", not the event dispatch thread");
+	}
+
+	@Test
 	void eventMethodErrorsCaughtByOnException() throws IOException {
 		BuildResult r = build(new Orders(), "JPanel:\n    - JButton(name=btnSave, text=Save, onAction=save, onException=saveFailed)\n"
 				+ "    - MigLayout: |\n        btnSave\n");

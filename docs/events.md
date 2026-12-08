@@ -77,7 +77,8 @@ private void processFailed(Exception error) {   // instead of showProcessed(), i
   list. The methods after the failed one are not called.
 - It runs on the event dispatch thread for a [background](background-tasks.md) method and the methods
   after it. For the other methods it runs on the thread that fired the event, like any Swing listener:
-  the event dispatch thread, unless the application fires the event from another thread.
+  the event dispatch thread, unless the application fires the event from another thread (the
+  [diagnostics mode](errors.md#diagnostics-mode) writes an `EVENT THREAD` line when it happens).
 - The exception is not rethrown, so it no longer reaches the uncaught exception handlers: log it in the
   method. If the `onException` method itself throws, its exception is rethrown.
 - One method name, not a list. A missing method is an error when building.

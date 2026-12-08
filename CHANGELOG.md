@@ -10,6 +10,8 @@
   is rethrown. Without it nothing changes: the exception is rethrown. See
   [Events](docs/events.md#exceptions-onexception).
 - Diagnostics mode: the exceptions of `@DoInBackground` methods are written as `EVENT ERROR` too.
+- Diagnostics mode: an event method called outside the event dispatch thread is written as `EVENT THREAD`
+  (once per class and method): the application fired the event from another thread.
 
 ### Dependencies
 
