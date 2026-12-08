@@ -1,7 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 21+
 //REPOS mavenlocal,mavencentral,jitpack=https://jitpack.io
-//DEPS com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.0.0
+//DEPS com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.1.0
 //DEPS org.slf4j:slf4j-nop:2.0.17
 
 import java.io.File;

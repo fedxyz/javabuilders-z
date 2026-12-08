@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-08)
 
 ### New features
 
@@ -23,6 +23,12 @@
 
 - **commons-lang3 removed**: the library used two of its methods. It was `implementation`, so applications that
   use it declare it already; Gradle no longer raises their version to the library's 3.22.0.
+
+### Project
+
+- The GitHub repository is no longer a fork of `jacek99/javabuilders`: same URL and history, so the jitpack
+  coordinates do not change. The README credits the original library and its author.
+- `LICENSE` (full Apache 2.0 text) and `NOTICE` (derivation from Javabuilders) are in the `META-INF` of the jars.
 
 ## 2.0.0 (2026-12-07)
 
