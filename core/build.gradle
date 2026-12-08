@@ -7,7 +7,6 @@ plugins {
 dependencies {
     api "org.slf4j:slf4j-api:${slf4jVersion}"
     api "org.yaml:snakeyaml:2.7"
-    implementation "org.apache.commons:commons-lang3:3.22.0"
 }
 
 publishing {

@@ -5,7 +5,6 @@ package org.javabuilders.handler.validation.validator;
 
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang3.StringUtils;
 import org.javabuilders.BuildResult;
 import org.javabuilders.NamedObjectProperty;
 import org.javabuilders.handler.validation.ValidationMessage;
@@ -37,7 +36,7 @@ public class EmailAddressValidator extends AbstractValidator {
 	 */
 	public void validate(Object value, ValidationMessageList list) {
 		String sValue = getStringValue(value);
-		if (StringUtils.isNotEmpty(sValue)) {
+		if (sValue != null && !sValue.isEmpty()) {
 			if (!PATTERN.matcher(sValue).matches()) {
 				list.add(new ValidationMessage(getProperty(),
 						getMessage(getLabel())));

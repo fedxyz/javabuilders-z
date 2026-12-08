@@ -210,13 +210,39 @@ public class PropertyUtils {
 		String name = getSetterName(propertyName);
 		for (Method m : instance.getClass().getMethods()) {
 			if (m.getName().equals(name) && m.getParameterTypes().length == 1
-					&& org.apache.commons.lang3.ClassUtils.isAssignable(value.getClass(), m.getParameterTypes()[0], true)
+					&& isAssignable(value.getClass(), m.getParameterTypes()[0])
 					&& m.trySetAccessible()) {
 				return m;
 			}
 		}
 		return null;
 	}
+
+	/**
+	 * Checks if a value of a (non-primitive) class can be passed to a parameter of a type, as Java assignment does:
+	 * subclasses and interfaces, unboxing to a primitive and primitive widening (Integer to long), not narrowing
+	 * nor widening between wrappers (Integer to Long).
+	 */
+	private static boolean isAssignable(Class<?> valueClass, Class<?> parameterType) {
+		if (!parameterType.isPrimitive()) {
+			return parameterType.isAssignableFrom(valueClass);
+		}
+		Class<?> primitive = UNBOXED.get(valueClass);
+		return primitive != null && (primitive == parameterType || WIDENING.getOrDefault(primitive, Set.of()).contains(parameterType));
+	}
+
+	private static final Map<Class<?>, Class<?>> UNBOXED = Map.of(
+			Boolean.class, boolean.class, Byte.class, byte.class, Short.class, short.class, Character.class, char.class,
+			Integer.class, int.class, Long.class, long.class, Float.class, float.class, Double.class, double.class);
+
+	// JLS 5.1.2 widening primitive conversions
+	private static final Map<Class<?>, Set<Class<?>>> WIDENING = Map.of(
+			byte.class, Set.of(short.class, int.class, long.class, float.class, double.class),
+			short.class, Set.of(int.class, long.class, float.class, double.class),
+			char.class, Set.of(int.class, long.class, float.class, double.class),
+			int.class, Set.of(long.class, float.class, double.class),
+			long.class, Set.of(float.class, double.class),
+			float.class, Set.of(double.class));
 
 	//gets list of setter methods
 	private static Method getGetter(Object instance, String methodName) {
