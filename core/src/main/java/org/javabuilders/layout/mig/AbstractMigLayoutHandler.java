@@ -224,6 +224,7 @@ public abstract class AbstractMigLayoutHandler  extends AbstractTypeHandler impl
 			columnCo += " " + typeDefinition.get(MigLayoutCommon.COLUMN_CONSTRAINTS);
 		}
 		
+		layoutCo = MigLayoutCommon.addDebug(layoutCo);
 		if (layoutCo.length() > 0) {
 			setLayoutConstraints(instance, layoutCo);
 			if (logger.isDebugEnabled()) {

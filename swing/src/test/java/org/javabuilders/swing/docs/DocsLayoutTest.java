@@ -18,6 +18,7 @@ import net.miginfocom.swing.MigLayout;
 import org.javabuilders.BuildException;
 import org.javabuilders.BuildResult;
 import org.javabuilders.Builder;
+import org.javabuilders.layout.mig.MigLayoutCommon;
 import org.javabuilders.swing.SwingJavaBuilder;
 import org.junit.jupiter.api.Test;
 
@@ -342,5 +343,50 @@ class DocsLayoutTest {
 			        - JMenuItem(name=mnuCopy, text=Copy)
 			""");
 		assertThat(((JPanel) r.get("root")).getComponentCount()).isEqualTo(1);
+	}
+
+	private int debugMillis(String yaml) {
+		Object constraints = mig(build(yaml), "root").getLayoutConstraints();
+		return net.miginfocom.layout.ConstraintParser.parseLayoutConstraint(String.valueOf(constraints)).getDebugMillis();
+	}
+
+	@Test
+	void layoutDebugModeWithoutTouchingTheYaml() {
+		String plain = """
+			JPanel(name=root):
+			    - MigLayout: |
+			        txtName
+			""";
+		String withInsets = """
+			JPanel(name=root):
+			    - MigLayout: |
+			        [[insets 0]]
+			        txtName
+			""";
+		String withProperties = """
+			JPanel(name=root):
+			    - JTextField(name=txtName)
+			    - MigLayout:
+			        layoutConstraints: wrap 1
+			        constraints:
+			            - txtName: growx
+			""";
+		assertThat(debugMillis(plain)).as("off by default").isEqualTo(0);
+		try {
+			System.setProperty(MigLayoutCommon.DEBUG_PROPERTY, "true");
+			assertThat(debugMillis(plain)).isEqualTo(1000); // MigLayout's default
+			assertThat(mig(build(withInsets), "root").getLayoutConstraints()).isEqualTo("insets 0, debug");
+			assertThat(debugMillis(withProperties)).isEqualTo(1000);
+			// a layout with its own debug keeps it
+			assertThat(debugMillis(plain.replace("txtName", "[[debug 300]]\n        txtName"))).isEqualTo(300);
+
+			System.setProperty(MigLayoutCommon.DEBUG_PROPERTY, "500");
+			assertThat(debugMillis(plain)).as("milliseconds").isEqualTo(500);
+
+			System.setProperty(MigLayoutCommon.DEBUG_PROPERTY, "false");
+			assertThat(debugMillis(plain)).isEqualTo(0);
+		} finally {
+			System.clearProperty(MigLayoutCommon.DEBUG_PROPERTY);
+		}
 	}
 }

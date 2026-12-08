@@ -12,6 +12,9 @@
 - Diagnostics mode: the exceptions of `@DoInBackground` methods are written as `EVENT ERROR` too.
 - Diagnostics mode: an event method called outside the event dispatch thread is written as `EVENT THREAD`
   (once per class and method): the application fired the event from another thread.
+- Layout debug mode: `JAVABUILDERS_LAYOUT_DEBUG=true` (or `-Djavabuilders.layout.debug`) adds MigLayout's
+  `debug` to every layout the builder makes, without touching the YAML files. See
+  [Layout](docs/layout.md#debugging-a-layout).
 - `tools/layout-fmt` (JBang): formats the MigLayout text layouts of `.yml` files, as a filter for editors
   (e.g. Vim `formatprg`), without changing the layout; `--check` reports the layouts it cannot format and the
   cells out of line. See [Layout](docs/layout.md#formatting-the-text-layout).

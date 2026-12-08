@@ -113,6 +113,22 @@ with its `pos` constraint in the `{...}` line. Useful for diagrams or synoptic p
     {btnPump: pos 100 50, btnValve: pos 200 120}
 ```
 
+### Debugging a layout
+
+`[[debug]]` makes MigLayout draw the cells (red, dashed) and the components (blue): useful to see an extra column
+or a wrong span. To turn it on in **every** layout the builder makes, without touching the YAML files, set the
+environment variable `JAVABUILDERS_LAYOUT_DEBUG` or the option `-Djavabuilders.layout.debug` (the option wins)
+before starting the application:
+
+```
+JAVABUILDERS_LAYOUT_DEBUG=true ./gradlew run
+```
+
+`debug` is added to the layout constraints of each MigLayout, also those given as `layoutConstraints:`; a
+number sets the repaint interval in milliseconds (`debug 500`; `true` is MigLayout's default, 1000), `false` or
+`0` turns it off. A layout that has its own `debug` keeps it. Layouts created in Java are not touched. It is
+read at every build: GUIs already open stay as they are.
+
 ### Formatting the text layout
 
 `tools/layout-fmt/LayoutFmt.java` (a [JBang](https://www.jbang.dev/) script) aligns the text layouts, like a SQL
