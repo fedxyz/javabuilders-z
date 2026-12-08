@@ -304,7 +304,7 @@ class DocsYamlValidatorTest {
 		List<String> command = new java.util.ArrayList<>(List.of(
 				Path.of(System.getProperty("java.home"), "bin", "java").toString(),
 				"-cp", System.getProperty("java.class.path"),
-				Path.of("../../tools/yaml-validator/ValidateYaml.java").toString()));
+				Path.of("../tools/yaml-validator/ValidateYaml.java").toString()));
 		command.addAll(List.of(args));
 		Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
 		String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

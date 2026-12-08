@@ -16,7 +16,7 @@ What to notice:
 
 `MainFrame.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
 ```yaml
 JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=disposeOnClose):
     - Action(name=newCustomerAction, text=action.newCustomer, toolTipText=action.newCustomer.tip, onAction=newCustomer)
@@ -41,7 +41,7 @@ JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=dispos
 
 `MainFrame.properties`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
 ```properties
 frame.title=Orders
 menu.file=&File
@@ -55,7 +55,7 @@ status.ready=Ready
 
 `MainFrame.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 

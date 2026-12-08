@@ -22,7 +22,7 @@ What to notice:
 
 `OrdersPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
 ```yaml
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
@@ -40,7 +40,7 @@ JPanel:
 
 `OrdersPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -125,7 +125,7 @@ public class OrdersPanel extends JPanel {
 
 `OrdersTableModel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -178,7 +178,7 @@ public class OrdersTableModel extends AbstractTableModel {
 
 `Order.java` and `OrderService.java` (`process` is a default method, so a lambda is still a service):
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -188,7 +188,7 @@ public record Order(String number, String customer, BigDecimal total) {
 }
 ```
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 

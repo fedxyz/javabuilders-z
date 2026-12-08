@@ -98,7 +98,7 @@ change events when the component changes.
 
 This example adapts `StarRating.rating`, which notifies changes with its own listener:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 

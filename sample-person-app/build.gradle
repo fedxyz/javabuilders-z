@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation project(":swing:swing-core")
+    implementation project(":swing")
 
     implementation 'com.formdev:flatlaf:2.0.1'
     implementation 'com.formdev:flatlaf-intellij-themes:2.0.1'

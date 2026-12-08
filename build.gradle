@@ -14,7 +14,7 @@ subprojects {
  * Documentation for people and agents (docs/, llms.txt, llms-full.txt, AGENTS.md)
  *
  * - Code blocks preceded by <!-- include: path/to/File.java --> are copies of that file:
- *   the examples are real, compiled and tested sources (swing-core tests, package org.javabuilders.swing.docs).
+ *   the examples are real, compiled and tested sources (tests of the swing module, package org.javabuilders.swing.docs).
  * - llms-full.txt is all the pages listed in llms.txt, concatenated.
  *
  * ./gradlew syncDocs   updates both after a change
