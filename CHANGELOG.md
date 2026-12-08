@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.1.0 (2026-12-08)
+
+### New features
+
+- **onException**: a new property of components and actions, `onException=method`, names the method that
+  receives the exceptions of their event methods, also `@DoInBackground` ones, on the event dispatch thread,
+  like a `catch (Exception e)`: `method()`, `method(Exception e)` or `method(source, Exception e)`. An `Error`
+  is rethrown. Without it nothing changes: the exception is rethrown. See
+  [Events](docs/events.md#exceptions-onexception).
+- Diagnostics mode: the exceptions of `@DoInBackground` methods are written as `EVENT ERROR` too.
+- Diagnostics mode: an event method called outside the event dispatch thread is written as `EVENT THREAD`
+  (once per class and method): the application fired the event from another thread.
+- Layout debug mode: `JAVABUILDERS_LAYOUT_DEBUG=true` (or `-Djavabuilders.layout.debug`) adds MigLayout's
+  `debug` to every layout the builder makes, without touching the YAML files. See
+  [Layout](docs/layout.md#debugging-a-layout).
+- `tools/layout-fmt` (JBang): formats the MigLayout text layouts of `.yml` files, as a filter for editors
+  (e.g. Vim `formatprg`), without changing the layout; `--check` reports the layouts it cannot format and the
+  cells out of line. See [Layout](docs/layout.md#formatting-the-text-layout).
+
+### Dependencies
+
+- **commons-lang3 removed**: the library used two of its methods. It was `implementation`, so applications that
+  use it declare it already; Gradle no longer raises their version to the library's 3.22.0.
+
+### Project
+
+- The GitHub repository is no longer a fork of `jacek99/javabuilders`: same URL and history, so the jitpack
+  coordinates do not change. The README credits the original library and its author.
+- `LICENSE` (full Apache 2.0 text) and `NOTICE` (derivation from Javabuilders) are in the `META-INF` of the jars.
+
 ## 2.0.0 (2026-12-07)
 
 A modernization release: Java 21, current dependencies, Swing only. The YAML syntax and the controller API

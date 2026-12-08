@@ -1,0 +1,10 @@
+javabuilders-z
+Copyright 2022-2026 fedxyz
+
+This product is derived from Javabuilders (https://github.com/jacek99/javabuilders),
+Copyright 2008-2015 Jacek Furmankiewicz, who created the original library.
+
+javabuilders-z modifies the original sources: the git history of this repository
+shows every change, and CHANGELOG.md summarizes them.
+
+Both are distributed under the Apache License, Version 2.0 (see LICENSE).

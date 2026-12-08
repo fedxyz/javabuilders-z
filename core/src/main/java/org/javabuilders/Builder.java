@@ -90,6 +90,11 @@ public class Builder {
 	 * The standard property name used to indicate on onAction event
 	 */
 	public final static String ON_ACTION = "onAction";
+
+	/**
+	 * The property with the method that receives the exceptions of the event methods of an object
+	 */
+	public final static String ON_EXCEPTION = "onException";
 	
 	/**
 	 * The standard property name used to indicate on onFocus event
@@ -522,6 +527,7 @@ public class Builder {
 		for(BuildListener listener: listeners) {
 			listener.buildEnded(buildEvent);
 		}
+		process.getBuildResult().built = true;
 	}
 	
 	/**

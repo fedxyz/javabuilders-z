@@ -6,6 +6,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 import org.javabuilders.event.BackgroundEventListener;
+import org.javabuilders.event.ObjectMethod;
 import org.javabuilders.handler.validation.BuilderValidators;
 import org.javabuilders.handler.validation.IValidationMessageHandler;
 import org.javabuilders.handler.validation.ValidationMessageList;
@@ -49,6 +51,10 @@ public class BuildResult extends HashMap<String, Object> {
 	private Object bindingContext = null;
 	private Map<String,?> properties = new HashMap<String, Object>();
 	private Set<BackgroundEventListener> backgroundEventListeners = new LinkedHashSet<>();
+	/** The onException methods, by the object that fires the events (see OnExceptionHandler) */
+	final Map<Object, ObjectMethod> exceptionMethods = new IdentityHashMap<>();
+	/** True when the build has finished: an exception in an event fired during the build fails the build */
+	boolean built = false;
 	
 	//poor man's version of functional programming
 	private IResourceFallback defaultResourceFallback = new IResourceFallback() {

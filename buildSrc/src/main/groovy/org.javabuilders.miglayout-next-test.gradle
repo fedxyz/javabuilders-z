@@ -1,5 +1,5 @@
 /*
- * The library depends on MigLayout 11.4.3 (see swing-core/build.gradle). To see a newer version before
+ * The library depends on MigLayout 11.4.3 (see swing/build.gradle). To see a newer version before
  * adopting it, the tests also run with it (task testMigLayoutNext, part of 'check' and 'build'); the
  * screenshots of the samples go to a separate folder, to compare them with the ones of 11.4.3.
  */

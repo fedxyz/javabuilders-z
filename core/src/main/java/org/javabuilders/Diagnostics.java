@@ -22,8 +22,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Diagnostics mode: writes to a file every GUI that is built, every build error (also when the application
- * catches it and shows nothing), every exception of an event method and the mistakes the builder accepts in
- * silence (a component missing from the MigLayout, a missing resource key). Meant for a manual test that
+ * catches it and shows nothing), every exception of an event method, an event method called outside the event
+ * dispatch thread and the mistakes the builder accepts in silence (a component missing from the MigLayout, a missing resource key). Meant for a manual test that
  * opens all the GUIs of an application: afterwards, the file lists what went wrong. At the first build of a file,
  * the {@link FileCheck} (set by SwingJavaBuilder: the YAML validator) also checks all the files of the
  * application, also those of the GUIs that the test does not open.
@@ -63,6 +63,7 @@ public final class Diagnostics {
 	private static boolean configured = false;
 	private static boolean started = false;
 	private static final Set<String> missingKeys = new HashSet<>();
+	private static final Set<String> wrongThreads = new HashSet<>();
 	// errors already written: an error of a nested build is not written again by the outer builds
 	private static final Set<Throwable> written = Collections.newSetFromMap(new IdentityHashMap<>());
 	private static final ThreadLocal<Deque<Build>> builds = ThreadLocal.withInitial(ArrayDeque::new);
@@ -86,6 +87,7 @@ public final class Diagnostics {
 		started = false;
 		checked = false;
 		missingKeys.clear();
+		wrongThreads.clear();
 		written.clear();
 	}
 
@@ -198,6 +200,23 @@ public final class Diagnostics {
 	public static void eventFailed(Object caller, String method, Throwable error) {
 		if (isEnabled() && isNew(error)) {
 			write("EVENT ERROR", caller == null ? "?" : caller.getClass().getName(), method + ": " + error, error);
+		}
+	}
+
+	/**
+	 * An event method is about to be called: written, once per class and method, when the thread is not the event
+	 * dispatch thread (the application fired the event from another thread)
+	 */
+	public static void eventCalled(Object caller, String method) {
+		if (isEnabled() && !java.awt.EventQueue.isDispatchThread()) {
+			String where = caller == null ? "?" : caller.getClass().getName();
+			synchronized (Diagnostics.class) {
+				if (!wrongThreads.add(where + "." + method)) {
+					return;
+				}
+			}
+			write("EVENT THREAD", where, method + ": called on the thread \"" + Thread.currentThread().getName()
+					+ "\", not the event dispatch thread", null);
 		}
 	}
 

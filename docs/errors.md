@@ -32,7 +32,7 @@ the GUIs by hand, the [diagnostics mode](#diagnostics-mode) writes all the error
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |
-| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace |
+| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace; [onException](events.md#exceptions-onexception) can show it to the user |
 
 `InvalidFormatException`, `InvalidPropertyException` and `InvalidTypeException` are subclasses of
 `BuildException`.
@@ -80,6 +80,7 @@ Off by default. The file is appended to, one line per event, then the stack trac
     ...
 2026-12-07 10:15:12 EVENT ERROR com.example.OrdersPanel: save: java.lang.IllegalStateException: database not available
     ...
+2026-12-07 10:15:15 EVENT THREAD com.example.OrdersPanel: refresh: called on the thread "worker-1", not the event dispatch thread
 2026-12-07 10:15:20 WARNING com.example.MainFrame (MainFrame.yml): JButton(name=btnCancel) is declared but not in the MigLayout: it is not shown
 2026-12-07 10:15:20 MISSING KEY com.example.MainFrame (MainFrame.yml): button.print
 ```
@@ -88,7 +89,8 @@ Off by default. The file is appended to, one line per event, then the stack trac
 |---|---|
 | `OK` | a GUI was built: the list shows which GUIs the test opened |
 | `ERROR` | a build failed; an error inside a nested build (a component that builds its own YAML) is written once |
-| `EVENT ERROR` | an event method threw an exception |
+| `EVENT ERROR` | an event method threw an exception (also a `@DoInBackground` one, and also when [onException](events.md#exceptions-onexception) catches it) |
+| `EVENT THREAD` | an event method called outside the event dispatch thread: the application fired the event from another thread (e.g. it changed a model from a worker thread), so the method, and its [onException](events.md#exceptions-onexception), touch Swing from that thread; once per class and method |
 | `WARNING` | a component missing from the `MigLayout` text; a binding to `JTable.model` (ignored) |
 | `MISSING KEY` | with a resource bundle, a value not found in it that looks like a key (words with dots: `button.print`, not `Close`); once per key |
 | `YAML ERROR`, `YAML WARNING` | a problem found by the [YAML validator](getting-started.md#checking-the-yaml-files-without-starting-the-application), in any file of the application (see below) |

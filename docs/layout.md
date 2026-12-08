@@ -113,6 +113,102 @@ with its `pos` constraint in the `{...}` line. Useful for diagrams or synoptic p
     {btnPump: pos 100 50, btnValve: pos 200 120}
 ```
 
+### Debugging a layout
+
+`[[debug]]` makes MigLayout draw the cells (red, dashed) and the components (blue): useful to see an extra column
+or a wrong span. To turn it on in **every** layout the builder makes, without touching the YAML files, set the
+environment variable `JAVABUILDERS_LAYOUT_DEBUG` or the option `-Djavabuilders.layout.debug` (the option wins)
+before starting the application:
+
+```
+JAVABUILDERS_LAYOUT_DEBUG=true ./gradlew run
+```
+
+`debug` is added to the layout constraints of each MigLayout, also those given as `layoutConstraints:`; a
+number sets the repaint interval in milliseconds (`debug 500`; `true` is MigLayout's default, 1000), `false` or
+`0` turns it off. A layout that has its own `debug` keeps it. Layouts created in Java are not touched. It is
+read at every build: GUIs already open stay as they are.
+
+### Formatting the text layout
+
+`tools/layout-fmt/LayoutFmt.java` (a [JBang](https://www.jbang.dev/) script) aligns the text layouts, like a SQL
+formatter: it reads a `.yml` file from stdin and writes it to stdout with every `MigLayout: |` block formatted.
+This layout, after a label got longer:
+
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/LayoutFmtBefore.yml -->
+```yaml
+JPanel(name=root):
+    - JButton(name=btnOk, text=OK)
+    - JButton(name=btnCancel, text=Cancel)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]          [grow]           [pref]
+        "First name:"    txtFirstName     "(required)"
+        "Date of birth:" txtBirthDate
+        "Notes:"         txaNotes+*  [grow]
+        >btnOk+*=1,btnCancel=1
+        {btnOk: tag ok, btnCancel: tag cancel}
+```
+
+becomes:
+
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/LayoutFmtAfter.yml -->
+```yaml
+JPanel(name=root):
+    - JButton(name=btnOk, text=OK)
+    - JButton(name=btnCancel, text=Cancel)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]             [grow]          [pref]
+        "First name:"       txtFirstName    "(required)"
+        "Date of birth:"    txtBirthDate
+        "Notes:"            txaNotes+*                      [grow]
+        >btnOk+*=1,btnCancel=1
+        {btnOk: tag ok, btnCancel: tag cancel}
+```
+
+- every column is as wide as its longest cell or column constraint, with 4 spaces before the next one
+  (`--gap N` to change it); a cell that spans columns (`+2`, `+*`) widens only the last of them, if it does not fit;
+- the row constraints are aligned after the last column;
+- the `[[...]]` and `{...}` lines lose their extra spaces; the rest of the file is not changed.
+
+The layout does not change: the script reads the result with the parser of the library and compares it with
+the original. It does not guess either: a cell out of line by one character is a column of its own for the
+library, and stays one, now clearly visible:
+
+```
+[right]  [grow]                          [right]     [grow]     []
+"Name:"  txtName                  ->     "Name:"     txtName
+"Email:"  txtEmail                       "Email:"               txtEmail
+```
+
+A layout it cannot format is left as it is. `--check` tells why, with the suspicious layouts, as
+`file:line: message` (exit code 1 if there are any):
+
+```
+jbang tools/layout-fmt/LayoutFmt.java --check src/main/resources
+```
+
+| Message | Meaning |
+|---|---|
+| `the cell ... starts 1 character after the column of ...: it makes a column of its own (out of line?)` | two columns 1 or 2 characters apart, never in the same line: formatted, but probably a mistake |
+| `the column constraint ... does not start where a column of cells starts: the library ignores it` | not formatted |
+| `a second column constraints line: the library uses only the last one` | not formatted |
+| `tab in the layout: the library reads it as part of a cell, use spaces` | not formatted |
+
+In an editor it is a filter, so it never writes to stderr. It formats the `MigLayout: |` blocks of what it gets:
+lines of a layout without their `MigLayout: |` line are left as they are, because they may be only some of
+its rows (aligned alone, they would leave the columns of the others). `--line N` formats only the layout that
+contains line N of the input, its `MigLayout: |` line included: give it the whole file and the cursor line.
+In Vim, `gggqG` formats the whole file and `<leader>lf` the layout under the cursor (`--quiet`: no JBang
+messages in the text):
+
+```vim
+let g:layoutfmt = 'jbang --quiet /path/to/tools/layout-fmt/LayoutFmt.java'
+autocmd FileType yaml let &l:formatprg = g:layoutfmt
+nnoremap <leader>lf :let v = winsaveview()<CR>:execute '%!' . g:layoutfmt . ' --line ' . line('.')<CR>:call winrestview(v)<CR>
+```
+
 ## Components created by the layout
 
 The layout can create simple components, so they don't need a line of their own.

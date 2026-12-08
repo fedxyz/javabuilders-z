@@ -39,7 +39,7 @@ See the [README](../README.md) to use a local build instead of jitpack.
 
 `HelloPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
 ```yaml
 JPanel:
     - JTextField(name=txtName, columns=20)
@@ -53,7 +53,7 @@ JPanel:
 
 `HelloPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -327,6 +327,7 @@ validate:                                             # optional
 | component with constructor arguments | create it in the field before `build()`, or `forType(X.class).factory(ctx -> ...)` |
 | validate in Java | `result.validate()` (shows errors), `result.validate(false)`, `result.getValidationMessages()` |
 | background method | `@DoInBackground private void load(BackgroundEvent e)` + next method in the list for the GUI |
+| catch event exceptions | `onException=saveFailed` + `private void saveFailed(Exception e)` (`switch` on the type inside) |
 
 ## Layout (`MigLayout: |`)
 
@@ -364,6 +365,9 @@ Other layouts: `CardLayout(name=cards): [a, b]`, `FlowLayout(alignment=right)`.
 | windows | `onWindowOpened` `onWindowClosing` `onWindowClosed` ... |
 
 Commands: `$validate` (stop if errors), `$confirm` (stop on No).
+
+`onException=method` (all components and Action): `method(Exception e)` receives every exception of their
+events, like `catch (Exception e)`; an `Error` is rethrown.
 
 ## Binding (`bind:`)
 
@@ -636,6 +640,102 @@ with its `pos` constraint in the `{...}` line. Useful for diagrams or synoptic p
     {btnPump: pos 100 50, btnValve: pos 200 120}
 ```
 
+### Debugging a layout
+
+`[[debug]]` makes MigLayout draw the cells (red, dashed) and the components (blue): useful to see an extra column
+or a wrong span. To turn it on in **every** layout the builder makes, without touching the YAML files, set the
+environment variable `JAVABUILDERS_LAYOUT_DEBUG` or the option `-Djavabuilders.layout.debug` (the option wins)
+before starting the application:
+
+```
+JAVABUILDERS_LAYOUT_DEBUG=true ./gradlew run
+```
+
+`debug` is added to the layout constraints of each MigLayout, also those given as `layoutConstraints:`; a
+number sets the repaint interval in milliseconds (`debug 500`; `true` is MigLayout's default, 1000), `false` or
+`0` turns it off. A layout that has its own `debug` keeps it. Layouts created in Java are not touched. It is
+read at every build: GUIs already open stay as they are.
+
+### Formatting the text layout
+
+`tools/layout-fmt/LayoutFmt.java` (a [JBang](https://www.jbang.dev/) script) aligns the text layouts, like a SQL
+formatter: it reads a `.yml` file from stdin and writes it to stdout with every `MigLayout: |` block formatted.
+This layout, after a label got longer:
+
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/LayoutFmtBefore.yml -->
+```yaml
+JPanel(name=root):
+    - JButton(name=btnOk, text=OK)
+    - JButton(name=btnCancel, text=Cancel)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]          [grow]           [pref]
+        "First name:"    txtFirstName     "(required)"
+        "Date of birth:" txtBirthDate
+        "Notes:"         txaNotes+*  [grow]
+        >btnOk+*=1,btnCancel=1
+        {btnOk: tag ok, btnCancel: tag cancel}
+```
+
+becomes:
+
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/LayoutFmtAfter.yml -->
+```yaml
+JPanel(name=root):
+    - JButton(name=btnOk, text=OK)
+    - JButton(name=btnCancel, text=Cancel)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]             [grow]          [pref]
+        "First name:"       txtFirstName    "(required)"
+        "Date of birth:"    txtBirthDate
+        "Notes:"            txaNotes+*                      [grow]
+        >btnOk+*=1,btnCancel=1
+        {btnOk: tag ok, btnCancel: tag cancel}
+```
+
+- every column is as wide as its longest cell or column constraint, with 4 spaces before the next one
+  (`--gap N` to change it); a cell that spans columns (`+2`, `+*`) widens only the last of them, if it does not fit;
+- the row constraints are aligned after the last column;
+- the `[[...]]` and `{...}` lines lose their extra spaces; the rest of the file is not changed.
+
+The layout does not change: the script reads the result with the parser of the library and compares it with
+the original. It does not guess either: a cell out of line by one character is a column of its own for the
+library, and stays one, now clearly visible:
+
+```
+[right]  [grow]                          [right]     [grow]     []
+"Name:"  txtName                  ->     "Name:"     txtName
+"Email:"  txtEmail                       "Email:"               txtEmail
+```
+
+A layout it cannot format is left as it is. `--check` tells why, with the suspicious layouts, as
+`file:line: message` (exit code 1 if there are any):
+
+```
+jbang tools/layout-fmt/LayoutFmt.java --check src/main/resources
+```
+
+| Message | Meaning |
+|---|---|
+| `the cell ... starts 1 character after the column of ...: it makes a column of its own (out of line?)` | two columns 1 or 2 characters apart, never in the same line: formatted, but probably a mistake |
+| `the column constraint ... does not start where a column of cells starts: the library ignores it` | not formatted |
+| `a second column constraints line: the library uses only the last one` | not formatted |
+| `tab in the layout: the library reads it as part of a cell, use spaces` | not formatted |
+
+In an editor it is a filter, so it never writes to stderr. It formats the `MigLayout: |` blocks of what it gets:
+lines of a layout without their `MigLayout: |` line are left as they are, because they may be only some of
+its rows (aligned alone, they would leave the columns of the others). `--line N` formats only the layout that
+contains line N of the input, its `MigLayout: |` line included: give it the whole file and the cursor line.
+In Vim, `gggqG` formats the whole file and `<leader>lf` the layout under the cursor (`--quiet`: no JBang
+messages in the text):
+
+```vim
+let g:layoutfmt = 'jbang --quiet /path/to/tools/layout-fmt/LayoutFmt.java'
+autocmd FileType yaml let &l:formatprg = g:layoutfmt
+nnoremap <leader>lf :let v = winsaveview()<CR>:execute '%!' . g:layoutfmt . ' --line ' . line('.')<CR>:call winrestview(v)<CR>
+```
+
 ## Components created by the layout
 
 The layout can create simple components, so they don't need a line of their own.
@@ -893,8 +993,8 @@ Values are converted to the type of the property:
 ## Icons on HiDPI screens
 
 On a screen scaled over 100% (e.g. 150% or 200%) Java paints the whole GUI enlarged: texts stay sharp, but
-PNG/GIF icons are enlarged and blurred (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at
-200% in `swing/swing-samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
+PNG/GIF icons are enlarged and blurred (`./gradlew :samples:testHiDpi` saves the samples painted at
+200% in `samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
 scale: [HiDPI screens](hidpi.md). Two ways to have sharp icons, in every icon property (`icon`,
 `tabIcon`, `leadingIcon`, `Action` icons...):
 
@@ -1049,7 +1149,50 @@ A method that does not exist is an error when building (`Unable to find method t
 so a test that builds the GUI checks all the events.
 
 An exception thrown by a method is wrapped in a `BuildException` (`Failed to invoke method: ...`) and
-the methods after it in the list are not called.
+the methods after it in the list are not called. [onException](#exceptions-onexception) can catch it.
+
+## Exceptions: onException
+
+`onException` names the method that receives the exceptions thrown by the event methods of a component,
+like a `catch (Exception e)` block. Without it, the exception is rethrown on the event dispatch thread: the
+user sees nothing, only the console shows the stack trace.
+
+```yaml
+- JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
+```
+
+```java
+private void processFailed(Exception error) {   // instead of showProcessed(), if process() failed
+    log.error("Processing failed", error);
+    String message = switch (error) {           // check the type inside the method
+        case SQLException e -> "Database not available: " + e.getMessage();
+        case IllegalStateException e -> e.getMessage();
+        default -> "Unexpected error: " + error;
+    };
+    JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+}
+```
+
+- **It receives every `Exception`**, not wrapped in a `BuildException`. The method is `m()`,
+  `m(Exception e)` or, with the source, `m(JButton source, Exception e)`. Any other parameter type is an
+  error when building: check the type inside the method, as above.
+- An `Error` (`OutOfMemoryError`, `AssertionError`...) is not an `Exception`: it is rethrown, as without
+  `onException`.
+- It covers every event of the component (`onAction`, `onSelection`, `onFocus`...) and every method of the
+  list. The methods after the failed one are not called.
+- It runs on the event dispatch thread for a [background](background-tasks.md) method and the methods
+  after it. For the other methods it runs on the thread that fired the event, like any Swing listener:
+  the event dispatch thread, unless the application fires the event from another thread (the
+  [diagnostics mode](errors.md#diagnostics-mode) writes an `EVENT THREAD` line when it happens).
+- The exception is not rethrown, so it no longer reaches the uncaught exception handlers: log it in the
+  method. If the `onException` method itself throws, its exception is rethrown.
+- One method name, not a list. A missing method is an error when building.
+- It covers only that component: other components, even its children, still rethrow. On an `Action`
+  it covers the action wherever it is used (menu, button).
+- An exception while building (e.g. `onChange` of a `JTabbedPane` is fired when its tabs are added) still
+  fails the build.
+- An event fired by code (e.g. `list.setSelectedIndex(...)` inside another event method) is handled on its
+  own: if the list has an `onException`, the calling method continues. Without it, the calling method stops.
 
 ## Several methods
 
@@ -1224,7 +1367,7 @@ change events when the component changes.
 
 This example adapts `StarRating.rating`, which notifies changes with its own listener:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -1532,7 +1675,8 @@ private void showOrders() {               // event dispatch thread, after load()
   clicks.
 - If the task is cancelled, the methods after it are not called.
 - An exception in the background method is rethrown on the event dispatch thread and the methods after
-  it are not called: catch and report errors in the method itself if the user must see them.
+  it are not called. To show it to the user, add [onException](events.md#exceptions-onexception) to the
+  component: it is called on the event dispatch thread, then `backgroundTaskEnded`.
 
 ## @DoInBackground attributes
 
@@ -1600,7 +1744,7 @@ Java (9 and later) paints the whole window enlarged by a factor, as a magnifying
   the fonts are the same numbers as at 100%, and on the screen they are all twice as big at 200%. Everything
   stays **in proportion**, with any MigLayout version;
 - texts are drawn at the resolution of the screen and stay sharp; **PNG/GIF icons are enlarged and blurred**
-  (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at 200%): use
+  (`./gradlew :samples:testHiDpi` saves the samples painted at 200%): use
   `.svg` icons or `@2x` images (see [Icons on HiDPI screens](components.md#icons-on-hidpi-screens));
 - FlatLaf does not scale again: its own scale stays 1.
 
@@ -1713,7 +1857,7 @@ class, not to subclasses; a field already set before `build()` wins over the fac
 An `IPropertyHandler` adds a property to a type and its subclasses. This one adds `upperCase=true` to text
 components:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -1859,7 +2003,7 @@ the GUIs by hand, the [diagnostics mode](#diagnostics-mode) writes all the error
 | `Unable to set value on object for key: mandatry` | unknown key in `validate:` | see the [validation keys](validation.md) |
 | `Validator greaterOrEqual on ...: "x" is not a named object` | the other field of a comparison does not exist | fix the name |
 | `Instance factory for X returned null` / `failed` | a registered factory returned null or threw | see [Extending](extending.md#components-with-constructor-arguments) |
-| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace |
+| `Failed to invoke method: save` | an event method threw an exception (when the user acted, not when building) | see the cause in the stack trace; [onException](events.md#exceptions-onexception) can show it to the user |
 
 `InvalidFormatException`, `InvalidPropertyException` and `InvalidTypeException` are subclasses of
 `BuildException`.
@@ -1907,6 +2051,7 @@ Off by default. The file is appended to, one line per event, then the stack trac
     ...
 2026-12-07 10:15:12 EVENT ERROR com.example.OrdersPanel: save: java.lang.IllegalStateException: database not available
     ...
+2026-12-07 10:15:15 EVENT THREAD com.example.OrdersPanel: refresh: called on the thread "worker-1", not the event dispatch thread
 2026-12-07 10:15:20 WARNING com.example.MainFrame (MainFrame.yml): JButton(name=btnCancel) is declared but not in the MigLayout: it is not shown
 2026-12-07 10:15:20 MISSING KEY com.example.MainFrame (MainFrame.yml): button.print
 ```
@@ -1915,7 +2060,8 @@ Off by default. The file is appended to, one line per event, then the stack trac
 |---|---|
 | `OK` | a GUI was built: the list shows which GUIs the test opened |
 | `ERROR` | a build failed; an error inside a nested build (a component that builds its own YAML) is written once |
-| `EVENT ERROR` | an event method threw an exception |
+| `EVENT ERROR` | an event method threw an exception (also a `@DoInBackground` one, and also when [onException](events.md#exceptions-onexception) catches it) |
+| `EVENT THREAD` | an event method called outside the event dispatch thread: the application fired the event from another thread (e.g. it changed a model from a worker thread), so the method, and its [onException](events.md#exceptions-onexception), touch Swing from that thread; once per class and method |
 | `WARNING` | a component missing from the `MigLayout` text; a binding to `JTable.model` (ignored) |
 | `MISSING KEY` | with a resource bundle, a value not found in it that looks like a key (words with dots: `button.print`, not `Close`); once per key |
 | `YAML ERROR`, `YAML WARNING` | a problem found by the [YAML validator](getting-started.md#checking-the-yaml-files-without-starting-the-application), in any file of the application (see below) |
@@ -1946,7 +2092,7 @@ What to notice:
 
 `CustomerDialog.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
 ```yaml
 JDialog(name=dialog, title=Customer, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
     - JButton(name=btnOk, text=OK, onAction=[$validate, save, close])
@@ -1973,7 +2119,7 @@ validate:
 
 `CustomerDialog.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2033,7 +2179,7 @@ public class CustomerDialog extends JDialog {
 
 `Customer.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2119,6 +2265,7 @@ if (dialog.isSaved()) {
 # Example: orders panel
 
 A panel with a table of orders, loaded in background from a service, and the details of the selected one.
+A second button processes the orders in background and handles its failure with `onException`.
 
 What to notice:
 
@@ -2129,34 +2276,42 @@ What to notice:
 - `onAction=[load, showOrders]`: `load()` runs in background with a progress dialog and only stores the
   result; `showOrders()` runs afterwards on the event dispatch thread and updates the GUI;
 - `selectionMode=singleSelection` is the constant `ListSelectionModel.SINGLE_SELECTION` in camel case;
-- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`.
+- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`;
+- `onAction=[process, showProcessed], onException=processFailed`: `process()` has no try/catch. If it throws,
+  `showProcessed()` is not called and `processFailed()` receives the exception on the event dispatch thread:
+  it clears the data, which may be half processed, and shows the message. It receives every `Exception`,
+  like a `catch (Exception e)` (see [onException](../events.md#exceptions-onexception));
+- `btnRefresh` has no `onException`: an exception in `load()` is rethrown, as usual;
+- `btnRefresh,btnProcess` in the layout: two components side by side in the same cell.
 
 `OrdersPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
 ```yaml
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
+    - JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
     - JScrollPane(name=scroll):
         JTable(name=tblOrders, selectionMode=singleSelection, autoCreateRowSorter=true, onSelection=orderSelected):
             - OrdersTableModel(name=ordersModel)
     - JLabel(name=lblDetail, text=No orders loaded)
     - MigLayout: |
         [grow]
-        btnRefresh
+        btnRefresh,btnProcess
         scroll          [grow]
         lblDetail
 ```
 
 `OrdersPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
 import java.util.List;
 
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.event.ListSelectionEvent;
@@ -2199,6 +2354,28 @@ public class OrdersPanel extends JPanel {
 		lblDetail.setText(loaded.size() + " orders");
 	}
 
+	// btnProcess: onAction=[process, showProcessed], onException=processFailed
+	// Background thread: no Swing calls, and no try/catch
+	@DoInBackground(progressMessage = "Processing orders...")
+	private void process(BackgroundEvent event) throws Exception {
+		loaded = service.process(loaded);
+	}
+
+	// Event dispatch thread, only if process() succeeded
+	private void showProcessed() {
+		ordersModel.setOrders(loaded);
+		lblDetail.setText(loaded.size() + " orders processed");
+	}
+
+	// Event dispatch thread, if process() or showProcessed() threw an Exception, like a catch (Exception e):
+	// clears the data, which may be half processed
+	private void processFailed(Exception error) {
+		loaded = List.of();
+		ordersModel.setOrders(loaded);
+		lblDetail.setText("Processing failed: press Refresh");
+		JOptionPane.showMessageDialog(this, error.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	}
+
 	// tblOrders: onSelection=orderSelected
 	private void orderSelected(ListSelectionEvent event) {
 		int row = tblOrders.getSelectedRow();
@@ -2212,7 +2389,7 @@ public class OrdersPanel extends JPanel {
 
 `OrdersTableModel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2263,9 +2440,9 @@ public class OrdersTableModel extends AbstractTableModel {
 }
 ```
 
-`Order.java` and `OrderService.java`:
+`Order.java` and `OrderService.java` (`process` is a default method, so a lambda is still a service):
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2275,7 +2452,7 @@ public record Order(String number, String customer, BigDecimal total) {
 }
 ```
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2285,6 +2462,14 @@ import java.util.List;
 public interface OrderService {
 
 	List<Order> findAll();
+
+	/**
+	 * Processes the orders (e.g. a stored procedure) and returns them updated; it may fail. By default there is
+	 * nothing to process.
+	 */
+	default List<Order> process(List<Order> orders) throws Exception {
+		return orders;
+	}
 }
 ```
 
@@ -2309,7 +2494,7 @@ What to notice:
 
 `MainFrame.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
 ```yaml
 JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=disposeOnClose):
     - Action(name=newCustomerAction, text=action.newCustomer, toolTipText=action.newCustomer.tip, onAction=newCustomer)
@@ -2334,7 +2519,7 @@ JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=dispos
 
 `MainFrame.properties`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
 ```properties
 frame.title=Orders
 menu.file=&File
@@ -2348,7 +2533,7 @@ status.ready=Ready
 
 `MainFrame.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2408,7 +2593,7 @@ public class MainFrame extends JFrame {
 
 # Reference
 
-<!-- Generated by ReferenceGenerator from the Swing configuration: do not edit by hand. Run ./gradlew :swing:swing-core:generateDocsReference -->
+<!-- Generated by ReferenceGenerator from the Swing configuration: do not edit by hand. Run ./gradlew :swing:generateDocsReference -->
 
 Everything the Swing builder knows out of the box: the types you can use in a YAML file, the properties and events it adds to them, the formats of the values, the control prefixes and the commands. Any public JavaBean property (a setter) of a component can be used as well: only the additions are listed here.
 
@@ -2495,7 +2680,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `java.awt.Component`
 
 - Custom properties: `height`, `popupMenu`, `size`, `width`
-- Events: `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
+- Events: `onException`, `onFocus`, `onFocusLost`, `onKeyPressed`, `onKeyReleased`, `onKeyTyped`, `onMouseClicked`, `onMouseDoubleClicked`, `onMouseDragged`, `onMouseEntered`, `onMouseExited`, `onMouseMoved`, `onMousePressed`, `onMouseReleased`, `onMouseRightClicked`, `onMouseWheelMoved`
 
 ### Container
 
@@ -2685,7 +2870,7 @@ Each entry applies to the type and to its subclasses (e.g. `Component` entries a
 `org.javabuilders.swing.SwingAction`
 
 - Custom properties: `text`
-- Events: `onAction`
+- Events: `onAction`, `onException`
 - Localizable (value can be a resource key): `longDescription`, `text`, `toolTipText`
 - Property aliases: `longDescription` = `longDesc`
 - Children: none

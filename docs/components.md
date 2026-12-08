@@ -124,8 +124,8 @@ Values are converted to the type of the property:
 ## Icons on HiDPI screens
 
 On a screen scaled over 100% (e.g. 150% or 200%) Java paints the whole GUI enlarged: texts stay sharp, but
-PNG/GIF icons are enlarged and blurred (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at
-200% in `swing/swing-samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
+PNG/GIF icons are enlarged and blurred (`./gradlew :samples:testHiDpi` saves the samples painted at
+200% in `samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
 scale: [HiDPI screens](hidpi.md). Two ways to have sharp icons, in every icon property (`icon`,
 `tabIcon`, `leadingIcon`, `Action` icons...):
 

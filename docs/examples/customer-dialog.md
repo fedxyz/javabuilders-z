@@ -14,7 +14,7 @@ What to notice:
 
 `CustomerDialog.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
 ```yaml
 JDialog(name=dialog, title=Customer, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
     - JButton(name=btnOk, text=OK, onAction=[$validate, save, close])
@@ -41,7 +41,7 @@ validate:
 
 `CustomerDialog.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -101,7 +101,7 @@ public class CustomerDialog extends JDialog {
 
 `Customer.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 

@@ -46,6 +46,7 @@ validate:                                             # optional
 | component with constructor arguments | create it in the field before `build()`, or `forType(X.class).factory(ctx -> ...)` |
 | validate in Java | `result.validate()` (shows errors), `result.validate(false)`, `result.getValidationMessages()` |
 | background method | `@DoInBackground private void load(BackgroundEvent e)` + next method in the list for the GUI |
+| catch event exceptions | `onException=saveFailed` + `private void saveFailed(Exception e)` (`switch` on the type inside) |
 
 ## Layout (`MigLayout: |`)
 
@@ -83,6 +84,9 @@ Other layouts: `CardLayout(name=cards): [a, b]`, `FlowLayout(alignment=right)`.
 | windows | `onWindowOpened` `onWindowClosing` `onWindowClosed` ... |
 
 Commands: `$validate` (stop if errors), `$confirm` (stop on No).
+
+`onException=method` (all components and Action): `method(Exception e)` receives every exception of their
+events, like `catch (Exception e)`; an `Error` is rethrown.
 
 ## Binding (`bind:`)
 
