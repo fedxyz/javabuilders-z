@@ -77,6 +77,11 @@ class DocsOnExceptionTest {
 		}
 
 		@DoInBackground(blocking = false)
+		private void loadOk(BackgroundEvent event) {
+			calls.add("loadOk");
+		}
+
+		@DoInBackground(blocking = false)
 		private void loadError(BackgroundEvent event) {
 			throw new AssertionError("not an Exception");
 		}
@@ -312,6 +317,40 @@ class DocsOnExceptionTest {
 		} finally {
 			Thread.setDefaultUncaughtExceptionHandler(previous);
 		}
+	}
+
+	@Test
+	void aMethodAfterABackgroundTask() throws Exception {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+		BuildResult r = button("loadOk, fail, after", "exception");
+		CountDownLatch ended = new CountDownLatch(1);
+		r.addBackgroundEventListener(new BackgroundEventListener() {
+			@Override
+			public void backgroundTaskStarted(BuildResult result, BackgroundEvent event) {
+			}
+
+			@Override
+			public void backgroundTaskEnded(BuildResult result, BackgroundEvent event) {
+				ended.countDown();
+			}
+		});
+		SwingUtilities.invokeLater(((JButton) r.get("b"))::doClick);
+		assertThat(ended.await(10, TimeUnit.SECONDS)).as("ended fired").isTrue();
+		SwingUtilities.invokeAndWait(() -> { });
+
+		assertThat(calls).containsExactly("loadOk", "fail", "exception");
+		assertThat(caught.get(0).onEdt()).as("called on the event dispatch thread").isTrue();
+	}
+
+	@Test
+	void onTheThreadOfTheEvent() throws Exception {
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+		BuildResult r = button("fail", "exception");
+		SwingUtilities.invokeAndWait(() -> click(r));
+		assertThat(caught.get(0).onEdt()).as("an event fired on the event dispatch thread").isTrue();
+
+		click(r); // the test thread
+		assertThat(caught.get(1).onEdt()).as("an event fired by code on another thread").isFalse();
 	}
 
 	@Test
