@@ -36,6 +36,7 @@ import org.javabuilders.BuilderPreProcessor;
 import org.javabuilders.ICustomCommand;
 import org.javabuilders.NamedObjectProperty;
 import org.javabuilders.Node;
+import org.javabuilders.OnExceptionHandler;
 import org.javabuilders.Values;
 import org.javabuilders.annotations.Alias;
 import org.javabuilders.annotations.DoInBackground;
@@ -409,7 +410,13 @@ public class BuilderUtils {
 							}
 
 							public void failed(Throwable error) {
-								fireEnded.run();
+								try {
+									Throwable cause = OnExceptionHandler.unwrap(error);
+									org.javabuilders.Diagnostics.eventFailed(result.getCaller(), method.getMethod().getName(), cause);
+									OnExceptionHandler.handle(result, event.getSource(), cause);
+								} finally {
+									fireEnded.run();
+								}
 							}
 
 						};
@@ -477,9 +484,12 @@ public class BuilderUtils {
 				}
 
 			} catch (Exception ex) {
-				Throwable cause = ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null
-						? ex.getCause() : ex;
+				Throwable cause = OnExceptionHandler.unwrap(ex);
 				org.javabuilders.Diagnostics.eventFailed(result.getCaller(), method.getMethod().getName(), cause);
+				// caught by the onException method of the source: the methods after the failed one are not called
+				if (OnExceptionHandler.handle(result, mainObject, cause)) {
+					return;
+				}
 				throw new BuildException(ex, "Failed to invoke method: {0}. {1}", method.getMethod().getName(), ex.getMessage());
 			}
 		}

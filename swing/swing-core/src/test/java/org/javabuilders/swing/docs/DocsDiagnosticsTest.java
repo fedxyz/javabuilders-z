@@ -46,6 +46,9 @@ public class DocsDiagnosticsTest {
 		private void save() {
 			throw new IllegalStateException("database not available");
 		}
+
+		private void saveFailed() {
+		}
 	}
 
 	public static class Texts extends ListResourceBundle {
@@ -135,6 +138,51 @@ public class DocsDiagnosticsTest {
 		assertThat(lines()).anySatisfy(line -> assertThat(line)
 			.endsWith(" EVENT ERROR " + Orders.class.getName() + ": save: java.lang.IllegalStateException: database not available"));
 		assertThat(lines()).anySatisfy(line -> assertThat(line).startsWith("    java.lang.IllegalStateException: database not available"));
+	}
+
+	@Test
+	void eventMethodErrorsCaughtByOnException() throws IOException {
+		BuildResult r = build(new Orders(), "JPanel:\n    - JButton(name=btnSave, text=Save, onAction=save, onException=saveFailed)\n"
+				+ "    - MigLayout: |\n        btnSave\n");
+		((JButton) r.get("btnSave")).doClick();
+		assertThat(lines()).anySatisfy(line -> assertThat(line)
+			.endsWith(" EVENT ERROR " + Orders.class.getName() + ": save: java.lang.IllegalStateException: database not available"));
+	}
+
+	@Test
+	void backgroundMethodErrors() throws Exception {
+		Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler((thread, error) -> { }); // the failure is rethrown on the EDT
+		try {
+			BackgroundOrders orders = new BackgroundOrders();
+			BuildResult r = build(orders, "JPanel:\n    - JButton(name=btnLoad, onAction=load)\n"
+					+ "    - MigLayout: |\n        btnLoad\n");
+			java.util.concurrent.CountDownLatch ended = new java.util.concurrent.CountDownLatch(1);
+			r.addBackgroundEventListener(new org.javabuilders.event.BackgroundEventListener() {
+				@Override
+				public void backgroundTaskStarted(BuildResult result, org.javabuilders.event.BackgroundEvent event) {
+				}
+
+				@Override
+				public void backgroundTaskEnded(BuildResult result, org.javabuilders.event.BackgroundEvent event) {
+					ended.countDown();
+				}
+			});
+			javax.swing.SwingUtilities.invokeLater(((JButton) r.get("btnLoad"))::doClick);
+			assertThat(ended.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+		} finally {
+			Thread.setDefaultUncaughtExceptionHandler(previous);
+		}
+		assertThat(lines()).anySatisfy(line -> assertThat(line).endsWith(" EVENT ERROR "
+				+ BackgroundOrders.class.getName() + ": load: java.lang.IllegalStateException: server not available"));
+	}
+
+	/** A controller with a background method */
+	public static class BackgroundOrders extends JPanel {
+		@org.javabuilders.annotations.DoInBackground(blocking = false)
+		private void load(org.javabuilders.event.BackgroundEvent event) {
+			throw new IllegalStateException("server not available");
+		}
 	}
 
 	@Test

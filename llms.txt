@@ -15,7 +15,7 @@ the page for the task. All pages in one file: [llms-full.txt](llms-full.txt).
 - [YAML syntax](docs/yaml.md): compact Type(prop=value) form, special characters (colon, comma, parentheses), full form, ${name} references
 - [Layout](docs/layout.md): MigLayout text layout (columns are character positions), alignment, span, size groups, labels and controls created by the layout, visual padding (FlatLaf, novisualpadding), CardLayout, FlowLayout
 - [Components](docs/components.md): JFrame/JDialog, containers, tabs, menus, actions, toolbars, tables and columns, property value formats, custom components, FlatLaf properties (placeholderText, showClearButton, style...), SwingX JXDatePicker with binding and validation, sharp icons on HiDPI screens (.svg, @2x)
-- [Events](docs/events.md): onAction and other events, event method signatures, method lists stopped by false, $validate and $confirm, mnemonics and shortcuts
+- [Events](docs/events.md): onAction and other events, event method signatures, method lists stopped by false, onException, $validate and $confirm, mnemonics and shortcuts
 - [Data binding](docs/binding.md): bind: section, read/readWrite, update on typing or focus lost, JList/JComboBox models, BeanAdapterProvider for third-party components
 - [Validation](docs/validation.md): validate: section, all keys, comparing two fields, messages, custom validators
 - [Internationalization](docs/i18n.md): resource bundles, localizable properties, missing keys

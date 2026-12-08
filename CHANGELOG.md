@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+### New features
+
+- **onException**: a new property of components and actions, `onException=method`, names the method that
+  receives the exceptions of their event methods, also `@DoInBackground` ones, on the event dispatch thread,
+  like a `catch (Exception e)`: `method()`, `method(Exception e)` or `method(source, Exception e)`. An `Error`
+  is rethrown. Without it nothing changes: the exception is rethrown. See
+  [Events](docs/events.md#exceptions-onexception).
+- Diagnostics mode: the exceptions of `@DoInBackground` methods are written as `EVENT ERROR` too.
+
 ## 2.0.0 (2026-12-07)
 
 A modernization release: Java 21, current dependencies, Swing only. The YAML syntax and the controller API

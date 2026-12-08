@@ -1,6 +1,7 @@
 # Example: orders panel
 
 A panel with a table of orders, loaded in background from a service, and the details of the selected one.
+A second button processes the orders in background and handles its failure with `onException`.
 
 What to notice:
 
@@ -11,7 +12,13 @@ What to notice:
 - `onAction=[load, showOrders]`: `load()` runs in background with a progress dialog and only stores the
   result; `showOrders()` runs afterwards on the event dispatch thread and updates the GUI;
 - `selectionMode=singleSelection` is the constant `ListSelectionModel.SINGLE_SELECTION` in camel case;
-- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`.
+- `onSelection` passes a `ListSelectionEvent`: skip the events with `getValueIsAdjusting()`;
+- `onAction=[process, showProcessed], onException=processFailed`: `process()` has no try/catch. If it throws,
+  `showProcessed()` is not called and `processFailed()` receives the exception on the event dispatch thread:
+  it clears the data, which may be half processed, and shows the message. It receives every `Exception`,
+  like a `catch (Exception e)` (see [onException](../events.md#exceptions-onexception));
+- `btnRefresh` has no `onException`: an exception in `load()` is rethrown, as usual;
+- `btnRefresh,btnProcess` in the layout: two components side by side in the same cell.
 
 `OrdersPanel.yml`:
 
@@ -19,13 +26,14 @@ What to notice:
 ```yaml
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
+    - JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
     - JScrollPane(name=scroll):
         JTable(name=tblOrders, selectionMode=singleSelection, autoCreateRowSorter=true, onSelection=orderSelected):
             - OrdersTableModel(name=ordersModel)
     - JLabel(name=lblDetail, text=No orders loaded)
     - MigLayout: |
         [grow]
-        btnRefresh
+        btnRefresh,btnProcess
         scroll          [grow]
         lblDetail
 ```
@@ -39,6 +47,7 @@ package org.javabuilders.swing.docs.examples;
 import java.util.List;
 
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.event.ListSelectionEvent;
@@ -79,6 +88,28 @@ public class OrdersPanel extends JPanel {
 	private void showOrders() {
 		ordersModel.setOrders(loaded);
 		lblDetail.setText(loaded.size() + " orders");
+	}
+
+	// btnProcess: onAction=[process, showProcessed], onException=processFailed
+	// Background thread: no Swing calls, and no try/catch
+	@DoInBackground(progressMessage = "Processing orders...")
+	private void process(BackgroundEvent event) throws Exception {
+		loaded = service.process(loaded);
+	}
+
+	// Event dispatch thread, only if process() succeeded
+	private void showProcessed() {
+		ordersModel.setOrders(loaded);
+		lblDetail.setText(loaded.size() + " orders processed");
+	}
+
+	// Event dispatch thread, if process() or showProcessed() threw an Exception, like a catch (Exception e):
+	// clears the data, which may be half processed
+	private void processFailed(Exception error) {
+		loaded = List.of();
+		ordersModel.setOrders(loaded);
+		lblDetail.setText("Processing failed: press Refresh");
+		JOptionPane.showMessageDialog(this, error.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
 	}
 
 	// tblOrders: onSelection=orderSelected
@@ -145,7 +176,7 @@ public class OrdersTableModel extends AbstractTableModel {
 }
 ```
 
-`Order.java` and `OrderService.java`:
+`Order.java` and `OrderService.java` (`process` is a default method, so a lambda is still a service):
 
 <!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
 ```java
@@ -167,5 +198,13 @@ import java.util.List;
 public interface OrderService {
 
 	List<Order> findAll();
+
+	/**
+	 * Processes the orders (e.g. a stored procedure) and returns them updated; it may fail. By default there is
+	 * nothing to process.
+	 */
+	default List<Order> process(List<Order> orders) throws Exception {
+		return orders;
+	}
 }
 ```

@@ -26,6 +26,7 @@ import org.javabuilders.swing.docs.examples.Customer;
 import org.javabuilders.swing.docs.examples.CustomerDialog;
 import org.javabuilders.swing.docs.examples.MainFrame;
 import org.javabuilders.swing.docs.examples.Order;
+import org.javabuilders.swing.docs.examples.OrderService;
 import org.javabuilders.swing.docs.examples.OrdersPanel;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,6 +114,70 @@ class DocsExamplesTest {
 
 		onEdt(() -> { table.setRowSelectionInterval(1, 1); return null; });
 		assertThat(detail.getText()).isEqualTo("A-002 - Rossi - 75.00");
+	}
+
+	@Test
+	void ordersPanelProcess() throws Exception {
+		List<Order> orders = List.of(new Order("A-001", "Smith", new BigDecimal("120.50")));
+		AtomicReference<Boolean> fail = new AtomicReference<>(false);
+		OrdersPanel panel = onEdt(() -> new OrdersPanel(new OrderService() {
+			@Override
+			public List<Order> findAll() {
+				return orders;
+			}
+
+			@Override
+			public List<Order> process(List<Order> toProcess) throws Exception {
+				if (fail.get()) {
+					throw new Exception("database not available");
+				}
+				return toProcess;
+			}
+		}));
+		JTable table = find(panel, "tblOrders", JTable.class);
+		JLabel detail = find(panel, "lblDetail", JLabel.class);
+		SwingUtilities.invokeLater(find(panel, "btnRefresh", JButton.class)::doClick);
+		waitUntil(() -> "1 orders".equals(detail.getText()));
+
+		// process() then showProcessed()
+		JButton process = find(panel, "btnProcess", JButton.class);
+		SwingUtilities.invokeLater(process::doClick);
+		waitUntil(() -> "1 orders processed".equals(detail.getText()));
+
+		// process() fails: onException=processFailed clears the data and shows the error
+		fail.set(true);
+		SwingUtilities.invokeLater(process::doClick);
+		AtomicReference<javax.swing.JDialog> errorDialog = new AtomicReference<>();
+		waitUntil(() -> {
+			for (java.awt.Window w : java.awt.Window.getWindows()) {
+				if (w instanceof javax.swing.JDialog d && d.isShowing() && "Error".equals(d.getTitle())) {
+					errorDialog.set(d);
+					return true;
+				}
+			}
+			return false;
+		});
+		javax.swing.JOptionPane pane = findType(errorDialog.get(), javax.swing.JOptionPane.class);
+		assertThat(pane.getMessage()).as("the exception of process(), not wrapped").isEqualTo("database not available");
+		assertThat(table.getRowCount()).isZero();
+		assertThat(detail.getText()).isEqualTo("Processing failed: press Refresh");
+		onEdt(() -> { errorDialog.get().dispose(); return null; });
+		waitUntil(process::isEnabled);
+	}
+
+	static <T> T findType(Container root, Class<T> type) {
+		for (Component c : root.getComponents()) {
+			if (type.isInstance(c)) {
+				return type.cast(c);
+			}
+			if (c instanceof Container container) {
+				T found = findType(container, type);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
 	}
 
 	@Test

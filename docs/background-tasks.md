@@ -30,7 +30,8 @@ private void showOrders() {               // event dispatch thread, after load()
   clicks.
 - If the task is cancelled, the methods after it are not called.
 - An exception in the background method is rethrown on the event dispatch thread and the methods after
-  it are not called: catch and report errors in the method itself if the user must see them.
+  it are not called. To show it to the user, add [onException](events.md#exceptions-onexception) to the
+  component: it is called on the event dispatch thread, then `backgroundTaskEnded`.
 
 ## @DoInBackground attributes
 

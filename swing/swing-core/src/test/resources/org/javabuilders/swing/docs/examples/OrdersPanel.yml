@@ -1,11 +1,12 @@
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
+    - JButton(name=btnProcess, text=Process, onAction=[process, showProcessed], onException=processFailed)
     - JScrollPane(name=scroll):
         JTable(name=tblOrders, selectionMode=singleSelection, autoCreateRowSorter=true, onSelection=orderSelected):
             - OrdersTableModel(name=ordersModel)
     - JLabel(name=lblDetail, text=No orders loaded)
     - MigLayout: |
         [grow]
-        btnRefresh
+        btnRefresh,btnProcess
         scroll          [grow]
         lblDetail
