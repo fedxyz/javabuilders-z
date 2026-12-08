@@ -322,6 +322,7 @@ public class BuilderUtils {
 		Object invocationResult = null;
 
 		for (ObjectMethod method : methods) {
+			org.javabuilders.Diagnostics.eventCalled(result.getCaller(), method.getMethod().getName());
 			try {
 
 				// custom command?
