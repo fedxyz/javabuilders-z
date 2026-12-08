@@ -12,7 +12,7 @@ Java (9 and later) paints the whole window enlarged by a factor, as a magnifying
   the fonts are the same numbers as at 100%, and on the screen they are all twice as big at 200%. Everything
   stays **in proportion**, with any MigLayout version;
 - texts are drawn at the resolution of the screen and stay sharp; **PNG/GIF icons are enlarged and blurred**
-  (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at 200%): use
+  (`./gradlew :samples:testHiDpi` saves the samples painted at 200%): use
   `.svg` icons or `@2x` images (see [Icons on HiDPI screens](components.md#icons-on-hidpi-screens));
 - FlatLaf does not scale again: its own scale stays 1.
 

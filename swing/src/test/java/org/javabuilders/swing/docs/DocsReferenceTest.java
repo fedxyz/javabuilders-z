@@ -16,8 +16,8 @@ class DocsReferenceTest {
 
 	@Test
 	void referenceIsUpToDate() throws Exception {
-		Path file = Paths.get("../../docs/reference.md");
+		Path file = Paths.get("../docs/reference.md");
 		String current = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-		assertThat(current).as("docs/reference.md is out of date: run ./gradlew :swing:swing-core:generateDocsReference").isEqualTo(ReferenceGenerator.generate());
+		assertThat(current).as("docs/reference.md is out of date: run ./gradlew :swing:generateDocsReference").isEqualTo(ReferenceGenerator.generate());
 	}
 }

@@ -56,7 +56,7 @@ class, not to subclasses; a field already set before `build()` wins over the fac
 An `IPropertyHandler` adds a property to a type and its subclasses. This one adds `upperCase=true` to text
 components:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 

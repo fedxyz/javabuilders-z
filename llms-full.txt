@@ -39,7 +39,7 @@ See the [README](../README.md) to use a local build instead of jitpack.
 
 `HelloPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
 ```yaml
 JPanel:
     - JTextField(name=txtName, columns=20)
@@ -53,7 +53,7 @@ JPanel:
 
 `HelloPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -897,8 +897,8 @@ Values are converted to the type of the property:
 ## Icons on HiDPI screens
 
 On a screen scaled over 100% (e.g. 150% or 200%) Java paints the whole GUI enlarged: texts stay sharp, but
-PNG/GIF icons are enlarged and blurred (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at
-200% in `swing/swing-samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
+PNG/GIF icons are enlarged and blurred (`./gradlew :samples:testHiDpi` saves the samples painted at
+200% in `samples/build/samples-screenshots-hidpi`). How the scale is set, and the difference between the Java and the FlatLaf
 scale: [HiDPI screens](hidpi.md). Two ways to have sharp icons, in every icon property (`icon`,
 `tabIcon`, `leadingIcon`, `Action` icons...):
 
@@ -1271,7 +1271,7 @@ change events when the component changes.
 
 This example adapts `StarRating.rating`, which notifies changes with its own listener:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/StarRatingAdapterProvider.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -1648,7 +1648,7 @@ Java (9 and later) paints the whole window enlarged by a factor, as a magnifying
   the fonts are the same numbers as at 100%, and on the screen they are all twice as big at 200%. Everything
   stays **in proportion**, with any MigLayout version;
 - texts are drawn at the resolution of the screen and stay sharp; **PNG/GIF icons are enlarged and blurred**
-  (`./gradlew :swing:swing-samples:testHiDpi` saves the samples painted at 200%): use
+  (`./gradlew :samples:testHiDpi` saves the samples painted at 200%): use
   `.svg` icons or `@2x` images (see [Icons on HiDPI screens](components.md#icons-on-hidpi-screens));
 - FlatLaf does not scale again: its own scale stays 1.
 
@@ -1761,7 +1761,7 @@ class, not to subclasses; a field already set before `build()` wins over the fac
 An `IPropertyHandler` adds a property to a type and its subclasses. This one adds `upperCase=true` to text
 components:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/UpperCaseHandler.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -1996,7 +1996,7 @@ What to notice:
 
 `CustomerDialog.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/CustomerDialog.yml -->
 ```yaml
 JDialog(name=dialog, title=Customer, modal=true, size=packed, defaultCloseOperation=disposeOnClose):
     - JButton(name=btnOk, text=OK, onAction=[$validate, save, close])
@@ -2023,7 +2023,7 @@ validate:
 
 `CustomerDialog.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/CustomerDialog.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2083,7 +2083,7 @@ public class CustomerDialog extends JDialog {
 
 `Customer.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Customer.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2190,7 +2190,7 @@ What to notice:
 
 `OrdersPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/OrdersPanel.yml -->
 ```yaml
 JPanel:
     - JButton(name=btnRefresh, text=Refresh, onAction=[load, showOrders])
@@ -2208,7 +2208,7 @@ JPanel:
 
 `OrdersPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2293,7 +2293,7 @@ public class OrdersPanel extends JPanel {
 
 `OrdersTableModel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrdersTableModel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2346,7 +2346,7 @@ public class OrdersTableModel extends AbstractTableModel {
 
 `Order.java` and `OrderService.java` (`process` is a default method, so a lambda is still a service):
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/Order.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2356,7 +2356,7 @@ public record Order(String number, String customer, BigDecimal total) {
 }
 ```
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/OrderService.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2398,7 +2398,7 @@ What to notice:
 
 `MainFrame.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.yml -->
 ```yaml
 JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=disposeOnClose):
     - Action(name=newCustomerAction, text=action.newCustomer, toolTipText=action.newCustomer.tip, onAction=newCustomer)
@@ -2423,7 +2423,7 @@ JFrame(name=frame, title=frame.title, size=900x600, defaultCloseOperation=dispos
 
 `MainFrame.properties`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/MainFrame.properties -->
 ```properties
 frame.title=Orders
 menu.file=&File
@@ -2437,7 +2437,7 @@ status.ready=Ready
 
 `MainFrame.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/MainFrame.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
@@ -2497,7 +2497,7 @@ public class MainFrame extends JFrame {
 
 # Reference
 
-<!-- Generated by ReferenceGenerator from the Swing configuration: do not edit by hand. Run ./gradlew :swing:swing-core:generateDocsReference -->
+<!-- Generated by ReferenceGenerator from the Swing configuration: do not edit by hand. Run ./gradlew :swing:generateDocsReference -->
 
 Everything the Swing builder knows out of the box: the types you can use in a YAML file, the properties and events it adds to them, the formats of the values, the control prefixes and the commands. Any public JavaBean property (a setter) of a component can be used as well: only the additions are listed here.
 

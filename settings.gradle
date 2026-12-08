@@ -9,6 +9,6 @@
 
 rootProject.name = 'javabuilders-z'
 include('core', 
-  ':swing:swing-core',
-  ':swing:swing-sample-person-app',
-  ':swing:swing-samples')
+  ':swing',
+  ':sample-person-app',
+  ':samples')

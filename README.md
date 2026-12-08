@@ -61,7 +61,7 @@ To build the library you need a JDK 21 (used by the Gradle toolchain); Gradle it
 
 ## Tests
 
-Most Swing tests need a display. The `swing-samples` test builds the samples frame without showing it,
-renders every tab and saves a screenshot of each one in `swing/swing-samples/build/samples-screenshots`.
+Most Swing tests need a display. The `samples` test builds the samples frame without showing it,
+renders every tab and saves a screenshot of each one in `samples/build/samples-screenshots`.
 
 The documentation of the original project (outdated) is in [docs/legacy](docs/legacy/README.md).

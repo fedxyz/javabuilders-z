@@ -32,7 +32,7 @@ See the [README](../README.md) to use a local build instead of jitpack.
 
 `HelloPanel.yml`:
 
-<!-- include: swing/swing-core/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
+<!-- include: swing/src/test/resources/org/javabuilders/swing/docs/examples/HelloPanel.yml -->
 ```yaml
 JPanel:
     - JTextField(name=txtName, columns=20)
@@ -46,7 +46,7 @@ JPanel:
 
 `HelloPanel.java`:
 
-<!-- include: swing/swing-core/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
+<!-- include: swing/src/test/java/org/javabuilders/swing/docs/examples/HelloPanel.java -->
 ```java
 package org.javabuilders.swing.docs.examples;
 
