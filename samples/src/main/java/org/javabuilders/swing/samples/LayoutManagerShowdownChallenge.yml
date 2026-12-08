@@ -9,6 +9,6 @@ JPanel:
                     "City:"       txtCity                       
                     "State:"      txtState       "Postal Code:"  txtPostal
                     "Country:"    txtCountry                                   
-                     ^|btnNew+*=1,^btnDelete=1,^btnEdit=1,^btnSave=1,^btnCancel=1   [grow]
+                    ^|btnNew+*=1,^btnDelete=1,^btnEdit=1,^btnSave=1,^btnCancel=1   [grow]
 bind:
     - source.text: this.yaml
