@@ -8,6 +8,10 @@ read [llms.txt](llms.txt) and [docs/](docs/README.md).
 A fork of JavaBuilders, maintained for Swing only: it builds Swing GUIs from YAML files. It is the base of a
 legacy management application with about 200 GUIs, which is modernized together with the library.
 
+Supporting other toolkits is not a goal (the original project also tried others). Swing/AWT code is fine
+in `core` too. Remove abstractions that exist only for other toolkits when you touch that code for another
+reason, not in a dedicated refactoring. The name (javabuilders-z) and the packages (`org.javabuilders`) stay.
+
 ## Compatibility (most important rule)
 
 - **Fixed:** the YAML syntax, the public API used by controllers, the visible behavior of the GUIs. The
