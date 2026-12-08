@@ -1,5 +1,7 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
 ## 2.1.0 (2026-12-08)
 
 ### New features

@@ -42,7 +42,7 @@ Publish the jars (with sources) to the local Maven repository `~/.m2`:
 ```
 
 They are published with the same coordinates as on jitpack, with the version set in `build.gradle`
-(e.g. `2.1.0-SNAPSHOT`). In the application, add `mavenLocal()` before the other repositories and
+(e.g. `2.2.0-SNAPSHOT`). In the application, add `mavenLocal()` before the other repositories and
 use that version:
 
 ```
@@ -53,7 +53,7 @@ use that version:
     }
 
     dependencies {
-      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.1.0-SNAPSHOT'
+      implementation 'com.github.fedxyz.javabuilders-z:javabuilder-z-swing:2.2.0-SNAPSHOT'
     }
 ```
 
