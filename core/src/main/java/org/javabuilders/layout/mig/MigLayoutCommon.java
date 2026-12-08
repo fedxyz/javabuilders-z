@@ -20,6 +20,33 @@ public class MigLayoutCommon {
 	public final static String COLUMN_CONSTRAINTS = "columnConstraints";
 	public final static String DEFAULT_ROW_COLUMN_CONSTRAINT = "[] ";
 
+	/** System property that turns on the debug of every MigLayout the builder makes: true, or the milliseconds */
+	public final static String DEBUG_PROPERTY = "javabuilders.layout.debug";
+	/** Environment variable that turns on the debug of every MigLayout the builder makes (the property wins) */
+	public final static String DEBUG_ENVIRONMENT = "JAVABUILDERS_LAYOUT_DEBUG";
+
+	private final static java.util.regex.Pattern DEBUG = java.util.regex.Pattern.compile("(^|[\\s,])debug([\\s,]|$)");
+
+	/**
+	 * Layout debug mode: adds MigLayout's {@code debug} to the layout constraints, as if every layout had
+	 * {@code [[debug]]}, without touching the YAML files. Read at every build, so it can be turned on and off.
+	 * @param layoutConstraints the layout constraints of a MigLayout ("" for none)
+	 * @return them with {@code debug} (or {@code debug N} when the setting is a number of milliseconds), if the
+	 * debug mode is on and they don't have it already
+	 */
+	public static String addDebug(String layoutConstraints) {
+		String value = System.getProperty(DEBUG_PROPERTY);
+		if (value == null || value.isBlank()) {
+			value = System.getenv(DEBUG_ENVIRONMENT);
+		}
+		if (value == null || value.isBlank() || value.trim().equalsIgnoreCase("false") || value.trim().equals("0")
+				|| DEBUG.matcher(layoutConstraints).find()) {
+			return layoutConstraints;
+		}
+		String debug = value.trim().matches("\\d+") ? "debug " + value.trim() : "debug";
+		return layoutConstraints.isBlank() ? debug : layoutConstraints + ", " + debug;
+	}
+
 	/**
 	 * RESIZE HELPERS
 	 */
