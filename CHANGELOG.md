@@ -11,6 +11,11 @@
   [Events](docs/events.md#exceptions-onexception).
 - Diagnostics mode: the exceptions of `@DoInBackground` methods are written as `EVENT ERROR` too.
 
+### Dependencies
+
+- **commons-lang3 removed**: the library used two of its methods. It was `implementation`, so applications that
+  use it declare it already; Gradle no longer raises their version to the library's 3.22.0.
+
 ## 2.0.0 (2026-12-07)
 
 A modernization release: Java 21, current dependencies, Swing only. The YAML syntax and the controller API
