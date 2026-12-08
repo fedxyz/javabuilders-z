@@ -1,0 +1,11 @@
+JPanel(name=root):
+    - JButton(name=btnOk, text=OK)
+    - JButton(name=btnCancel, text=Cancel)
+    - MigLayout: |
+        [[insets dialog]]
+        [right]             [grow]          [pref]
+        "First name:"       txtFirstName    "(required)"
+        "Date of birth:"    txtBirthDate
+        "Notes:"            txaNotes+*                      [grow]
+        >btnOk+*=1,btnCancel=1
+        {btnOk: tag ok, btnCancel: tag cancel}
